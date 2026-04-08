@@ -286,7 +286,7 @@ export default function WorldGamePage() {
   const nasaDataLoaded = Object.keys(climate.regionalClimate).length > 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col p-2 sm:p-3 gap-2 sm:gap-3">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-background text-foreground flex flex-col p-2 sm:p-3 gap-2 sm:gap-3">
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
 
@@ -477,7 +477,7 @@ export default function WorldGamePage() {
       >
 
         {/* ── Left column ─────────────────────────────────────────────────── */}
-        <div className="flex flex-col gap-2 sm:gap-3">
+        <div className="flex flex-col gap-2 sm:gap-3 lg:min-h-0 lg:overflow-y-auto" style={{ scrollbarWidth: "none" }}>
           {/* Mobile tabs */}
           <div className="lg:hidden">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -497,13 +497,13 @@ export default function WorldGamePage() {
               <TabsContent value="allocate" className="panel-border rounded-lg p-3 mt-2">
                 <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying} />
               </TabsContent>
-              <TabsContent value="trends" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 400 }}>
+              <TabsContent value="trends" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
                 {trendsSection}
               </TabsContent>
-              <TabsContent value="economics" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 520 }}>
+              <TabsContent value="economics" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
                 <EnergyEconomicsPanel energyState={energyPrices} />
               </TabsContent>
-              <TabsContent value="synergy" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 600 }}>
+              <TabsContent value="synergy" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
                 <SynergyPanel
                   activeInvestments={activeInvestments}
                   currentYear={currentYear}
@@ -511,7 +511,7 @@ export default function WorldGamePage() {
                   onInvest={handleInvest}
                 />
               </TabsContent>
-              <TabsContent value="lab" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 700 }}>
+              <TabsContent value="lab" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
                 <ResearchLab
                   vitals={boostedVitals}
                   activeInvestments={activeInvestments}
@@ -583,9 +583,9 @@ export default function WorldGamePage() {
         </div>
 
         {/* ── Center column ────────────────────────────────────────────────── */}
-        <div className="hidden lg:flex flex-col gap-2 sm:gap-3">
+        <div className="hidden lg:flex flex-col gap-2 sm:gap-3 min-h-0">
           {/* World Map */}
-          <div className="panel-border rounded-lg overflow-hidden flex-1" style={{ minHeight: 320 }}>
+          <div className="panel-border rounded-lg overflow-hidden flex-[3] min-h-0" style={{ minHeight: 220 }}>
             <div className="p-2 border-b border-border flex items-center justify-between gap-2">
               <span className="hud-text text-cyan text-xs">DYMAXION PROJECTION — EARTH SYSTEMS MAP</span>
               <div className="flex items-center gap-2">
@@ -614,7 +614,7 @@ export default function WorldGamePage() {
           </div>
 
           {/* Trends / Economics / Synergy — tabbed panel */}
-          <div className="panel-border rounded-lg flex flex-col" style={{ minHeight: 400 }}>
+          <div className="panel-border rounded-lg flex flex-col flex-[2] min-h-0" style={{ minHeight: 180 }}>
             {/* Tab row */}
             <div className="flex items-center gap-0.5 px-3 pt-2 pb-1 border-b border-border shrink-0">
               {([
@@ -680,7 +680,7 @@ export default function WorldGamePage() {
         </div>
 
         {/* ── Right column — Resource Allocator ───────────────────────────── */}
-        <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col">
+        <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col min-h-0 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
           <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying} />
         </div>
       </motion.div>
