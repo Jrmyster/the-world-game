@@ -59,6 +59,15 @@ A modern replica of Buckminster Fuller's "World Game" — a mission-control-styl
   - `TemplateSelector.tsx`: modal with color-coded preset cards + expandable custom editor form (2–4 stations with lat/lon/thresholds, optional water body, optional local community stats); saves to localStorage
   - `MekongMap.tsx` fully genericized: dynamic `toSVG` projection from `template.bbox`, renders any `riverPath`, optional `countryOutline`, optional water body ellipse, optional tributary, graticule lines — works for any river worldwide
   - Switching templates resets the filter intervention and Khmer bilingual mode (only active for Mekong)
+- **Synergetic Multiplier Effect Engine** (SYNERGY ENGINE tab / status bar button):
+  - `synergyEngine.ts`: `InvestmentDefinition`, `ActiveInvestment`, `CrossSectorCombo`, `SynergyState`
+  - 6-program Investment Catalog (200-pt innovation budget): Bilingual Literacy, Renewable Energy, Universal Healthcare, Precision Agriculture, Water Networks, Open-Source R&D
+  - **Delay Queue**: each investment grants immediate boosts; delayed bundles fire automatically at `investedYear + delayYears` as simulation advances
+  - **Bilingual Literacy Program** (School Connect Cambodia): +5 Education immediate; delayed 5y: +10 Health (Medical Literacy), +10 Education (Workforce Participation), +8 Energy (−15% Tech Adoption Barrier)
+  - **4 Cross-Sector Combos** unlock when specific investment pairs/triples coexist: Tech Leapfrog (Literacy+Renewables), Healthy Learning (Literacy+Healthcare), Water-Energy Nexus (Renewables+Water), Ephemeralization Cascade (Literacy+Renewables+R&D)
+  - **Tipping Point meter** (0–100): each investment +12 pts; each active combo adds its `tippingBonus`; reaching 100 triggers global Ephemeralization Cascade (+8 across all 6 vital signs)
+  - All boosts overlay on top of the base simulation vitals in `boostedVitals` (displayed in VitalSignsPanel); base TrendsEngine timeline unchanged
+  - `SynergyPanel.tsx`: 3-column HUD (Catalog | Effects Timeline | Cross-Sector Combos + Tipping Meter) with Framer Motion animated investment cards, pending countdown rows, combo badges
 
 **Tech stack:**
 - React + Vite + TypeScript

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { GitBranch, Waves } from "lucide-react";
+import { GitBranch, Waves, FlaskConical } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
 import MekongDeepDive from "@/components/MekongDeepDive";
 import WorldMap, { type OverlayType } from "@/components/WorldMap";
@@ -14,6 +14,7 @@ import ScenarioBuilder from "@/components/ScenarioBuilder";
 import ClimateDataPanel from "@/components/ClimateDataPanel";
 import LocationSearch from "@/components/LocationSearch";
 import EnergyEconomicsPanel from "@/components/EnergyEconomicsPanel";
+import SynergyPanel from "@/components/SynergyPanel";
 import { useClimateData } from "@/hooks/useClimateData";
 import { useEnergyPrices } from "@/hooks/useEnergyPrices";
 import {
@@ -31,6 +32,10 @@ import {
   type ScenarioDefinition,
   type CustomBreakthrough,
 } from "@/data/scenarios";
+import {
+  computeSynergyState,
+  type ActiveInvestment,
+} from "@/data/synergyEngine";
 
 const START_YEAR = 2026;
 const END_YEAR = 2050;
@@ -48,8 +53,9 @@ export default function WorldGamePage() {
   const [overlay, setOverlay] = useState<OverlayType>("none");
   const [activeTab, setActiveTab] = useState("vitals");
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
-  const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics">("trends");
+  const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
+  const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
   const intervalRef = useRef<number | undefined>(undefined);
 
   // Live climate data (NASA POWER + OpenWeatherMap)
@@ -121,8 +127,27 @@ export default function WorldGamePage() {
   const currentVitals = currentSimData.vitals;
   const simulationProgress = (currentYear - START_YEAR) / (END_YEAR - START_YEAR);
 
+  // Synergy engine — compute boosts from active investments
+  const synergyState = useMemo(
+    () => computeSynergyState(activeInvestments, currentYear),
+    [activeInvestments, currentYear],
+  );
+
+  // Apply synergy boosts on top of base simulation vitals
+  const boostedVitals = useMemo((): VitalSigns => {
+    const b = synergyState.vitalBoosts;
+    return {
+      energy:       Math.min(100, currentVitals.energy       + (b.energy       ?? 0)),
+      food:         Math.min(100, currentVitals.food         + (b.food         ?? 0)),
+      water:        Math.min(100, currentVitals.water        + (b.water        ?? 0)),
+      education:    Math.min(100, currentVitals.education    + (b.education    ?? 0)),
+      health:       Math.min(100, currentVitals.health       + (b.health       ?? 0)),
+      biodiversity: Math.min(100, currentVitals.biodiversity + (b.biodiversity ?? 0)),
+    };
+  }, [currentVitals, synergyState.vitalBoosts]);
+
   const overallImprovement =
-    Object.values(currentVitals).reduce((s, v) => s + v, 0) / 6
+    Object.values(boostedVitals).reduce((s, v) => s + v, 0) / 6
     - Object.values(effectiveBaseline).reduce((s, v) => s + v, 0) / 6;
 
   const handleAllocationChange = useCallback((key: keyof ResourceAllocation, value: number) => {
@@ -140,7 +165,15 @@ export default function WorldGamePage() {
     setAllocation({ ...BASE_ALLOCATION });
     setImportedBaseline(null);
     setImportedLabel(null);
+    setActiveInvestments([]);
   }, []);
+
+  const handleInvest = useCallback((definitionId: string) => {
+    setActiveInvestments((prev) => {
+      if (prev.find((i) => i.definitionId === definitionId)) return prev;
+      return [...prev, { definitionId, investedYear: currentYear }];
+    });
+  }, [currentYear]);
 
   const handleImport = useCallback((vitals: Partial<VitalSigns>, label: string) => {
     setImportedBaseline(vitals);
@@ -302,6 +335,27 @@ export default function WorldGamePage() {
           {deepDiveMode && <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(210, 85%, 55%)" }} />}
         </button>
 
+        {/* Synergy Engine quick-access */}
+        <button
+          onClick={() => { setCenterBottomTab("synergy"); }}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200"
+          style={{
+            background: activeInvestments.length > 0 ? "hsl(270, 60%, 50%, 0.12)" : "hsl(220, 20%, 10%)",
+            border: `1px solid ${activeInvestments.length > 0 ? "hsl(270, 60%, 65%, 0.45)" : "hsl(185, 40%, 18%)"}`,
+          }}
+        >
+          <FlaskConical size={11} style={{ color: activeInvestments.length > 0 ? "hsl(270, 70%, 70%)" : "hsl(185, 40%, 50%)" }} />
+          <span className="hud-text text-[0.65rem]" style={{ color: activeInvestments.length > 0 ? "hsl(270, 70%, 75%)" : "hsl(185, 40%, 55%)" }}>
+            {activeInvestments.length > 0 ? `SYNERGY: ${activeInvestments.length} ACTIVE` : "SYNERGY ENGINE"}
+          </span>
+          {synergyState.cascadeTriggered && (
+            <span className="hud-text text-[0.48rem] px-1 rounded animate-pulse"
+              style={{ background: "hsl(185, 90%, 50%, 0.15)", color: "hsl(185, 90%, 60%)", border: "1px solid hsl(185, 90%, 50%, 0.4)" }}>
+              CASCADE
+            </span>
+          )}
+        </button>
+
         {/* What-If scenario button */}
         <button
           onClick={() => setShowScenarioBuilder(true)}
@@ -360,11 +414,12 @@ export default function WorldGamePage() {
                 <TabsTrigger value="allocate"   className="flex-1 text-xs uppercase tracking-wider">Alloc</TabsTrigger>
                 <TabsTrigger value="trends"     className="flex-1 text-xs uppercase tracking-wider">Trends</TabsTrigger>
                 <TabsTrigger value="economics"  className="flex-1 text-xs uppercase tracking-wider">Econ</TabsTrigger>
+                <TabsTrigger value="synergy"    className="flex-1 text-xs uppercase tracking-wider">Synergy</TabsTrigger>
                 <TabsTrigger value="climate"    className="flex-1 text-xs uppercase tracking-wider">Climate</TabsTrigger>
                 <TabsTrigger value="principles" className="flex-1 text-xs uppercase tracking-wider">Fuller</TabsTrigger>
               </TabsList>
               <TabsContent value="vitals" className="panel-border rounded-lg p-3 mt-2">
-                <VitalSignsPanel vitals={currentVitals} baseline={effectiveBaseline} year={currentYear} />
+                <VitalSignsPanel vitals={boostedVitals} baseline={effectiveBaseline} year={currentYear} />
               </TabsContent>
               <TabsContent value="allocate" className="panel-border rounded-lg p-3 mt-2">
                 <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying} />
@@ -374,6 +429,14 @@ export default function WorldGamePage() {
               </TabsContent>
               <TabsContent value="economics" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 520 }}>
                 <EnergyEconomicsPanel energyState={energyPrices} />
+              </TabsContent>
+              <TabsContent value="synergy" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 600 }}>
+                <SynergyPanel
+                  activeInvestments={activeInvestments}
+                  currentYear={currentYear}
+                  synergyState={synergyState}
+                  onInvest={handleInvest}
+                />
               </TabsContent>
               <TabsContent value="climate" className="panel-border rounded-lg p-3 mt-2 space-y-4">
                 <LocationSearch climate={climate} />
@@ -389,7 +452,7 @@ export default function WorldGamePage() {
 
           {/* Desktop: Vital Signs */}
           <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col" style={{ minHeight: 330 }}>
-            <VitalSignsPanel vitals={currentVitals} baseline={effectiveBaseline} year={currentYear} />
+            <VitalSignsPanel vitals={boostedVitals} baseline={effectiveBaseline} year={currentYear} />
           </div>
 
           {/* Desktop: Tabbed bottom panel (Principles / Climate / Search) */}
@@ -467,40 +530,53 @@ export default function WorldGamePage() {
             </div>
           </div>
 
-          {/* Trends / Economics — tabbed panel */}
+          {/* Trends / Economics / Synergy — tabbed panel */}
           <div className="panel-border rounded-lg flex flex-col" style={{ minHeight: 400 }}>
             {/* Tab row */}
             <div className="flex items-center gap-0.5 px-3 pt-2 pb-1 border-b border-border shrink-0">
               {([
-                { id: "trends",    label: "VITAL TRENDS" },
-                { id: "economics", label: "ENERGY ECONOMICS" },
+                { id: "trends",    label: "VITAL TRENDS", accent: "hsl(38, 95%, 55%)" },
+                { id: "economics", label: "ENERGY ECONOMICS", accent: "hsl(38, 95%, 55%)" },
+                { id: "synergy",   label: "SYNERGY ENGINE", accent: "hsl(270, 70%, 65%)" },
               ] as const).map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setCenterBottomTab(tab.id)}
-                  className="hud-text text-[0.6rem] px-2.5 py-1.5 rounded transition-all"
+                  className="hud-text text-[0.6rem] px-2.5 py-1.5 rounded transition-all flex items-center gap-1.5"
                   style={{
-                    background: centerBottomTab === tab.id ? "hsl(38, 95%, 50%, 0.12)" : "transparent",
-                    border: centerBottomTab === tab.id ? "1px solid hsl(38, 95%, 50%, 0.35)" : "1px solid transparent",
-                    color: centerBottomTab === tab.id ? "hsl(38, 95%, 65%)" : "hsl(185, 20%, 40%)",
+                    background: centerBottomTab === tab.id ? `${tab.accent}1a` : "transparent",
+                    border: centerBottomTab === tab.id ? `1px solid ${tab.accent}55` : "1px solid transparent",
+                    color: centerBottomTab === tab.id ? tab.accent : "hsl(185, 20%, 40%)",
                     letterSpacing: "0.08em",
                   }}
                 >
                   {tab.id === "economics" && energyPrices.carbonTaxEnabled && (
-                    <span
-                      className="inline-block w-1.5 h-1.5 rounded-full mr-1.5"
-                      style={{ background: "hsl(140, 80%, 50%)" }}
-                    />
+                    <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: "hsl(140, 80%, 50%)" }} />
+                  )}
+                  {tab.id === "synergy" && activeInvestments.length > 0 && (
+                    <span className="inline-block w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(270, 70%, 65%)" }} />
                   )}
                   {tab.label}
+                  {tab.id === "synergy" && synergyState.cascadeTriggered && (
+                    <span className="hud-text text-[0.46rem] px-1 rounded" style={{ background: "hsl(185, 90%, 50%, 0.15)", color: "hsl(185, 90%, 60%)", border: "1px solid hsl(185, 90%, 50%, 0.4)" }}>
+                      CASCADE
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
             {/* Content */}
             <div className="flex-1 p-3 min-h-0 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
-              {centerBottomTab === "trends"
-                ? trendsSection
-                : <EnergyEconomicsPanel energyState={energyPrices} />}
+              {centerBottomTab === "trends" && trendsSection}
+              {centerBottomTab === "economics" && <EnergyEconomicsPanel energyState={energyPrices} />}
+              {centerBottomTab === "synergy" && (
+                <SynergyPanel
+                  activeInvestments={activeInvestments}
+                  currentYear={currentYear}
+                  synergyState={synergyState}
+                  onInvest={handleInvest}
+                />
+              )}
             </div>
           </div>
         </div>
