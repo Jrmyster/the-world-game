@@ -19,6 +19,14 @@ import ResearchLab from "@/components/ResearchLab";
 import AdvisorSidebar from "@/components/AdvisorSidebar";
 import DebateModal from "@/components/DebateModal";
 import GameOverModal, { type GameResult, WIN_THRESHOLD } from "@/components/GameOverModal";
+import SingularityModal from "@/components/SingularityModal";
+import {
+  computePoliticalCohesion,
+  checkSingularityTrigger,
+  computeSingularityBoosts,
+  SINGULARITY_YEAR,
+  type SingularityState,
+} from "@/data/singularity";
 import { useClimateData } from "@/hooks/useClimateData";
 import { useEnergyPrices } from "@/hooks/useEnergyPrices";
 import {
@@ -66,6 +74,8 @@ export default function WorldGamePage() {
   const [deepDiveMode, setDeepDiveMode] = useState(false);
   const [localFocus, setLocalFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
+  const [singularityState, setSingularityState] = useState<SingularityState>("none");
+  const [showSingularityModal, setShowSingularityModal] = useState(false);
   const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
   const [discoveredRevolutions, setDiscoveredRevolutions] = useState<DiscoveredRevolution[]>([]);
   const [activeRipples, setActiveRipples] = useState<RipplePoint[]>([]);
@@ -168,8 +178,29 @@ export default function WorldGamePage() {
     };
   }, [currentVitals, synergyState.vitalBoosts, revolutionBoosts]);
 
+  // ── Political Cohesion ────────────────────────────────────────────────────
+  const politicalCohesion = useMemo(
+    () => computePoliticalCohesion(boostedVitals, allocation, discoveredRevolutions, activeInvestments),
+    [boostedVitals, allocation, discoveredRevolutions, activeInvestments],
+  );
+
+  // ── Singularity boosts on top of everything else ──────────────────────────
+  const singularityBoostedVitals = useMemo((): VitalSigns => {
+    if (singularityState !== "great_transition") return boostedVitals;
+    const yearsActive = Math.max(0, currentYear - SINGULARITY_YEAR);
+    const boosts = computeSingularityBoosts("great_transition", yearsActive);
+    return {
+      energy:       Math.min(100, boostedVitals.energy       + (boosts.energy       ?? 0)),
+      food:         Math.min(100, boostedVitals.food         + (boosts.food         ?? 0)),
+      water:        Math.min(100, boostedVitals.water        + (boosts.water        ?? 0)),
+      education:    Math.min(100, boostedVitals.education    + (boosts.education    ?? 0)),
+      health:       Math.min(100, boostedVitals.health       + (boosts.health       ?? 0)),
+      biodiversity: Math.min(100, boostedVitals.biodiversity + (boosts.biodiversity ?? 0)),
+    };
+  }, [boostedVitals, singularityState, currentYear]);
+
   const overallImprovement =
-    Object.values(boostedVitals).reduce((s, v) => s + v, 0) / 6
+    Object.values(singularityBoostedVitals).reduce((s, v) => s + v, 0) / 6
     - Object.values(effectiveBaseline).reduce((s, v) => s + v, 0) / 6;
 
   const handleAllocationChange = useCallback((key: keyof ResourceAllocation, value: number) => {
@@ -191,6 +222,8 @@ export default function WorldGamePage() {
     setDiscoveredRevolutions([]);
     setActiveRipples([]);
     setGameResult(null);
+    setSingularityState("none");
+    setShowSingularityModal(false);
   }, []);
 
   // Stage 1: open debate modal instead of immediately discovering
@@ -277,6 +310,20 @@ export default function WorldGamePage() {
     );
   }, []);
 
+  // ── Singularity trigger ───────────────────────────────────────────────────
+  const checkSingularity = useCallback((year: number, cohesion: number) => {
+    if (year < SINGULARITY_YEAR) return;
+    setSingularityState((prev) => {
+      if (prev !== "none") return prev; // already triggered — don't re-trigger
+      const result = checkSingularityTrigger(year, cohesion);
+      if (result && result !== "none") {
+        setShowSingularityModal(true);
+        return result;
+      }
+      return prev;
+    });
+  }, []);
+
   // ── Win/loss condition check ──────────────────────────────────────────────
   const checkWinCondition = useCallback((year: number, vitals: typeof boostedVitals) => {
     if (year < END_YEAR) return;
@@ -291,17 +338,14 @@ export default function WorldGamePage() {
       intervalRef.current = window.setInterval(() => {
         setCurrentYear((prev) => {
           const next = prev >= END_YEAR ? prev : prev + 1;
-          if (next >= END_YEAR) {
-            // Defer the win check so boostedVitals has updated
-            window.setTimeout(() => {
-              setCurrentYear((latest) => {
-                if (latest >= END_YEAR) {
-                  checkWinCondition(latest, boostedVitals);
-                }
-                return latest;
-              });
-            }, 80);
-          }
+          // Defer checks so vitals memos have updated
+          window.setTimeout(() => {
+            setCurrentYear((latest) => {
+              if (latest >= SINGULARITY_YEAR) checkSingularity(latest, politicalCohesion);
+              if (latest >= END_YEAR) checkWinCondition(latest, singularityBoostedVitals);
+              return latest;
+            });
+          }, 80);
           return next;
         });
       }, simulationSpeed);
@@ -312,10 +356,18 @@ export default function WorldGamePage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying, simulationSpeed, gameResult]);
 
-  // Also check if player scrubs to year 2050 manually
+  // Also check when player manually scrubs to 2045 or 2050
+  useEffect(() => {
+    if (currentYear >= SINGULARITY_YEAR) {
+      const timer = window.setTimeout(() => checkSingularity(currentYear, politicalCohesion), 200);
+      return () => clearTimeout(timer);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentYear]);
+
   useEffect(() => {
     if (currentYear >= END_YEAR && gameResult === null) {
-      const timer = window.setTimeout(() => checkWinCondition(currentYear, boostedVitals), 200);
+      const timer = window.setTimeout(() => checkWinCondition(currentYear, singularityBoostedVitals), 200);
       return () => clearTimeout(timer);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -335,15 +387,26 @@ export default function WorldGamePage() {
   // NASA data badge indicator
   const nasaDataLoaded = Object.keys(climate.regionalClimate).length > 0;
 
+  const isSolarpunk = singularityState === "great_transition";
+
   return (
-    <div className="min-h-screen lg:h-screen overflow-hidden bg-background text-foreground flex">
+    <div className={`min-h-screen lg:h-screen overflow-hidden bg-background text-foreground flex${isSolarpunk ? " solarpunk-mode" : ""}`}>
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
+
+      {/* 2045 Singularity Modal */}
+      {showSingularityModal && (
+        <SingularityModal
+          state={singularityState}
+          cohesion={politicalCohesion}
+          onDismiss={() => setShowSingularityModal(false)}
+        />
+      )}
 
       {/* Game Over Modal */}
       <GameOverModal
         result={gameResult}
-        vitals={boostedVitals}
+        vitals={singularityBoostedVitals}
         discoveredRevolutions={discoveredRevolutions}
         finalYear={currentYear}
         onReset={handleReset}
@@ -382,7 +445,7 @@ export default function WorldGamePage() {
         hdi={currentSimData.humanDevelopmentIndex}
         hasImportedData={!!importedBaseline}
         onImportClick={() => setShowImporter(true)}
-        vitals={boostedVitals}
+        vitals={singularityBoostedVitals}
         gameOver={gameResult !== null}
       />
 
@@ -457,7 +520,7 @@ export default function WorldGamePage() {
             const readyNow = REVOLUTION_CATALOG.filter((r) =>
               !discoveredRevolutions.find((d) => d.id === r.id) &&
               r.unlockCriteria.every((c) => {
-                if (c.type === "vital_gte" && c.vital && c.threshold !== undefined) return boostedVitals[c.vital] >= c.threshold;
+                if (c.type === "vital_gte" && c.vital && c.threshold !== undefined) return singularityBoostedVitals[c.vital] >= c.threshold;
                 if (c.type === "investment_active" && c.investmentId) return activeInvestments.some((i) => i.definitionId === c.investmentId);
                 return false;
               })
@@ -569,7 +632,7 @@ export default function WorldGamePage() {
                 <TabsTrigger value="principles" className="flex-1 text-xs uppercase tracking-wider">Fuller</TabsTrigger>
               </TabsList>
               <TabsContent value="vitals" className="panel-border rounded-lg p-3 mt-2">
-                <VitalSignsPanel vitals={boostedVitals} baseline={effectiveBaseline} year={currentYear} />
+                <VitalSignsPanel vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} />
               </TabsContent>
               <TabsContent value="allocate" className="panel-border rounded-lg p-3 mt-2">
                 <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying || gameResult !== null} />
@@ -590,7 +653,7 @@ export default function WorldGamePage() {
               </TabsContent>
               <TabsContent value="lab" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
                 <ResearchLab
-                  vitals={boostedVitals}
+                  vitals={singularityBoostedVitals}
                   activeInvestments={activeInvestments}
                   currentYear={currentYear}
                   discoveredRevolutions={discoveredRevolutions}
@@ -611,7 +674,7 @@ export default function WorldGamePage() {
 
           {/* Desktop: Vital Signs */}
           <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col" style={{ minHeight: 330 }}>
-            <VitalSignsPanel vitals={boostedVitals} baseline={effectiveBaseline} year={currentYear} />
+            <VitalSignsPanel vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} />
           </div>
 
           {/* Desktop: Tabbed bottom panel (Principles / Climate / Search) */}
@@ -762,7 +825,7 @@ export default function WorldGamePage() {
               )}
               {centerBottomTab === "lab" && (
                 <ResearchLab
-                  vitals={boostedVitals}
+                  vitals={singularityBoostedVitals}
                   activeInvestments={activeInvestments}
                   currentYear={currentYear}
                   discoveredRevolutions={discoveredRevolutions}
@@ -801,13 +864,15 @@ export default function WorldGamePage() {
 
       {/* Advisor Sidebar — persistent on desktop, drawer on mobile */}
       <AdvisorSidebar
-        vitals={boostedVitals}
+        vitals={singularityBoostedVitals}
         discoveredRevolutions={discoveredRevolutions}
         activeInvestments={activeInvestments}
         allocation={allocation}
         mobileOpen={sidebarOpen}
         onMobileClose={() => setSidebarOpen(false)}
         localFocus={localFocus}
+        cohesion={politicalCohesion}
+        singularityState={singularityState}
       />
     </div>
   );

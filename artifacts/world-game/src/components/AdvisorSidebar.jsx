@@ -14,7 +14,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Atom, ShieldAlert, TrendingDown, TrendingUp, AlertTriangle,
   Lightbulb, Sparkles, Clock, DollarSign, Users, X, MapPin,
+  Zap, AlertOctagon, Users2,
 } from "lucide-react";
+import {
+  SINGULARITY_BUCKY_QUOTE, FRICTION_CRISIS_QUOTE, COHESION_THRESHOLD,
+} from "@/data/singularity";
 import {
   ADVICE_RULES, REVOLUTION_INSIGHTS, BUCKY_THEMES, getQuote, CAMBODIA_LOCAL_FOCUS_QUOTE,
 } from "../data/buckyQuotes.js";
@@ -301,6 +305,8 @@ function SidebarContent({
   buckyInsightId, onDismissBucky,
   skepticChallengeId, onDismissSkeptic,
   localFocus,
+  cohesion = 0,
+  singularityState = "none",
 }) {
   const [buckyQuote, setBuckyQuote] = useState(() => getQuote("design_science"));
   const [quoteThemeIdx, setQuoteThemeIdx] = useState(0);
@@ -353,9 +359,39 @@ function SidebarContent({
           </span>
         </div>
 
-        {/* Quote block — Cambodia-specific when zoomed in, rotating otherwise */}
+        {/* Quote block — singularity override, Cambodia-specific, or rotating */}
         <AnimatePresence mode="wait">
-          {localFocus ? (
+          {singularityState === "great_transition" ? (
+            <motion.div
+              key="singularity-bucky"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.5 }}
+              className="rounded-lg overflow-hidden shrink-0"
+              style={{ border: "1.5px solid hsl(80, 65%, 42%, 0.7)", background: "hsl(80, 30%, 5%)" }}
+            >
+              <div
+                className="flex items-center gap-2 px-3 py-1.5"
+                style={{ background: "hsl(80, 55%, 40%, 0.15)", borderBottom: "1px solid hsl(80, 50%, 35%, 0.3)" }}
+              >
+                <Zap size={9} style={{ color: "hsl(80, 85%, 52%)" }} />
+                <span className="font-mono text-[0.48rem] uppercase tracking-widest" style={{ color: "hsl(80, 75%, 55%)" }}>
+                  {isKhmer ? "ការផ្លាស់ប្ដូរធំ — ២០៤៥" : "The Great Transition — 2045"}
+                </span>
+              </div>
+              <div className="px-3 py-2.5">
+                <p className={`italic leading-relaxed mb-2 ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                  style={{ color: "hsl(80, 45%, 62%)" }}>
+                  "{t(SINGULARITY_BUCKY_QUOTE.quote, isKhmer)}"
+                </p>
+                <p className="font-mono text-[0.44rem] uppercase tracking-widest"
+                  style={{ color: "hsl(80, 30%, 35%)" }}>
+                  — {SINGULARITY_BUCKY_QUOTE.attribution}
+                </p>
+              </div>
+            </motion.div>
+          ) : localFocus ? (
             <motion.div
               key="cambodia-focus"
               initial={{ opacity: 0, y: -6 }}
@@ -458,6 +494,73 @@ function SidebarContent({
         <EphemeralizationMeter discoveredRevolutions={discoveredRevolutions} isKhmer={isKhmer} />
       </div>
 
+      {/* ── Political Cohesion Meter ── */}
+      <div
+        className="shrink-0 px-3 py-2.5"
+        style={{
+          borderTop: "1px solid hsl(220,15%,13%)",
+          background: "hsl(220,20%,5.5%)",
+        }}
+      >
+        <div className="flex items-center justify-between mb-1.5">
+          <div className="flex items-center gap-1.5">
+            <Users2 size={9} style={{ color: cohesion >= COHESION_THRESHOLD ? "hsl(80,70%,50%)" : "hsl(38,80%,52%)" }} />
+            <span className="font-mono text-[0.48rem] uppercase tracking-widest"
+              style={{ color: cohesion >= COHESION_THRESHOLD ? "hsl(80,55%,45%)" : "hsl(38,60%,45%)" }}>
+              {isKhmer ? "ភាពស្អិតរួម" : "Political Cohesion"}
+            </span>
+          </div>
+          <span className="font-mono text-[0.6rem] font-bold tabular-nums"
+            style={{ color: cohesion >= COHESION_THRESHOLD ? "hsl(80,75%,50%)" : "hsl(38,85%,58%)" }}>
+            {cohesion}%
+          </span>
+        </div>
+        {/* Track */}
+        <div className="relative h-1.5 rounded-full overflow-hidden"
+          style={{ background: "hsl(220,15%,14%)" }}>
+          <motion.div
+            className="absolute inset-y-0 left-0 rounded-full"
+            style={{
+              background: cohesion >= COHESION_THRESHOLD
+                ? "linear-gradient(90deg, hsl(80,65%,42%), hsl(100,70%,52%))"
+                : "linear-gradient(90deg, hsl(38,75%,42%), hsl(30,80%,52%))",
+            }}
+            animate={{ width: `${cohesion}%` }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+          />
+          {/* 80% threshold marker */}
+          <div
+            className="absolute inset-y-0 w-px"
+            style={{ left: "80%", background: "hsl(185,70%,50%)" }}
+          />
+        </div>
+        <div className="flex justify-between mt-0.5">
+          <span className="font-mono text-[0.38rem]" style={{ color: "hsl(220,10%,28%)" }}>0%</span>
+          <span className="font-mono text-[0.38rem]" style={{ color: "hsl(185,50%,38%)" }}>
+            {isKhmer ? "ដំណាក់ ≥80% = ២០៤៥ ចូល" : "≥80% = 2045 Singularity"}
+          </span>
+          <span className="font-mono text-[0.38rem]" style={{ color: "hsl(220,10%,28%)" }}>100%</span>
+        </div>
+        {singularityState !== "none" && (
+          <motion.div
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-2 rounded px-2 py-1"
+            style={{
+              background: singularityState === "great_transition" ? "hsl(80,40%,8%)" : "hsl(12,40%,7%)",
+              border: singularityState === "great_transition" ? "1px solid hsl(80,45%,22%)" : "1px solid hsl(12,45%,18%)",
+            }}
+          >
+            <span className="font-mono text-[0.42rem] uppercase tracking-widest"
+              style={{ color: singularityState === "great_transition" ? "hsl(80,60%,48%)" : "hsl(12,60%,52%)" }}>
+              {singularityState === "great_transition"
+                ? (isKhmer ? "ការផ្លាស់ប្ដូរធំ សកម្ម" : "Great Transition Active")
+                : (isKhmer ? "វិបត្តិកកិត សកម្ម" : "Friction Crisis Active")}
+            </span>
+          </motion.div>
+        )}
+      </div>
+
       {/* Divider with label */}
       <div className="shrink-0 flex items-center gap-2 px-3 py-1.5" style={{ borderTop: "1px solid hsl(220,15%,13%)", borderBottom: "1px solid hsl(220,15%,13%)", background: "hsl(220,18%,6%)" }}>
         <div className="h-px flex-1" style={{ background: "hsl(220,15%,14%)" }} />
@@ -474,29 +577,63 @@ function SidebarContent({
       >
         {/* Section header */}
         <div className="flex items-center gap-2 shrink-0">
-          <ShieldAlert size={12} style={{ color: "hsl(16,78%,58%)" }} />
-          <span className="font-mono text-[0.58rem] font-bold uppercase tracking-widest" style={{ color: "hsl(16,68%,60%)" }}>
-            {isKhmer ? "ការស្ទះ & ភាពប្រឈមមុខ" : "The Skeptic's Friction"}
+          {singularityState === "friction_crisis"
+            ? <AlertOctagon size={12} style={{ color: "hsl(12,80%,55%)" }} />
+            : <ShieldAlert size={12} style={{ color: "hsl(16,78%,58%)" }} />}
+          <span className="font-mono text-[0.58rem] font-bold uppercase tracking-widest"
+            style={{ color: singularityState === "friction_crisis" ? "hsl(12,70%,60%)" : "hsl(16,68%,60%)" }}>
+            {singularityState === "friction_crisis"
+              ? (isKhmer ? "វិបត្តិកកិត — ២០៤៥" : "The Friction Crisis — 2045")
+              : (isKhmer ? "ការស្ទះ & ភាពប្រឈមមុខ" : "The Skeptic's Friction")}
           </span>
         </div>
 
-        {/* Rotating realist quote */}
-        <div className="rounded-lg px-3 py-2.5 shrink-0" style={{ background: "hsl(210,12%,7%)", border: "1px solid hsl(210,10%,15%)" }}>
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={`${skepticQuoteIdx}-${isKhmer}`}
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              transition={{ duration: 0.5 }}
-              className={`italic leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
-              style={{ color: "hsl(200,8%,48%)" }}
+        {/* Rotating realist quote — overridden when friction crisis */}
+        <AnimatePresence mode="wait">
+          {singularityState === "friction_crisis" ? (
+            <motion.div
+              key="friction-crisis-quote"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-lg overflow-hidden shrink-0"
+              style={{ border: "1.5px solid hsl(12, 60%, 30%, 0.7)", background: "hsl(12, 25%, 5%)" }}
             >
-              "{t(skepticQuote, isKhmer)}"
-            </motion.p>
-          </AnimatePresence>
-          <p className="font-mono text-[0.44rem] mt-1 uppercase tracking-widest" style={{ color: "hsl(200,8%,28%)" }}>
-            {skepticQuote.attribution}
-          </p>
-        </div>
+              <div className="px-3 py-2.5">
+                <p className={`italic leading-relaxed mb-2 ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                  style={{ color: "hsl(12, 40%, 58%)" }}>
+                  "{t(FRICTION_CRISIS_QUOTE.quote, isKhmer)}"
+                </p>
+                <p className="font-mono text-[0.44rem] uppercase tracking-widest"
+                  style={{ color: "hsl(12, 25%, 32%)" }}>
+                  — {FRICTION_CRISIS_QUOTE.attribution}
+                </p>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="normal-skeptic-quote"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="rounded-lg px-3 py-2.5 shrink-0"
+              style={{ background: "hsl(210,12%,7%)", border: "1px solid hsl(210,10%,15%)" }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={`${skepticQuoteIdx}-${isKhmer}`}
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  transition={{ duration: 0.5 }}
+                  className={`italic leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                  style={{ color: "hsl(200,8%,48%)" }}
+                >
+                  "{t(skepticQuote, isKhmer)}"
+                </motion.p>
+              </AnimatePresence>
+              <p className="font-mono text-[0.44rem] mt-1 uppercase tracking-widest" style={{ color: "hsl(200,8%,28%)" }}>
+                {skepticQuote.attribution}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Revolution challenge */}
         <AnimatePresence>
@@ -549,6 +686,8 @@ export default function AdvisorSidebar({
   mobileOpen,
   onMobileClose,
   localFocus = false,
+  cohesion = 0,
+  singularityState = "none",
 }) {
   const [isKhmer, setIsKhmer] = useState(false);
   const [buckyInsightDismissed, setBuckyInsightDismissed] = useState(null);
@@ -579,6 +718,8 @@ export default function AdvisorSidebar({
     skepticChallengeId,
     onDismissSkeptic: () => setSkepticChallengeDismissed(latestRevId),
     localFocus,
+    cohesion,
+    singularityState,
   };
 
   const sidebarInner = (
