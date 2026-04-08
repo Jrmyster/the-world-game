@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { GitBranch, Waves, FlaskConical, Microscope, PanelRight } from "lucide-react";
+import { GitBranch, Waves, FlaskConical, Microscope, PanelRight, MapPin, Globe } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
 import MekongDeepDive from "@/components/MekongDeepDive";
 import WorldMap, { type OverlayType, type RipplePoint } from "@/components/WorldMap";
@@ -63,6 +63,7 @@ export default function WorldGamePage() {
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
+  const [localFocus, setLocalFocus] = useState(false);
   const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
   const [discoveredRevolutions, setDiscoveredRevolutions] = useState<DiscoveredRevolution[]>([]);
   const [activeRipples, setActiveRipples] = useState<RipplePoint[]>([]);
@@ -496,7 +497,7 @@ export default function WorldGamePage() {
       <AnimatePresence mode="wait">
       {deepDiveMode ? (
         <div className="flex-1 flex flex-col min-h-0" key="deepdive">
-          <MekongDeepDive currentYear={currentYear} onBack={() => setDeepDiveMode(false)} />
+          <MekongDeepDive currentYear={currentYear} onBack={() => { setDeepDiveMode(false); setLocalFocus(false); }} />
         </div>
       ) : (
       <motion.div
@@ -617,10 +618,10 @@ export default function WorldGamePage() {
         {/* ── Center column ────────────────────────────────────────────────── */}
         <div className="hidden lg:flex flex-col gap-2 sm:gap-3 min-h-0">
           {/* World Map */}
-          <div className="panel-border rounded-lg overflow-hidden flex-[3] min-h-0" style={{ minHeight: 220 }}>
-            <div className="p-2 border-b border-border flex items-center justify-between gap-2">
+          <div className="panel-border rounded-lg overflow-hidden flex-[5] min-h-0" style={{ minHeight: 300 }}>
+            <div className="p-2 border-b border-border flex items-center justify-between gap-2 flex-wrap">
               <span className="hud-text text-cyan text-xs">DYMAXION PROJECTION — EARTH SYSTEMS MAP</span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 {(overlay === "temperature" || overlay === "airquality") && (
                   <span
                     className="hud-text text-[0.55rem] px-1.5 py-0.5 rounded animate-pulse"
@@ -629,10 +630,25 @@ export default function WorldGamePage() {
                     LIVE NASA DATA
                   </span>
                 )}
+                {/* Local Focus toggle */}
+                <button
+                  onClick={() => setLocalFocus((f) => !f)}
+                  className="hud-text text-[0.58rem] px-2 py-1 rounded flex items-center gap-1.5 transition-all duration-300"
+                  style={{
+                    background: localFocus ? "hsl(210, 85%, 50%, 0.18)" : "hsl(220, 20%, 10%)",
+                    border: `1px solid ${localFocus ? "hsl(210, 85%, 55%, 0.55)" : "hsl(185, 40%, 18%)"}`,
+                    color: localFocus ? "hsl(210, 90%, 72%)" : "hsl(185, 40%, 55%)",
+                  }}
+                >
+                  {localFocus
+                    ? <><Globe size={10} /><span>BACK TO GLOBAL</span></>
+                    : <><MapPin size={10} /><span>LOCAL FOCUS — KAMPONG CHHNANG</span></>}
+                  {localFocus && <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(210, 85%, 60%)" }} />}
+                </button>
                 <span className="hud-text text-muted-foreground text-[0.6rem]">OVERLAY: {overlay.toUpperCase()}</span>
               </div>
             </div>
-            <div className="h-[calc(100%-36px)]">
+            <div className="h-[calc(100%-44px)]">
               <WorldMap
                 overlay={overlay}
                 simulationProgress={simulationProgress}
@@ -641,6 +657,8 @@ export default function WorldGamePage() {
                 regionalClimate={climate.regionalClimate}
                 regionalAir={climate.regionalAir}
                 ripples={activeRipples}
+                localFocus={localFocus}
+                onLocalFocusChange={setLocalFocus}
               />
             </div>
           </div>
