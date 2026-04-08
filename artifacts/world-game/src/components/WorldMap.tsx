@@ -27,7 +27,6 @@ const POPULATION_DENSITY: Record<string, number> = {
   me: 0.45, sa2: 0.9, ea: 0.85, sea: 0.7, oc: 0.1,
 };
 
-// Country ID to region mapping (ISO numeric)
 const COUNTRY_REGION: Record<string, string> = {
   "840": "na", "124": "na", "484": "sa", "076": "sa", "032": "sa",
   "152": "sa", "604": "sa", "858": "sa", "600": "sa",
@@ -47,9 +46,12 @@ const COUNTRY_REGION: Record<string, string> = {
 export default function WorldMap({ overlay, simulationProgress, vitalsImprovement, onRegionClick }: WorldMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const mapGroupRef = useRef<SVGGElement>(null);
+  const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 420 });
   const [worldData, setWorldData] = useState<FeatureCollection | null>(null);
   const [tooltip, setTooltip] = useState<{ x: number; y: number; content: string } | null>(null);
+  const [zoomScale, setZoomScale] = useState(1);
 
   useEffect(() => {
     const observer = new ResizeObserver((entries) => {
@@ -93,11 +95,19 @@ export default function WorldMap({ overlay, simulationProgress, vitalsImprovemen
     return Math.max(0, Math.min(1, val));
   }, [overlay, vitalsImprovement]);
 
+  // Build / rebuild map geometry when data or dimensions change
   useEffect(() => {
     if (!svgRef.current || !worldData) return;
     const { width, height } = dimensions;
     const svg = d3.select(svgRef.current);
-    svg.selectAll("*").remove();
+
+    // Keep the zoom <g> wrapper but clear its contents
+    svg.selectAll(".map-bg").remove();
+    const g = svg.select<SVGGElement>(".map-group");
+
+    // Only redraw if the group exists (set up during zoom init)
+    if (g.empty()) return;
+    g.selectAll("*").remove();
 
     const projection = d3
       .geoNaturalEarth1()
@@ -106,15 +116,16 @@ export default function WorldMap({ overlay, simulationProgress, vitalsImprovemen
 
     const path = d3.geoPath().projection(projection);
 
-    // Ocean background
-    svg.append("rect")
+    // Ocean background (outside zoom group — fixed)
+    svg.insert("rect", ":first-child")
+      .attr("class", "map-bg")
       .attr("width", width)
       .attr("height", height)
       .attr("fill", "hsl(220, 25%, 5%)");
 
-    // Draw graticule
+    // Graticule
     const graticule = d3.geoGraticule()();
-    svg.append("path")
+    g.append("path")
       .datum(graticule)
       .attr("d", path as never)
       .attr("fill", "none")
@@ -122,9 +133,9 @@ export default function WorldMap({ overlay, simulationProgress, vitalsImprovemen
       .attr("stroke-width", 0.4)
       .attr("opacity", 0.7);
 
-    // Draw countries
+    // Countries
     if (worldData.features.length > 0) {
-      svg.selectAll(".country")
+      g.selectAll(".country")
         .data(worldData.features)
         .enter()
         .append("path")
@@ -133,14 +144,13 @@ export default function WorldMap({ overlay, simulationProgress, vitalsImprovemen
         .attr("fill", (d: Feature) => {
           const id = String((d as { id?: string | number }).id || "");
           const val = getOverlayValue(id);
-          if (overlay === "none") {
-            return `hsl(185, 15%, ${12 + val * 14}%)`;
-          }
+          if (overlay === "none") return `hsl(185, 15%, ${12 + val * 14}%)`;
           return OVERLAY_COLORS[overlay](val);
         })
         .attr("stroke", "hsl(185, 30%, 18%)")
         .attr("stroke-width", 0.4)
         .attr("cursor", "pointer")
+        // Mouse events (desktop)
         .on("mouseenter", function (event: MouseEvent, d: Feature) {
           d3.select(this).attr("stroke", "hsl(185, 90%, 55%)").attr("stroke-width", 1.2);
           const name = (d.properties as { name?: string })?.name || "Unknown";
@@ -152,10 +162,25 @@ export default function WorldMap({ overlay, simulationProgress, vitalsImprovemen
         .on("mouseleave", function () {
           d3.select(this).attr("stroke", "hsl(185, 30%, 18%)").attr("stroke-width", 0.4);
           setTooltip(null);
+        })
+        // Touch events (mobile tap to see country name)
+        .on("touchstart", function (event: TouchEvent, d: Feature) {
+          event.stopPropagation(); // don't let zoom eat this
+          d3.select(this).attr("stroke", "hsl(185, 90%, 55%)").attr("stroke-width", 1.5);
+          const touch = event.touches[0];
+          const rect = (this as SVGElement).closest("svg")?.getBoundingClientRect();
+          const x = rect ? touch.clientX - rect.left : touch.clientX;
+          const y = rect ? touch.clientY - rect.top : touch.clientY;
+          const name = (d.properties as { name?: string })?.name || "Unknown";
+          setTooltip({ x, y, content: name });
+        }, { passive: true })
+        .on("touchend", function () {
+          d3.select(this).attr("stroke", "hsl(185, 30%, 18%)").attr("stroke-width", 0.4);
+          setTimeout(() => setTooltip(null), 1200);
         });
     }
 
-    // Region data points
+    // Region pulse dots
     REGIONS.forEach((region) => {
       const projected = projection([region.lon, region.lat]);
       if (!projected) return;
@@ -169,56 +194,142 @@ export default function WorldMap({ overlay, simulationProgress, vitalsImprovemen
         : "hsl(185, 90%, 55%)";
 
       const r = Math.max(2.5, region.population / 350);
-      const g = svg.append("g").attr("transform", `translate(${x},${y})`);
+      const rg = g.append("g").attr("transform", `translate(${x},${y})`);
 
-      g.append("circle")
-        .attr("r", r)
-        .attr("fill", pulseColor)
-        .attr("opacity", 0.9);
-
-      g.append("circle")
-        .attr("r", r * 1.8)
-        .attr("fill", "none")
-        .attr("stroke", pulseColor)
-        .attr("stroke-width", 0.6)
-        .attr("opacity", 0.35);
-
-      g.append("circle")
-        .attr("r", r * 3)
-        .attr("fill", "none")
-        .attr("stroke", pulseColor)
-        .attr("stroke-width", 0.3)
-        .attr("opacity", 0.15);
+      rg.append("circle").attr("r", r).attr("fill", pulseColor).attr("opacity", 0.9);
+      rg.append("circle").attr("r", r * 1.8).attr("fill", "none").attr("stroke", pulseColor).attr("stroke-width", 0.6).attr("opacity", 0.35);
+      rg.append("circle").attr("r", r * 3).attr("fill", "none").attr("stroke", pulseColor).attr("stroke-width", 0.3).attr("opacity", 0.15);
     });
 
   }, [worldData, dimensions, overlay, getOverlayValue]);
 
+  // Set up zoom/pan behavior (once, tied to SVG element)
+  useEffect(() => {
+    if (!svgRef.current) return;
+    const svg = d3.select(svgRef.current);
+
+    // Create the zoomable group if it doesn't exist
+    if (svg.select(".map-group").empty()) {
+      svg.append("g").attr("class", "map-group");
+    }
+
+    const zoom = d3.zoom<SVGSVGElement, unknown>()
+      .scaleExtent([1, 8])           // 1× base → 8× max on pinch
+      .translateExtent([[0, 0], [dimensions.width, dimensions.height]])
+      .on("zoom", (event) => {
+        svg.select(".map-group").attr("transform", event.transform);
+        setZoomScale(event.transform.k);
+        // Hide tooltip on zoom/pan
+        if (event.sourceEvent) setTooltip(null);
+      });
+
+    svg.call(zoom);
+    zoomRef.current = zoom;
+
+    return () => {
+      svg.on(".zoom", null);
+    };
+  }, [dimensions]);
+
+  const handleResetZoom = useCallback(() => {
+    if (!svgRef.current || !zoomRef.current) return;
+    d3.select(svgRef.current)
+      .transition()
+      .duration(400)
+      .call(zoomRef.current.transform, d3.zoomIdentity);
+  }, []);
+
   return (
-    <div ref={containerRef} className="relative w-full h-full">
+    <div
+      ref={containerRef}
+      className="relative w-full h-full"
+      // Prevent default browser pan/pinch gestures from conflicting with D3
+      style={{ touchAction: "none", userSelect: "none" } as React.CSSProperties}
+    >
       <svg
         ref={svgRef}
         width={dimensions.width}
         height={dimensions.height}
         className="w-full h-full"
+        style={{ cursor: zoomScale > 1 ? "grab" : "default" }}
       />
+
+      {/* Touch tooltip — larger and positioned higher on mobile */}
       {tooltip && (
         <div
-          className="absolute pointer-events-none px-2 py-1 rounded"
+          className="absolute pointer-events-none px-2.5 py-1.5 rounded"
           style={{
-            left: Math.min(tooltip.x + 12, dimensions.width - 120),
-            top: Math.max(0, tooltip.y - 8),
+            left: Math.min(tooltip.x + 14, dimensions.width - 130),
+            top: Math.max(8, tooltip.y - 36),
             background: "hsl(220, 22%, 9%)",
-            border: "1px solid hsl(185, 90%, 50%, 0.35)",
+            border: "1px solid hsl(185, 90%, 50%, 0.4)",
             color: "hsl(185, 80%, 88%)",
-            fontSize: "0.65rem",
+            fontSize: "0.7rem",
             fontFamily: "monospace",
-            letterSpacing: "0.05em",
+            letterSpacing: "0.06em",
             zIndex: 10,
+            boxShadow: "0 0 12px hsl(185, 90%, 50%, 0.12)",
           }}
         >
           {tooltip.content}
         </div>
       )}
+
+      {/* Zoom controls — visible when zoomed in, or always on touch */}
+      <div
+        className="absolute top-2 right-2 flex flex-col gap-1.5"
+        style={{ zIndex: 10 }}
+      >
+        {zoomScale > 1.05 && (
+          <button
+            onClick={handleResetZoom}
+            className="hud-text text-[0.6rem] px-2 py-1.5 rounded transition-all duration-200 flex items-center gap-1"
+            style={{
+              background: "hsl(220, 22%, 9%, 0.92)",
+              border: "1px solid hsl(185, 90%, 50%, 0.4)",
+              color: "hsl(185, 90%, 60%)",
+              minWidth: 44,
+              minHeight: 36,
+            }}
+          >
+            <span style={{ fontSize: "0.9rem", lineHeight: 1 }}>⊙</span>
+            <span>RESET</span>
+          </button>
+        )}
+        <div
+          className="hud-text text-[0.58rem] px-2 py-1 rounded text-center"
+          style={{
+            background: "hsl(220, 22%, 9%, 0.8)",
+            border: "1px solid hsl(185, 40%, 14%)",
+            color: "hsl(185, 30%, 45%)",
+            display: zoomScale > 1.05 ? "block" : "none",
+          }}
+        >
+          {zoomScale.toFixed(1)}×
+        </div>
+      </div>
+
+      {/* Pinch hint — shown briefly on touch devices */}
+      <div
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 pointer-events-none"
+        style={{
+          zIndex: 5,
+          opacity: zoomScale <= 1.05 ? 1 : 0,
+          transition: "opacity 0.4s",
+        }}
+      >
+        <span
+          className="hud-text text-[0.58rem] px-2.5 py-1 rounded-full"
+          style={{
+            background: "hsl(220, 22%, 9%, 0.75)",
+            border: "1px solid hsl(185, 40%, 14%)",
+            color: "hsl(185, 30%, 40%)",
+          }}
+        >
+          PINCH TO ZOOM · DRAG TO PAN
+        </span>
+      </div>
+
       {/* Overlay legend */}
       {overlay !== "none" && (
         <div

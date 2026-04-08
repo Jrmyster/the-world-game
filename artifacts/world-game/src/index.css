@@ -68,6 +68,8 @@
 @layer base {
   * {
     @apply border-border;
+    /* Eliminate 300ms tap delay everywhere */
+    touch-action: manipulation;
   }
 
   body {
@@ -75,6 +77,8 @@
     background-image:
       radial-gradient(ellipse at 20% 50%, rgba(0, 200, 210, 0.04) 0%, transparent 60%),
       radial-gradient(ellipse at 80% 20%, rgba(255, 170, 0, 0.03) 0%, transparent 50%);
+    /* Prevent iOS elastic overscroll on the body */
+    overscroll-behavior: none;
   }
 }
 
@@ -127,30 +131,77 @@
     font-size: 0.65rem;
   }
 
+  /* Slider wrapper: vertical scroll allowed, horizontal drag goes to input */
+  .slider-wrapper {
+    position: relative;
+    /* Expand the tappable area above and below the track */
+    padding: 10px 0;
+    margin: -10px 0;
+    /* Allow vertical scrolling in parent, but let the input own horizontal touch */
+    touch-action: pan-y;
+  }
+
   .slider-track {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 4px;
-    border-radius: 2px;
+    height: 6px;
+    border-radius: 3px;
     outline: none;
     cursor: pointer;
+    /* Horizontal drag owned by the slider; vertical scroll passed to parent */
+    touch-action: pan-y;
+  }
+
+  /* Firefox track */
+  .slider-track::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
   }
 
   .slider-track::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 14px;
-    height: 14px;
+    /* 28×28px physical size = comfortable finger target */
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     background: hsl(var(--cyan));
-    box-shadow: 0 0 8px hsl(var(--cyan) / 0.6);
+    box-shadow: 0 0 10px hsl(var(--cyan) / 0.65);
     cursor: pointer;
+    /* Push thumb vertically centered on the 6px track */
+    margin-top: -11px;
+    border: 2px solid hsl(220 20% 6%);
+  }
+
+  .slider-track::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: hsl(var(--cyan));
+    box-shadow: 0 0 10px hsl(var(--cyan) / 0.65);
+    cursor: pointer;
+    border: 2px solid hsl(220 20% 6%);
   }
 
   .slider-amber::-webkit-slider-thumb {
     background: hsl(var(--amber));
-    box-shadow: 0 0 8px hsl(var(--amber) / 0.6);
+    box-shadow: 0 0 10px hsl(var(--amber) / 0.65);
+  }
+
+  .slider-amber::-moz-range-thumb {
+    background: hsl(var(--amber));
+    box-shadow: 0 0 10px hsl(var(--amber) / 0.65);
+  }
+
+  /* Active glow state */
+  .slider-track:active::-webkit-slider-thumb {
+    box-shadow: 0 0 0 6px hsl(var(--cyan) / 0.18), 0 0 14px hsl(var(--cyan) / 0.7);
+    transform: scale(1.1);
+  }
+  .slider-amber:active::-webkit-slider-thumb {
+    box-shadow: 0 0 0 6px hsl(var(--amber) / 0.18), 0 0 14px hsl(var(--amber) / 0.7);
+    transform: scale(1.1);
   }
 
   .scrollbar-thin::-webkit-scrollbar {
@@ -162,5 +213,25 @@
   .scrollbar-thin::-webkit-scrollbar-thumb {
     background: hsl(var(--cyan) / 0.3);
     border-radius: 2px;
+  }
+
+  /* iOS momentum scrolling for any overflow container */
+  .scroll-ios {
+    -webkit-overflow-scrolling: touch;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Mobile tab trigger larger tap area */
+  [role="tab"] {
+    min-height: 44px;
+  }
+
+  /* Hide ::-webkit-scrollbar on horizontal overlay strip */
+  .overlay-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .overlay-scroll {
+    scrollbar-width: none;
   }
 }

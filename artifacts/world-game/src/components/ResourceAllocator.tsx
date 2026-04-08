@@ -82,26 +82,37 @@ function AllocationSlider({
   const Icon = cfg.icon;
   const isCyan = cfg.color === "cyan";
   const mainColor = isCyan ? "hsl(185, 90%, 50%)" : "hsl(38, 95%, 55%)";
+  const pct = value;
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <Icon size={11} style={{ color: mainColor }} />
-          <span className="hud-text" style={{ color: mainColor }}>{cfg.label}</span>
+          <Icon size={12} style={{ color: mainColor }} />
+          <span className="hud-text text-[0.65rem]" style={{ color: mainColor }}>{cfg.label}</span>
           {cfg.isMultiplier && (
             <span className="px-1 rounded hud-text text-[0.55rem]" style={{
               background: "hsl(185, 90%, 50%, 0.15)",
               color: "hsl(185, 90%, 65%)",
               border: "1px solid hsl(185, 90%, 50%, 0.3)",
-            }}>MULTIPLIER</span>
+            }}>MULT</span>
           )}
         </div>
-        <span className="hud-text font-bold" style={{ color: mainColor }}>
+        {/* Large value badge for easy reading on mobile */}
+        <span
+          className="hud-text font-bold text-sm px-2 py-0.5 rounded min-w-[3rem] text-center"
+          style={{
+            color: mainColor,
+            background: `${mainColor.replace("hsl(", "hsla(").replace(")", ", 0.08)")}`,
+            border: `1px solid ${mainColor.replace("hsl(", "hsla(").replace(")", ", 0.2)")}`,
+          }}
+        >
           {value}%
         </span>
       </div>
-      <div className="relative">
+
+      {/* slider-wrapper expands tap area top/bottom, passes vertical scroll to parent */}
+      <div className="slider-wrapper">
         <input
           type="range"
           min={0}
@@ -111,21 +122,23 @@ function AllocationSlider({
           onChange={(e) => onChange(Number(e.target.value))}
           className={`slider-track ${isCyan ? "" : "slider-amber"}`}
           style={{
-            background: `linear-gradient(to right, ${mainColor} 0%, ${mainColor} ${value}%, hsl(220, 20%, 18%) ${value}%, hsl(220, 20%, 18%) 100%)`,
-            opacity: locked ? 0.5 : 1,
+            background: `linear-gradient(to right, ${mainColor} 0%, ${mainColor} ${pct}%, hsl(220, 20%, 18%) ${pct}%, hsl(220, 20%, 18%) 100%)`,
+            opacity: locked ? 0.45 : 1,
             cursor: locked ? "not-allowed" : "pointer",
           }}
         />
       </div>
-      <p className="hud-text text-muted-foreground text-[0.6rem]">{cfg.synergy}</p>
+
+      <p className="hud-text text-muted-foreground text-[0.58rem] leading-tight">{cfg.synergy}</p>
     </div>
   );
 }
 
 export default function ResourceAllocator({ allocation, onChange, locked }: ResourceAllocatorProps) {
   const total = Object.values(allocation).reduce((sum, v) => sum + v, 0);
-  const maxBudget = 350; // approximately realistic total to prevent maxing all sliders
+  const maxBudget = 350;
   const isOverBudget = total > maxBudget;
+  const pct = Math.min(100, (total / maxBudget) * 100);
 
   return (
     <div className="flex flex-col h-full">
@@ -145,13 +158,31 @@ export default function ResourceAllocator({ allocation, onChange, locked }: Reso
         </div>
       </div>
 
+      {/* Budget bar */}
+      <div className="mb-3 h-1.5 rounded-full overflow-hidden" style={{ background: "hsl(220, 20%, 14%)" }}>
+        <div
+          className="h-full rounded-full transition-all duration-300"
+          style={{
+            width: `${pct}%`,
+            background: isOverBudget
+              ? "hsl(0, 80%, 55%)"
+              : `linear-gradient(to right, hsl(185,90%,50%), hsl(140,80%,50%))`,
+          }}
+        />
+      </div>
+
       {locked && (
         <div className="mb-3 panel-border rounded p-2 text-center">
           <span className="hud-text text-amber text-xs">SIMULATION RUNNING — PAUSE TO ADJUST</span>
         </div>
       )}
 
-      <div className="flex-1 space-y-4 overflow-y-auto scrollbar-thin pr-1">
+      {/* Scrollable slider list — touch-action: pan-y lets vertical scrolling work,
+          while each slider-wrapper/input captures horizontal swipes */}
+      <div
+        className="flex-1 space-y-4 overflow-y-auto scrollbar-thin pr-1"
+        style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" } as React.CSSProperties}
+      >
         {SLIDERS.map((cfg) => (
           <AllocationSlider
             key={cfg.key}

@@ -341,34 +341,38 @@ function CustomBreakthroughEditor({
                   <label className="hud-text text-[0.58rem] text-muted-foreground">
                     INSTANT BOOST ({bt.instantBoost}%)
                   </label>
-                  <input
-                    type="range"
-                    min={0}
-                    max={40}
-                    value={bt.instantBoost}
-                    onChange={(e) => updateBt(bt.id, { instantBoost: Number(e.target.value) })}
-                    className="slider-track w-full"
-                    style={{
-                      background: `linear-gradient(to right, hsl(185, 90%, 50%) 0%, hsl(185, 90%, 50%) ${(bt.instantBoost / 40) * 100}%, hsl(220, 20%, 18%) ${(bt.instantBoost / 40) * 100}%, hsl(220, 20%, 18%) 100%)`,
-                    }}
-                  />
+                  <div className="slider-wrapper">
+                    <input
+                      type="range"
+                      min={0}
+                      max={40}
+                      value={bt.instantBoost}
+                      onChange={(e) => updateBt(bt.id, { instantBoost: Number(e.target.value) })}
+                      className="slider-track w-full"
+                      style={{
+                        background: `linear-gradient(to right, hsl(185, 90%, 50%) 0%, hsl(185, 90%, 50%) ${(bt.instantBoost / 40) * 100}%, hsl(220, 20%, 18%) ${(bt.instantBoost / 40) * 100}%, hsl(220, 20%, 18%) 100%)`,
+                      }}
+                    />
+                  </div>
                 </div>
                 <div className="space-y-1">
                   <label className="hud-text text-[0.58rem] text-muted-foreground">
                     ONGOING +{bt.ongoingBonus}%/yr
                   </label>
-                  <input
-                    type="range"
-                    min={0}
-                    max={5}
-                    step={0.1}
-                    value={bt.ongoingBonus}
-                    onChange={(e) => updateBt(bt.id, { ongoingBonus: Number(e.target.value) })}
-                    className="slider-track slider-amber w-full"
-                    style={{
-                      background: `linear-gradient(to right, hsl(38, 95%, 55%) 0%, hsl(38, 95%, 55%) ${(bt.ongoingBonus / 5) * 100}%, hsl(220, 20%, 18%) ${(bt.ongoingBonus / 5) * 100}%, hsl(220, 20%, 18%) 100%)`,
-                    }}
-                  />
+                  <div className="slider-wrapper">
+                    <input
+                      type="range"
+                      min={0}
+                      max={5}
+                      step={0.1}
+                      value={bt.ongoingBonus}
+                      onChange={(e) => updateBt(bt.id, { ongoingBonus: Number(e.target.value) })}
+                      className="slider-track slider-amber w-full"
+                      style={{
+                        background: `linear-gradient(to right, hsl(38, 95%, 55%) 0%, hsl(38, 95%, 55%) ${(bt.ongoingBonus / 5) * 100}%, hsl(220, 20%, 18%) ${(bt.ongoingBonus / 5) * 100}%, hsl(220, 20%, 18%) 100%)`,
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -501,7 +505,7 @@ export default function ScenarioBuilder({
         )}
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto scrollbar-thin p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto scrollbar-thin scroll-ios p-5 space-y-4">
           {tab === "presets" && (
             <>
               {activeIds.size >= maxActive && (

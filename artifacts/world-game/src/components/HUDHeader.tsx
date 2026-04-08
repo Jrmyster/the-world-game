@@ -25,6 +25,15 @@ const OVERLAYS: { key: OverlayType; label: string }[] = [
   { key: "food", label: "FOOD" },
 ];
 
+const BTN_BASE: React.CSSProperties = {
+  // Minimum 44×44px touch target (Apple HIG / Material)
+  minHeight: 44,
+  minWidth: 44,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+};
+
 export default function HUDHeader({
   year,
   isPlaying,
@@ -42,34 +51,35 @@ export default function HUDHeader({
   const progress = (year - 2026) / (2050 - 2026);
 
   return (
-    <header className="panel-border rounded-lg p-3">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        {/* Title */}
-        <div className="flex items-center gap-3">
+    <header className="panel-border rounded-lg p-2 sm:p-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+
+        {/* Title + year */}
+        <div className="flex items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-2">
             <Globe size={18} className="text-cyan" />
             <div>
-              <h1 className="hud-text text-cyan text-base font-bold tracking-widest">
+              <h1 className="hud-text text-cyan text-sm sm:text-base font-bold tracking-widest">
                 WORLD GAME
               </h1>
-              <p className="hud-text text-muted-foreground text-[0.55rem]">
+              <p className="hud-text text-muted-foreground text-[0.5rem] sm:text-[0.55rem] hidden sm:block">
                 BUCKMINSTER FULLER — SPACESHIP EARTH OPERATIONS
               </p>
             </div>
           </div>
 
-          {/* Year display */}
-          <div className="panel-border rounded px-3 py-1 text-center">
-            <div className="hud-text text-[0.55rem] text-muted-foreground">SIM YEAR</div>
-            <div className="font-mono text-xl font-bold text-cyan" style={{
-              textShadow: "0 0 12px hsl(185, 90%, 50%, 0.6)"
-            }}>
+          <div className="panel-border rounded px-2 sm:px-3 py-1 text-center">
+            <div className="hud-text text-[0.5rem] text-muted-foreground">SIM YEAR</div>
+            <div
+              className="font-mono text-lg sm:text-xl font-bold text-cyan"
+              style={{ textShadow: "0 0 12px hsl(185, 90%, 50%, 0.6)" }}
+            >
               {year}
             </div>
           </div>
         </div>
 
-        {/* Stats */}
+        {/* Stats — hidden on small screens, shown md+ */}
         <div className="hidden md:flex items-center gap-4">
           <div className="text-center">
             <div className="hud-text text-[0.55rem] text-muted-foreground">POPULATION</div>
@@ -81,20 +91,23 @@ export default function HUDHeader({
           </div>
         </div>
 
-        {/* Overlay toggles */}
-        <div className="flex items-center gap-1">
+        {/* Overlay toggles — horizontally scrollable on mobile */}
+        <div
+          className="flex items-center gap-1 overflow-x-auto"
+          style={{ WebkitOverflowScrolling: "touch", scrollbarWidth: "none" } as React.CSSProperties}
+        >
           {OVERLAYS.map((o) => (
             <button
               key={o.key}
               onClick={() => onOverlayChange(o.key)}
-              className="hud-text text-[0.6rem] px-2 py-1 rounded transition-all duration-200"
+              className="hud-text text-[0.58rem] rounded transition-all duration-200 shrink-0"
               style={{
-                background: overlay === o.key
-                  ? "hsl(185, 90%, 50%, 0.15)"
-                  : "transparent",
-                color: overlay === o.key
-                  ? "hsl(185, 90%, 60%)"
-                  : "hsl(185, 30%, 45%)",
+                ...BTN_BASE,
+                minWidth: "auto",
+                paddingLeft: 10,
+                paddingRight: 10,
+                background: overlay === o.key ? "hsl(185, 90%, 50%, 0.15)" : "transparent",
+                color: overlay === o.key ? "hsl(185, 90%, 60%)" : "hsl(185, 30%, 45%)",
                 border: overlay === o.key
                   ? "1px solid hsl(185, 90%, 50%, 0.4)"
                   : "1px solid transparent",
@@ -105,32 +118,40 @@ export default function HUDHeader({
           ))}
         </div>
 
-        {/* Controls */}
-        <div className="flex items-center gap-2">
+        {/* Action controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Import CSV */}
           <button
             onClick={onImportClick}
-            className="flex items-center gap-1.5 px-2 py-1.5 rounded transition-all duration-200"
+            className="flex items-center gap-1.5 rounded transition-all duration-200"
             style={{
-              background: hasImportedData
-                ? "hsl(140, 80%, 50%, 0.12)"
-                : "hsl(220, 20%, 14%)",
+              ...BTN_BASE,
+              minWidth: "auto",
+              paddingLeft: 10,
+              paddingRight: 10,
+              background: hasImportedData ? "hsl(140, 80%, 50%, 0.12)" : "hsl(220, 20%, 14%)",
               border: `1px solid ${hasImportedData ? "hsl(140, 80%, 50%, 0.5)" : "hsl(185, 40%, 20%)"}`,
-              color: hasImportedData
-                ? "hsl(140, 80%, 60%)"
-                : "hsl(185, 30%, 55%)",
+              color: hasImportedData ? "hsl(140, 80%, 60%)" : "hsl(185, 30%, 55%)",
             }}
-            title="Import real-world CSV data (World Bank, UN, WHO, FAO)"
+            title="Import real-world CSV data"
           >
-            <Upload size={11} />
+            <Upload size={13} />
             <span className="hud-text text-[0.6rem] hidden sm:inline">
               {hasImportedData ? "DATA LOADED" : "IMPORT CSV"}
             </span>
           </button>
 
+          {/* Speed selector */}
           <select
             value={simulationSpeed}
             onChange={(e) => onSpeedChange(Number(e.target.value))}
-            className="hud-text text-[0.6rem] bg-secondary border border-border rounded px-1 py-1 text-cyan"
+            className="hud-text text-[0.6rem] bg-secondary border border-border rounded text-cyan"
+            style={{
+              ...BTN_BASE,
+              minWidth: 56,
+              paddingLeft: 6,
+              paddingRight: 6,
+            }}
           >
             <option value={500}>0.5×</option>
             <option value={250}>1×</option>
@@ -138,37 +159,47 @@ export default function HUDHeader({
             <option value={50}>4×</option>
           </select>
 
+          {/* Play / Pause */}
           <button
             onClick={onTogglePlay}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded transition-all duration-200 glow-cyan"
+            className="flex items-center gap-1.5 rounded transition-all duration-200 glow-cyan"
             style={{
+              ...BTN_BASE,
+              minWidth: "auto",
+              paddingLeft: 14,
+              paddingRight: 14,
               background: "hsl(185, 90%, 50%, 0.15)",
               border: "1px solid hsl(185, 90%, 50%, 0.4)",
               color: "hsl(185, 90%, 60%)",
             }}
           >
-            {isPlaying ? <Pause size={12} /> : <Play size={12} />}
-            <span className="hud-text text-[0.65rem]">{isPlaying ? "PAUSE" : "PLAY"}</span>
+            {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+            <span className="hud-text text-[0.7rem]">{isPlaying ? "PAUSE" : "PLAY"}</span>
           </button>
 
+          {/* Reset */}
           <button
             onClick={onReset}
-            className="flex items-center gap-1.5 px-2 py-1.5 rounded transition-all duration-200"
+            className="flex items-center gap-1.5 rounded transition-all duration-200"
             style={{
+              ...BTN_BASE,
+              minWidth: "auto",
+              paddingLeft: 10,
+              paddingRight: 10,
               background: "hsl(220, 20%, 14%)",
               border: "1px solid hsl(185, 40%, 18%)",
               color: "hsl(185, 30%, 55%)",
             }}
           >
-            <RotateCcw size={12} />
-            <span className="hud-text text-[0.65rem]">RESET</span>
+            <RotateCcw size={13} />
+            <span className="hud-text text-[0.65rem] hidden sm:inline">RESET</span>
           </button>
         </div>
       </div>
 
       {/* Timeline progress bar */}
       <div className="mt-2">
-        <div className="relative h-1 bg-secondary rounded-full overflow-hidden">
+        <div className="relative h-1.5 bg-secondary rounded-full overflow-hidden">
           <div
             className="absolute left-0 top-0 h-full rounded-full transition-all duration-300"
             style={{
@@ -177,7 +208,6 @@ export default function HUDHeader({
               boxShadow: "0 0 8px hsl(185, 90%, 50%, 0.5)",
             }}
           />
-          <div className="absolute right-0 top-0 h-full w-px bg-amber opacity-60" style={{ right: "0%" }} />
         </div>
         <div className="flex justify-between mt-0.5">
           <span className="hud-text text-[0.55rem] text-muted-foreground">2026</span>
