@@ -17,6 +17,8 @@ import EnergyEconomicsPanel from "@/components/EnergyEconomicsPanel";
 import SynergyPanel from "@/components/SynergyPanel";
 import ResearchLab from "@/components/ResearchLab";
 import BuckyAgent from "@/components/BuckyAgent";
+import SkepticAgent from "@/components/SkepticAgent";
+import DebateModal from "@/components/DebateModal";
 import { useClimateData } from "@/hooks/useClimateData";
 import { useEnergyPrices } from "@/hooks/useEnergyPrices";
 import {
@@ -65,6 +67,7 @@ export default function WorldGamePage() {
   const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
   const [discoveredRevolutions, setDiscoveredRevolutions] = useState<DiscoveredRevolution[]>([]);
   const [activeRipples, setActiveRipples] = useState<RipplePoint[]>([]);
+  const [pendingDiscovery, setPendingDiscovery] = useState<string | null>(null);
   const intervalRef = useRef<number | undefined>(undefined);
 
   // Live climate data (NASA POWER + OpenWeatherMap)
@@ -186,7 +189,18 @@ export default function WorldGamePage() {
     setActiveRipples([]);
   }, []);
 
+  // Stage 1: open debate modal instead of immediately discovering
   const handleDiscover = useCallback((revolutionId: string) => {
+    // Already discovered — no debate needed
+    if (discoveredRevolutions.find((d) => d.id === revolutionId)) return;
+    setPendingDiscovery(revolutionId);
+  }, [discoveredRevolutions]);
+
+  // Stage 2: confirmed through debate modal — commit the discovery
+  const confirmDiscovery = useCallback(() => {
+    if (!pendingDiscovery) return;
+    const revolutionId = pendingDiscovery;
+    setPendingDiscovery(null);
     const rev = REVOLUTION_CATALOG.find((r) => r.id === revolutionId);
     if (!rev) return;
     setDiscoveredRevolutions((prev) => {
@@ -202,11 +216,12 @@ export default function WorldGamePage() {
       triggeredAt: Date.now(),
     };
     setActiveRipples((prev) => [...prev, ripple]);
-    // Auto-clear the ripple after 6 seconds so re-discovering the same would work
     window.setTimeout(() => {
       setActiveRipples((prev) => prev.filter((r) => r.id !== revolutionId));
     }, 6000);
-  }, [currentYear]);
+  }, [pendingDiscovery, currentYear]);
+
+  const cancelDiscovery = useCallback(() => setPendingDiscovery(null), []);
 
   const handleInvest = useCallback((definitionId: string) => {
     setActiveInvestments((prev) => {
@@ -688,12 +703,29 @@ export default function WorldGamePage() {
       )}
       </AnimatePresence>
 
-      {/* Bucky Agent — floating AI advisor */}
+      {/* Bucky Agent — bottom-right floating advisor */}
       <BuckyAgent
         vitals={boostedVitals}
         discoveredRevolutions={discoveredRevolutions}
         allocation={allocation}
       />
+
+      {/* Skeptic Agent — bottom-left floating reality-check advisor */}
+      <SkepticAgent
+        vitals={boostedVitals}
+        discoveredRevolutions={discoveredRevolutions}
+        activeInvestments={activeInvestments}
+        allocation={allocation}
+      />
+
+      {/* Debate Modal — intercepts DISCOVER NOW to present both voices */}
+      {pendingDiscovery && (
+        <DebateModal
+          revolutionId={pendingDiscovery}
+          onConfirm={confirmDiscovery}
+          onCancel={cancelDiscovery}
+        />
+      )}
 
       {/* Footer */}
       <footer className="text-center shrink-0">
