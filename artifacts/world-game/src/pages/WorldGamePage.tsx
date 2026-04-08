@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { GitBranch, Waves, FlaskConical, Microscope } from "lucide-react";
+import { GitBranch, Waves, FlaskConical, Microscope, PanelRight } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
 import MekongDeepDive from "@/components/MekongDeepDive";
 import WorldMap, { type OverlayType, type RipplePoint } from "@/components/WorldMap";
@@ -16,8 +16,7 @@ import LocationSearch from "@/components/LocationSearch";
 import EnergyEconomicsPanel from "@/components/EnergyEconomicsPanel";
 import SynergyPanel from "@/components/SynergyPanel";
 import ResearchLab from "@/components/ResearchLab";
-import BuckyAgent from "@/components/BuckyAgent";
-import SkepticAgent from "@/components/SkepticAgent";
+import AdvisorSidebar from "@/components/AdvisorSidebar";
 import DebateModal from "@/components/DebateModal";
 import { useClimateData } from "@/hooks/useClimateData";
 import { useEnergyPrices } from "@/hooks/useEnergyPrices";
@@ -68,6 +67,7 @@ export default function WorldGamePage() {
   const [discoveredRevolutions, setDiscoveredRevolutions] = useState<DiscoveredRevolution[]>([]);
   const [activeRipples, setActiveRipples] = useState<RipplePoint[]>([]);
   const [pendingDiscovery, setPendingDiscovery] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const intervalRef = useRef<number | undefined>(undefined);
 
   // Live climate data (NASA POWER + OpenWeatherMap)
@@ -302,7 +302,7 @@ export default function WorldGamePage() {
   const nasaDataLoaded = Object.keys(climate.regionalClimate).length > 0;
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-background text-foreground flex flex-col p-2 sm:p-3 gap-2 sm:gap-3">
+    <div className="min-h-screen lg:h-screen overflow-hidden bg-background text-foreground flex">
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
 
@@ -321,6 +321,9 @@ export default function WorldGamePage() {
           onClose={() => setShowScenarioBuilder(false)}
         />
       )}
+
+      {/* ── Main content column (flex-1) ── */}
+      <div className="flex-1 min-w-0 flex flex-col p-2 sm:p-3 gap-2 sm:gap-3 overflow-hidden">
 
       {/* HUD Header */}
       <HUDHeader
@@ -473,6 +476,19 @@ export default function WorldGamePage() {
               )}
             </div>
           )}
+        </button>
+
+        {/* Mobile sidebar toggle — only visible on small screens */}
+        <button
+          onClick={() => setSidebarOpen(true)}
+          className="lg:hidden flex items-center gap-2 px-3 py-1.5 rounded-lg ml-auto transition-all"
+          style={{
+            background: "hsl(185, 60%, 8%)",
+            border: "1px solid hsl(185, 60%, 28%)",
+          }}
+        >
+          <PanelRight size={11} style={{ color: "hsl(185, 90%, 60%)" }} />
+          <span className="hud-text text-[0.65rem]" style={{ color: "hsl(185, 70%, 60%)" }}>ADVISORS</span>
         </button>
       </div>
 
@@ -703,21 +719,6 @@ export default function WorldGamePage() {
       )}
       </AnimatePresence>
 
-      {/* Bucky Agent — bottom-right floating advisor */}
-      <BuckyAgent
-        vitals={boostedVitals}
-        discoveredRevolutions={discoveredRevolutions}
-        allocation={allocation}
-      />
-
-      {/* Skeptic Agent — bottom-left floating reality-check advisor */}
-      <SkepticAgent
-        vitals={boostedVitals}
-        discoveredRevolutions={discoveredRevolutions}
-        activeInvestments={activeInvestments}
-        allocation={allocation}
-      />
-
       {/* Debate Modal — intercepts DISCOVER NOW to present both voices */}
       {pendingDiscovery && (
         <DebateModal
@@ -733,6 +734,18 @@ export default function WorldGamePage() {
           WORLD GAME — INSPIRED BY R. BUCKMINSTER FULLER (1895–1983) — "MAKING THE WORLD WORK FOR 100% OF HUMANITY"
         </p>
       </footer>
+
+      </div>{/* end main content column */}
+
+      {/* Advisor Sidebar — persistent on desktop, drawer on mobile */}
+      <AdvisorSidebar
+        vitals={boostedVitals}
+        discoveredRevolutions={discoveredRevolutions}
+        activeInvestments={activeInvestments}
+        allocation={allocation}
+        mobileOpen={sidebarOpen}
+        onMobileClose={() => setSidebarOpen(false)}
+      />
     </div>
   );
 }
