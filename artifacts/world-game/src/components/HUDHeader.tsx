@@ -1,5 +1,6 @@
 import { Play, Pause, RotateCcw, Globe, Upload } from "lucide-react";
 import type { OverlayType } from "@/components/WorldMap";
+import type { VitalSigns } from "@/data/worldGameData";
 
 interface HUDHeaderProps {
   year: number;
@@ -14,6 +15,8 @@ interface HUDHeaderProps {
   hdi: number;
   hasImportedData: boolean;
   onImportClick: () => void;
+  vitals?: VitalSigns;
+  gameOver?: boolean;
 }
 
 const OVERLAYS: { key: OverlayType; label: string; live?: boolean }[] = [
@@ -27,13 +30,17 @@ const OVERLAYS: { key: OverlayType; label: string; live?: boolean }[] = [
 ];
 
 const BTN_BASE: React.CSSProperties = {
-  // Minimum 44×44px touch target (Apple HIG / Material)
   minHeight: 44,
   minWidth: 44,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
 };
+
+const WIN_THRESHOLD = 95;
+const START_YEAR = 2026;
+const END_YEAR = 2050;
+const TOTAL_YEARS = END_YEAR - START_YEAR;
 
 export default function HUDHeader({
   year,
@@ -48,8 +55,37 @@ export default function HUDHeader({
   hdi,
   hasImportedData,
   onImportClick,
+  vitals,
+  gameOver = false,
 }: HUDHeaderProps) {
-  const progress = (year - 2026) / (2050 - 2026);
+  const timeProgress = Math.min(1, (year - START_YEAR) / TOTAL_YEARS);
+  const yearsLeft = Math.max(0, END_YEAR - year);
+
+  // Average of all 6 vital signs, normalized 0→1
+  const avgVitals = vitals
+    ? Object.values(vitals).reduce((s, v) => s + v, 0) / Object.keys(vitals).length / 100
+    : 0;
+
+  // "On track" = vital avg progress / time progress  (ratio > 1 means ahead of schedule)
+  const onTrackRatio = timeProgress > 0.02 ? avgVitals / (timeProgress * 0.8) : 1;
+
+  const timeBarColor =
+    yearsLeft <= 4
+      ? "hsl(0, 80%, 55%)"
+      : yearsLeft <= 10
+        ? "hsl(38, 90%, 55%)"
+        : "hsl(185, 90%, 55%)";
+
+  const vitalsBarColor =
+    avgVitals >= WIN_THRESHOLD / 100
+      ? "hsl(140, 75%, 50%)"
+      : onTrackRatio >= 0.85
+        ? "hsl(185, 85%, 52%)"
+        : onTrackRatio >= 0.6
+          ? "hsl(38, 90%, 52%)"
+          : "hsl(0, 70%, 52%)";
+
+  const vitalsBarPct = Math.round(avgVitals * 100);
 
   return (
     <header className="panel-border rounded-lg p-2 sm:p-3">
@@ -80,7 +116,7 @@ export default function HUDHeader({
           </div>
         </div>
 
-        {/* Stats — hidden on small screens, shown md+ */}
+        {/* Stats */}
         <div className="hidden md:flex items-center gap-4">
           <div className="text-center">
             <div className="hud-text text-[0.55rem] text-muted-foreground">POPULATION</div>
@@ -92,7 +128,7 @@ export default function HUDHeader({
           </div>
         </div>
 
-        {/* Overlay toggles — horizontally scrollable on mobile */}
+        {/* Overlay toggles */}
         <div
           className="flex items-center gap-1 overflow-x-auto"
           style={{ WebkitOverflowScrolling: "touch", scrollbarWidth: "none" } as React.CSSProperties}
@@ -107,9 +143,7 @@ export default function HUDHeader({
                 minWidth: "auto",
                 paddingLeft: 10,
                 paddingRight: 10,
-                background: overlay === o.key
-                  ? (o.live ? "hsl(185, 90%, 50%, 0.15)" : "hsl(185, 90%, 50%, 0.15)")
-                  : "transparent",
+                background: overlay === o.key ? "hsl(185, 90%, 50%, 0.15)" : "transparent",
                 color: overlay === o.key ? "hsl(185, 90%, 60%)" : "hsl(185, 30%, 45%)",
                 border: overlay === o.key
                   ? "1px solid hsl(185, 90%, 50%, 0.4)"
@@ -129,7 +163,6 @@ export default function HUDHeader({
 
         {/* Action controls */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Import CSV */}
           <button
             onClick={onImportClick}
             className="flex items-center gap-1.5 rounded transition-all duration-200"
@@ -150,17 +183,11 @@ export default function HUDHeader({
             </span>
           </button>
 
-          {/* Speed selector */}
           <select
             value={simulationSpeed}
             onChange={(e) => onSpeedChange(Number(e.target.value))}
             className="hud-text text-[0.6rem] bg-secondary border border-border rounded text-cyan"
-            style={{
-              ...BTN_BASE,
-              minWidth: 56,
-              paddingLeft: 6,
-              paddingRight: 6,
-            }}
+            style={{ ...BTN_BASE, minWidth: 56, paddingLeft: 6, paddingRight: 6 }}
           >
             <option value={500}>0.5×</option>
             <option value={250}>1×</option>
@@ -168,25 +195,26 @@ export default function HUDHeader({
             <option value={50}>4×</option>
           </select>
 
-          {/* Play / Pause */}
           <button
             onClick={onTogglePlay}
+            disabled={gameOver}
             className="flex items-center gap-1.5 rounded transition-all duration-200 glow-cyan"
             style={{
               ...BTN_BASE,
               minWidth: "auto",
               paddingLeft: 14,
               paddingRight: 14,
-              background: "hsl(185, 90%, 50%, 0.15)",
-              border: "1px solid hsl(185, 90%, 50%, 0.4)",
-              color: "hsl(185, 90%, 60%)",
+              background: gameOver ? "hsl(220, 20%, 12%)" : "hsl(185, 90%, 50%, 0.15)",
+              border: `1px solid ${gameOver ? "hsl(185, 20%, 18%)" : "hsl(185, 90%, 50%, 0.4)"}`,
+              color: gameOver ? "hsl(185, 20%, 32%)" : "hsl(185, 90%, 60%)",
+              cursor: gameOver ? "not-allowed" : "pointer",
+              opacity: gameOver ? 0.5 : 1,
             }}
           >
             {isPlaying ? <Pause size={14} /> : <Play size={14} />}
             <span className="hud-text text-[0.7rem]">{isPlaying ? "PAUSE" : "PLAY"}</span>
           </button>
 
-          {/* Reset */}
           <button
             onClick={onReset}
             className="flex items-center gap-1.5 rounded transition-all duration-200"
@@ -206,22 +234,84 @@ export default function HUDHeader({
         </div>
       </div>
 
-      {/* Timeline progress bar */}
-      <div className="mt-2">
-        <div className="relative h-1.5 bg-secondary rounded-full overflow-hidden">
-          <div
-            className="absolute left-0 top-0 h-full rounded-full transition-all duration-300"
-            style={{
-              width: `${progress * 100}%`,
-              background: "linear-gradient(90deg, hsl(185, 90%, 40%), hsl(185, 90%, 60%))",
-              boxShadow: "0 0 8px hsl(185, 90%, 50%, 0.5)",
-            }}
-          />
+      {/* ── Dual-track progress bar ─────────────────────────────────────── */}
+      <div className="mt-2.5 space-y-1.5">
+
+        {/* Track 1: Time deadline */}
+        <div>
+          <div className="flex justify-between items-center mb-0.5">
+            <span className="hud-text text-[0.52rem]" style={{ color: "hsl(185, 30%, 40%)" }}>
+              DEADLINE
+            </span>
+            <span
+              className="hud-text text-[0.52rem] font-bold"
+              style={{ color: timeBarColor }}
+            >
+              {yearsLeft > 0
+                ? `${yearsLeft} ${yearsLeft === 1 ? "YEAR" : "YEARS"} REMAINING`
+                : "SIMULATION COMPLETE"}
+            </span>
+          </div>
+          <div className="relative h-1.5 rounded-full overflow-hidden"
+            style={{ background: "hsl(220, 18%, 11%)", border: "1px solid hsl(220, 15%, 14%)" }}>
+            <div
+              className="absolute left-0 top-0 h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${timeProgress * 100}%`,
+                background: `linear-gradient(90deg, ${timeBarColor}88, ${timeBarColor})`,
+                boxShadow: `0 0 6px ${timeBarColor}60`,
+              }}
+            />
+          </div>
+          <div className="flex justify-between mt-0.5">
+            <span className="hud-text text-[0.48rem]" style={{ color: "hsl(185, 20%, 32%)" }}>2026</span>
+            <span className="hud-text text-[0.48rem]" style={{ color: "hsl(185, 20%, 32%)" }}>2050</span>
+          </div>
         </div>
-        <div className="flex justify-between mt-0.5">
-          <span className="hud-text text-[0.55rem] text-muted-foreground">2026</span>
-          <span className="hud-text text-[0.55rem] text-muted-foreground">2050</span>
+
+        {/* Track 2: Vital signs average vs 95% target */}
+        <div>
+          <div className="flex justify-between items-center mb-0.5">
+            <span className="hud-text text-[0.52rem]" style={{ color: "hsl(185, 30%, 40%)" }}>
+              PLANETARY VITALS AVG
+            </span>
+            <span
+              className="hud-text text-[0.52rem] font-bold"
+              style={{ color: vitalsBarColor }}
+            >
+              {vitalsBarPct}%
+              <span className="font-normal ml-1" style={{ color: "hsl(185, 20%, 35%)" }}>/ 95% TARGET</span>
+            </span>
+          </div>
+          <div className="relative h-1.5 rounded-full overflow-hidden"
+            style={{ background: "hsl(220, 18%, 11%)", border: "1px solid hsl(220, 15%, 14%)" }}>
+            {/* Fill */}
+            <div
+              className="absolute left-0 top-0 h-full rounded-full transition-all duration-500"
+              style={{
+                width: `${Math.min(100, vitalsBarPct)}%`,
+                background: `linear-gradient(90deg, ${vitalsBarColor}70, ${vitalsBarColor})`,
+                boxShadow: `0 0 6px ${vitalsBarColor}55`,
+              }}
+            />
+            {/* Target marker at 95% */}
+            <div
+              className="absolute top-0 bottom-0 w-px"
+              style={{
+                left: "95%",
+                background: "hsl(38, 90%, 60%)",
+                opacity: 0.8,
+                boxShadow: "0 0 4px hsl(38, 90%, 55%)",
+              }}
+            />
+          </div>
+          <div className="flex justify-between mt-0.5">
+            <span className="hud-text text-[0.48rem]" style={{ color: "hsl(185, 20%, 32%)" }}>0%</span>
+            <span className="hud-text text-[0.48rem]" style={{ color: "hsl(38, 70%, 48%)" }}>▲ 95% WIN</span>
+            <span className="hud-text text-[0.48rem]" style={{ color: "hsl(185, 20%, 32%)" }}>100%</span>
+          </div>
         </div>
+
       </div>
     </header>
   );

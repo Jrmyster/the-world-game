@@ -18,6 +18,7 @@ import SynergyPanel from "@/components/SynergyPanel";
 import ResearchLab from "@/components/ResearchLab";
 import AdvisorSidebar from "@/components/AdvisorSidebar";
 import DebateModal from "@/components/DebateModal";
+import GameOverModal, { type GameResult, WIN_THRESHOLD } from "@/components/GameOverModal";
 import { useClimateData } from "@/hooks/useClimateData";
 import { useEnergyPrices } from "@/hooks/useEnergyPrices";
 import {
@@ -64,6 +65,7 @@ export default function WorldGamePage() {
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
   const [localFocus, setLocalFocus] = useState(false);
+  const [gameResult, setGameResult] = useState<GameResult>(null);
   const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
   const [discoveredRevolutions, setDiscoveredRevolutions] = useState<DiscoveredRevolution[]>([]);
   const [activeRipples, setActiveRipples] = useState<RipplePoint[]>([]);
@@ -188,6 +190,7 @@ export default function WorldGamePage() {
     setActiveInvestments([]);
     setDiscoveredRevolutions([]);
     setActiveRipples([]);
+    setGameResult(null);
   }, []);
 
   // Stage 1: open debate modal instead of immediately discovering
@@ -274,19 +277,49 @@ export default function WorldGamePage() {
     );
   }, []);
 
+  // ── Win/loss condition check ──────────────────────────────────────────────
+  const checkWinCondition = useCallback((year: number, vitals: typeof boostedVitals) => {
+    if (year < END_YEAR) return;
+    // All 6 vitals must reach WIN_THRESHOLD to declare victory
+    const allPassed = Object.values(vitals).every((v) => v >= WIN_THRESHOLD);
+    setIsPlaying(false);
+    setGameResult(allPassed ? "victory" : "defeat");
+  }, []);
+
   useEffect(() => {
-    if (isPlaying) {
+    if (isPlaying && gameResult === null) {
       intervalRef.current = window.setInterval(() => {
         setCurrentYear((prev) => {
-          if (prev >= END_YEAR) { setIsPlaying(false); return prev; }
-          return prev + 1;
+          const next = prev >= END_YEAR ? prev : prev + 1;
+          if (next >= END_YEAR) {
+            // Defer the win check so boostedVitals has updated
+            window.setTimeout(() => {
+              setCurrentYear((latest) => {
+                if (latest >= END_YEAR) {
+                  checkWinCondition(latest, boostedVitals);
+                }
+                return latest;
+              });
+            }, 80);
+          }
+          return next;
         });
       }, simulationSpeed);
     } else {
       clearInterval(intervalRef.current);
     }
     return () => clearInterval(intervalRef.current);
-  }, [isPlaying, simulationSpeed]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying, simulationSpeed, gameResult]);
+
+  // Also check if player scrubs to year 2050 manually
+  useEffect(() => {
+    if (currentYear >= END_YEAR && gameResult === null) {
+      const timer = window.setTimeout(() => checkWinCondition(currentYear, boostedVitals), 200);
+      return () => clearTimeout(timer);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentYear]);
 
   const scenarioCount = activeScenarios.length + (customBreakthroughs.length > 0 ? 1 : 0);
 
@@ -306,6 +339,15 @@ export default function WorldGamePage() {
     <div className="min-h-screen lg:h-screen overflow-hidden bg-background text-foreground flex">
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
+
+      {/* Game Over Modal */}
+      <GameOverModal
+        result={gameResult}
+        vitals={boostedVitals}
+        discoveredRevolutions={discoveredRevolutions}
+        finalYear={currentYear}
+        onReset={handleReset}
+      />
 
       {/* Modals */}
       {showImporter && (
@@ -340,6 +382,8 @@ export default function WorldGamePage() {
         hdi={currentSimData.humanDevelopmentIndex}
         hasImportedData={!!importedBaseline}
         onImportClick={() => setShowImporter(true)}
+        vitals={boostedVitals}
+        gameOver={gameResult !== null}
       />
 
       {/* Status badges row */}
@@ -528,7 +572,7 @@ export default function WorldGamePage() {
                 <VitalSignsPanel vitals={boostedVitals} baseline={effectiveBaseline} year={currentYear} />
               </TabsContent>
               <TabsContent value="allocate" className="panel-border rounded-lg p-3 mt-2">
-                <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying} />
+                <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying || gameResult !== null} />
               </TabsContent>
               <TabsContent value="trends" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
                 {trendsSection}
@@ -731,7 +775,7 @@ export default function WorldGamePage() {
 
         {/* ── Right column — Resource Allocator ───────────────────────────── */}
         <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col min-h-0 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
-          <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying} />
+          <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying || gameResult !== null} />
         </div>
       </motion.div>
       )}
