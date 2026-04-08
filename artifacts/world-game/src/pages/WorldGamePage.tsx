@@ -2,13 +2,16 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GitBranch } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
-import WorldMap from "@/components/WorldMap";
+import WorldMap, { type OverlayType } from "@/components/WorldMap";
 import VitalSignsPanel from "@/components/VitalSignsPanel";
 import ResourceAllocator from "@/components/ResourceAllocator";
 import TrendsEngine from "@/components/TrendsEngine";
 import FullerPrinciplesPanel from "@/components/FullerPrinciplesPanel";
 import CSVImporter from "@/components/CSVImporter";
 import ScenarioBuilder from "@/components/ScenarioBuilder";
+import ClimateDataPanel from "@/components/ClimateDataPanel";
+import LocationSearch from "@/components/LocationSearch";
+import { useClimateData } from "@/hooks/useClimateData";
 import {
   runSimulation,
   BASE_ALLOCATION,
@@ -25,8 +28,6 @@ import {
   type CustomBreakthrough,
 } from "@/data/scenarios";
 
-type OverlayType = "none" | "population" | "energy" | "water" | "food";
-
 const START_YEAR = 2026;
 const END_YEAR = 2050;
 
@@ -42,7 +43,11 @@ export default function WorldGamePage() {
   const [simulationSpeed, setSimulationSpeed] = useState(250);
   const [overlay, setOverlay] = useState<OverlayType>("none");
   const [activeTab, setActiveTab] = useState("vitals");
+  const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const intervalRef = useRef<number | undefined>(undefined);
+
+  // Live climate data (NASA POWER + OpenWeatherMap)
+  const climate = useClimateData();
 
   // CSV import state
   const [showImporter, setShowImporter] = useState(false);
@@ -75,7 +80,6 @@ export default function WorldGamePage() {
   // Custom breakthrough simulation
   const customScenarioTimeline = useMemo((): SimulationYear[] | null => {
     if (customBreakthroughs.length === 0) return null;
-    // Build a synthetic scenario from custom breakthroughs
     const syntheticScenario: ScenarioDefinition = {
       id: "custom",
       name: "Custom Theory",
@@ -137,6 +141,23 @@ export default function WorldGamePage() {
     setShowImporter(false);
   }, []);
 
+  // Map click → fetch location climate data; also switch to climate tab
+  const handleMapClick = useCallback((lat: number, lon: number) => {
+    if (overlay === "temperature" || overlay === "airquality") {
+      climate.fetchLocation(lat, lon);
+      setLeftPanelTab("climate");
+      setActiveTab("climate");
+    }
+  }, [overlay, climate]);
+
+  // Overlay change: when switching to climate overlays, open climate panel
+  const handleOverlayChange = useCallback((o: OverlayType) => {
+    setOverlay(o);
+    if (o === "temperature" || o === "airquality") {
+      setLeftPanelTab("climate");
+    }
+  }, []);
+
   // Scenario callbacks
   const handleAddScenario = useCallback((definition: ScenarioDefinition) => {
     setActiveScenarios((prev) => {
@@ -180,6 +201,9 @@ export default function WorldGamePage() {
     />
   );
 
+  // NASA data badge indicator
+  const nasaDataLoaded = Object.keys(climate.regionalClimate).length > 0;
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col p-2 sm:p-3 gap-2 sm:gap-3">
       {/* Scan line overlay */}
@@ -208,7 +232,7 @@ export default function WorldGamePage() {
         onTogglePlay={handleTogglePlay}
         onReset={handleReset}
         overlay={overlay}
-        onOverlayChange={setOverlay}
+        onOverlayChange={handleOverlayChange}
         simulationSpeed={simulationSpeed}
         onSpeedChange={setSimulationSpeed}
         population={currentSimData.population}
@@ -219,13 +243,27 @@ export default function WorldGamePage() {
 
       {/* Status badges row */}
       <div className="flex flex-wrap items-center gap-2">
+        {/* NASA POWER live data badge */}
+        {nasaDataLoaded && (
+          <div
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg"
+            style={{ background: "hsl(185, 90%, 50%, 0.06)", border: "1px solid hsl(185, 90%, 50%, 0.25)" }}
+          >
+            <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(185, 90%, 50%)" }} />
+            <span className="hud-text text-[0.6rem]" style={{ color: "hsl(185, 70%, 60%)" }}>
+              NASA POWER LIVE · {Object.keys(climate.regionalClimate).length}/9 REGIONS
+              {climate.regionalClimate[Object.keys(climate.regionalClimate)[0]]?.source === "nasa-power" ? " · API" : " · FALLBACK"}
+            </span>
+          </div>
+        )}
+
         {/* Imported data badge */}
         {importedLabel && (
           <div
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg"
             style={{ background: "hsl(140, 80%, 50%, 0.08)", border: "1px solid hsl(140, 80%, 50%, 0.3)" }}
           >
-            <div className="w-1.5 h-1.5 rounded-full bg-green-neon animate-pulse" style={{ background: "hsl(140,80%,50%)" }} />
+            <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(140,80%,50%)" }} />
             <span className="hud-text text-[0.6rem]" style={{ color: "hsl(140, 80%, 60%)" }}>
               REAL-WORLD DATA LOADED: {importedLabel}
             </span>
@@ -239,10 +277,10 @@ export default function WorldGamePage() {
           </div>
         )}
 
-        {/* What-If scenario button + badge */}
+        {/* What-If scenario button */}
         <button
           onClick={() => setShowScenarioBuilder(true)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200 group"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200"
           style={{
             background: scenarioCount > 0 ? "hsl(270, 70%, 50%, 0.12)" : "hsl(220, 20%, 10%)",
             border: `1px solid ${scenarioCount > 0 ? "hsl(270, 70%, 65%, 0.45)" : "hsl(185, 40%, 18%)"}`,
@@ -256,7 +294,7 @@ export default function WorldGamePage() {
             className="hud-text text-[0.65rem]"
             style={{ color: scenarioCount > 0 ? "hsl(270, 70%, 75%)" : "hsl(185, 40%, 55%)" }}
           >
-            {scenarioCount > 0 ? `WHAT-IF: ${scenarioCount} SCENARIO${scenarioCount > 1 ? "S" : ""} ACTIVE` : "WHAT-IF SCENARIOS"}
+            {scenarioCount > 0 ? `WHAT-IF: ${scenarioCount} ACTIVE` : "WHAT-IF SCENARIOS"}
           </span>
           {scenarioCount > 0 && (
             <div className="flex gap-1">
@@ -273,15 +311,17 @@ export default function WorldGamePage() {
 
       {/* Main grid */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[280px_1fr_280px] gap-2 sm:gap-3 min-h-0">
-        {/* Left column */}
+
+        {/* ── Left column ─────────────────────────────────────────────────── */}
         <div className="flex flex-col gap-2 sm:gap-3">
           {/* Mobile tabs */}
           <div className="lg:hidden">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="w-full bg-secondary border border-border" style={{ fontFamily: "monospace" }}>
-                <TabsTrigger value="vitals" className="flex-1 text-xs uppercase tracking-wider">Vitals</TabsTrigger>
-                <TabsTrigger value="allocate" className="flex-1 text-xs uppercase tracking-wider">Allocate</TabsTrigger>
-                <TabsTrigger value="trends" className="flex-1 text-xs uppercase tracking-wider">Trends</TabsTrigger>
+                <TabsTrigger value="vitals"     className="flex-1 text-xs uppercase tracking-wider">Vitals</TabsTrigger>
+                <TabsTrigger value="allocate"   className="flex-1 text-xs uppercase tracking-wider">Alloc</TabsTrigger>
+                <TabsTrigger value="trends"     className="flex-1 text-xs uppercase tracking-wider">Trends</TabsTrigger>
+                <TabsTrigger value="climate"    className="flex-1 text-xs uppercase tracking-wider">Climate</TabsTrigger>
                 <TabsTrigger value="principles" className="flex-1 text-xs uppercase tracking-wider">Fuller</TabsTrigger>
               </TabsList>
               <TabsContent value="vitals" className="panel-border rounded-lg p-3 mt-2">
@@ -293,6 +333,12 @@ export default function WorldGamePage() {
               <TabsContent value="trends" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 400 }}>
                 {trendsSection}
               </TabsContent>
+              <TabsContent value="climate" className="panel-border rounded-lg p-3 mt-2 space-y-4">
+                <LocationSearch climate={climate} />
+                <div style={{ borderTop: "1px solid hsl(185, 40%, 12%)", paddingTop: 12 }}>
+                  <ClimateDataPanel climate={climate} />
+                </div>
+              </TabsContent>
               <TabsContent value="principles" className="panel-border rounded-lg p-3 mt-2">
                 <FullerPrinciplesPanel principles={FULLER_PRINCIPLES} currentData={currentSimData} />
               </TabsContent>
@@ -300,36 +346,92 @@ export default function WorldGamePage() {
           </div>
 
           {/* Desktop: Vital Signs */}
-          <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col" style={{ minHeight: 380 }}>
+          <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col" style={{ minHeight: 330 }}>
             <VitalSignsPanel vitals={currentVitals} baseline={effectiveBaseline} year={currentYear} />
           </div>
 
-          {/* Desktop: Fuller Principles */}
-          <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col flex-1">
-            <FullerPrinciplesPanel principles={FULLER_PRINCIPLES} currentData={currentSimData} />
+          {/* Desktop: Tabbed bottom panel (Principles / Climate / Search) */}
+          <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col flex-1 min-h-0">
+            <div className="flex gap-0.5 mb-3 shrink-0" style={{ borderBottom: "1px solid hsl(185, 40%, 12%)", paddingBottom: 8 }}>
+              {[
+                { id: "principles", label: "FULLER" },
+                { id: "climate",    label: "CLIMATE" },
+                { id: "search",     label: "LOCATION" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setLeftPanelTab(tab.id)}
+                  className="hud-text text-[0.58rem] px-2.5 py-1 rounded transition-all"
+                  style={{
+                    background: leftPanelTab === tab.id ? "hsl(185, 90%, 50%, 0.12)" : "transparent",
+                    border: leftPanelTab === tab.id ? "1px solid hsl(185, 90%, 50%, 0.35)" : "1px solid transparent",
+                    color: leftPanelTab === tab.id ? "hsl(185, 90%, 65%)" : "hsl(185, 20%, 45%)",
+                    letterSpacing: "0.08em",
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex-1 overflow-y-auto min-h-0" style={{ scrollbarWidth: "none" }}>
+              {leftPanelTab === "principles" && (
+                <FullerPrinciplesPanel principles={FULLER_PRINCIPLES} currentData={currentSimData} />
+              )}
+              {leftPanelTab === "climate" && (
+                <ClimateDataPanel climate={climate} />
+              )}
+              {leftPanelTab === "search" && (
+                <div className="space-y-4">
+                  <LocationSearch climate={climate} />
+                  {climate.selectedLocation && (
+                    <div style={{ borderTop: "1px solid hsl(185, 40%, 12%)", paddingTop: 12 }}>
+                      <ClimateDataPanel climate={climate} />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Center column */}
+        {/* ── Center column ────────────────────────────────────────────────── */}
         <div className="hidden lg:flex flex-col gap-2 sm:gap-3">
           {/* World Map */}
           <div className="panel-border rounded-lg overflow-hidden flex-1" style={{ minHeight: 320 }}>
-            <div className="p-2 border-b border-border flex items-center justify-between">
+            <div className="p-2 border-b border-border flex items-center justify-between gap-2">
               <span className="hud-text text-cyan text-xs">DYMAXION PROJECTION — EARTH SYSTEMS MAP</span>
-              <span className="hud-text text-muted-foreground text-[0.6rem]">OVERLAY: {overlay.toUpperCase()}</span>
+              <div className="flex items-center gap-2">
+                {(overlay === "temperature" || overlay === "airquality") && (
+                  <span
+                    className="hud-text text-[0.55rem] px-1.5 py-0.5 rounded animate-pulse"
+                    style={{ background: "hsl(185, 90%, 50%, 0.1)", border: "1px solid hsl(185, 90%, 50%, 0.3)", color: "hsl(185, 90%, 65%)" }}
+                  >
+                    LIVE NASA DATA
+                  </span>
+                )}
+                <span className="hud-text text-muted-foreground text-[0.6rem]">OVERLAY: {overlay.toUpperCase()}</span>
+              </div>
             </div>
             <div className="h-[calc(100%-36px)]">
-              <WorldMap overlay={overlay} simulationProgress={simulationProgress} vitalsImprovement={overallImprovement} />
+              <WorldMap
+                overlay={overlay}
+                simulationProgress={simulationProgress}
+                vitalsImprovement={overallImprovement}
+                onMapClick={handleMapClick}
+                regionalClimate={climate.regionalClimate}
+                regionalAir={climate.regionalAir}
+              />
             </div>
           </div>
 
           {/* Trends */}
-          <div className="panel-border rounded-lg p-3" style={{ minHeight: 380 }}>
+          <div className="panel-border rounded-lg p-3" style={{ minHeight: 360 }}>
             {trendsSection}
           </div>
         </div>
 
-        {/* Right column — Resource Allocator */}
+        {/* ── Right column — Resource Allocator ───────────────────────────── */}
         <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col">
           <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying} />
         </div>

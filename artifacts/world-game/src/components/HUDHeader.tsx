@@ -1,6 +1,5 @@
 import { Play, Pause, RotateCcw, Globe, Upload } from "lucide-react";
-
-type OverlayType = "none" | "population" | "energy" | "water" | "food";
+import type { OverlayType } from "@/components/WorldMap";
 
 interface HUDHeaderProps {
   year: number;
@@ -17,12 +16,14 @@ interface HUDHeaderProps {
   onImportClick: () => void;
 }
 
-const OVERLAYS: { key: OverlayType; label: string }[] = [
-  { key: "none", label: "TERRAIN" },
-  { key: "population", label: "POPULATION" },
-  { key: "energy", label: "ENERGY" },
-  { key: "water", label: "WATER" },
-  { key: "food", label: "FOOD" },
+const OVERLAYS: { key: OverlayType; label: string; live?: boolean }[] = [
+  { key: "none",        label: "TERRAIN" },
+  { key: "population",  label: "POPULATION" },
+  { key: "energy",      label: "ENERGY" },
+  { key: "water",       label: "WATER" },
+  { key: "food",        label: "FOOD" },
+  { key: "temperature", label: "TEMPERATURE", live: true },
+  { key: "airquality",  label: "AIR QUALITY",  live: true },
 ];
 
 const BTN_BASE: React.CSSProperties = {
@@ -100,19 +101,27 @@ export default function HUDHeader({
             <button
               key={o.key}
               onClick={() => onOverlayChange(o.key)}
-              className="hud-text text-[0.58rem] rounded transition-all duration-200 shrink-0"
+              className="hud-text text-[0.58rem] rounded transition-all duration-200 shrink-0 flex items-center gap-1"
               style={{
                 ...BTN_BASE,
                 minWidth: "auto",
                 paddingLeft: 10,
                 paddingRight: 10,
-                background: overlay === o.key ? "hsl(185, 90%, 50%, 0.15)" : "transparent",
+                background: overlay === o.key
+                  ? (o.live ? "hsl(185, 90%, 50%, 0.15)" : "hsl(185, 90%, 50%, 0.15)")
+                  : "transparent",
                 color: overlay === o.key ? "hsl(185, 90%, 60%)" : "hsl(185, 30%, 45%)",
                 border: overlay === o.key
                   ? "1px solid hsl(185, 90%, 50%, 0.4)"
                   : "1px solid transparent",
               }}
             >
+              {o.live && (
+                <span
+                  className="inline-block w-1 h-1 rounded-full shrink-0"
+                  style={{ background: overlay === o.key ? "hsl(185, 90%, 55%)" : "hsl(185, 30%, 35%)" }}
+                />
+              )}
               {o.label}
             </button>
           ))}
