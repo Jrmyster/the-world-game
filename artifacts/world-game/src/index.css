@@ -235,3 +235,35 @@
     scrollbar-width: none;
   }
 }
+
+/* ── Design Science Ripple Effect ─────────────────────────────────────────── */
+
+@keyframes dsr-ring-1 {
+  0%   { r: 4;   opacity: 0.9; }
+  100% { r: 90;  opacity: 0;   }
+}
+@keyframes dsr-ring-2 {
+  0%   { r: 4;   opacity: 0.6; }
+  100% { r: 130; opacity: 0;   }
+}
+@keyframes dsr-ring-3 {
+  0%   { r: 4;   opacity: 0.35; }
+  100% { r: 180; opacity: 0;    }
+}
+@keyframes dsr-dot-pulse {
+  0%, 100% { opacity: 1;   r: 5; }
+  50%       { opacity: 0.4; r: 8; }
+}
+
+.dsr-ring-1 {
+  animation: dsr-ring-1 2.8s ease-out forwards;
+}
+.dsr-ring-2 {
+  animation: dsr-ring-2 3.6s ease-out 0.3s forwards;
+}
+.dsr-ring-3 {
+  animation: dsr-ring-3 4.4s ease-out 0.7s forwards;
+}
+.dsr-dot {
+  animation: dsr-dot-pulse 1.2s ease-in-out 6;
+}

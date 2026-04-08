@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { GitBranch, Waves, FlaskConical } from "lucide-react";
+import { GitBranch, Waves, FlaskConical, Microscope } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
 import MekongDeepDive from "@/components/MekongDeepDive";
-import WorldMap, { type OverlayType } from "@/components/WorldMap";
+import WorldMap, { type OverlayType, type RipplePoint } from "@/components/WorldMap";
 import VitalSignsPanel from "@/components/VitalSignsPanel";
 import ResourceAllocator from "@/components/ResourceAllocator";
 import TrendsEngine from "@/components/TrendsEngine";
@@ -15,6 +15,7 @@ import ClimateDataPanel from "@/components/ClimateDataPanel";
 import LocationSearch from "@/components/LocationSearch";
 import EnergyEconomicsPanel from "@/components/EnergyEconomicsPanel";
 import SynergyPanel from "@/components/SynergyPanel";
+import ResearchLab from "@/components/ResearchLab";
 import { useClimateData } from "@/hooks/useClimateData";
 import { useEnergyPrices } from "@/hooks/useEnergyPrices";
 import {
@@ -36,6 +37,11 @@ import {
   computeSynergyState,
   type ActiveInvestment,
 } from "@/data/synergyEngine";
+import {
+  computeRevolutionBoosts,
+  REVOLUTION_CATALOG,
+  type DiscoveredRevolution,
+} from "@/data/revolutions";
 
 const START_YEAR = 2026;
 const END_YEAR = 2050;
@@ -53,9 +59,11 @@ export default function WorldGamePage() {
   const [overlay, setOverlay] = useState<OverlayType>("none");
   const [activeTab, setActiveTab] = useState("vitals");
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
-  const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy">("trends");
+  const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
   const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
+  const [discoveredRevolutions, setDiscoveredRevolutions] = useState<DiscoveredRevolution[]>([]);
+  const [activeRipples, setActiveRipples] = useState<RipplePoint[]>([]);
   const intervalRef = useRef<number | undefined>(undefined);
 
   // Live climate data (NASA POWER + OpenWeatherMap)
@@ -133,18 +141,25 @@ export default function WorldGamePage() {
     [activeInvestments, currentYear],
   );
 
-  // Apply synergy boosts on top of base simulation vitals
+  // Revolution boosts from discovered Design Science Revolutions
+  const revolutionBoosts = useMemo(
+    () => computeRevolutionBoosts(discoveredRevolutions),
+    [discoveredRevolutions],
+  );
+
+  // Apply synergy boosts + revolution boosts on top of base simulation vitals
   const boostedVitals = useMemo((): VitalSigns => {
     const b = synergyState.vitalBoosts;
+    const r = revolutionBoosts;
     return {
-      energy:       Math.min(100, currentVitals.energy       + (b.energy       ?? 0)),
-      food:         Math.min(100, currentVitals.food         + (b.food         ?? 0)),
-      water:        Math.min(100, currentVitals.water        + (b.water        ?? 0)),
-      education:    Math.min(100, currentVitals.education    + (b.education    ?? 0)),
-      health:       Math.min(100, currentVitals.health       + (b.health       ?? 0)),
-      biodiversity: Math.min(100, currentVitals.biodiversity + (b.biodiversity ?? 0)),
+      energy:       Math.min(100, currentVitals.energy       + (b.energy       ?? 0) + (r.energy       ?? 0)),
+      food:         Math.min(100, currentVitals.food         + (b.food         ?? 0) + (r.food         ?? 0)),
+      water:        Math.min(100, currentVitals.water        + (b.water        ?? 0) + (r.water        ?? 0)),
+      education:    Math.min(100, currentVitals.education    + (b.education    ?? 0) + (r.education    ?? 0)),
+      health:       Math.min(100, currentVitals.health       + (b.health       ?? 0) + (r.health       ?? 0)),
+      biodiversity: Math.min(100, currentVitals.biodiversity + (b.biodiversity ?? 0) + (r.biodiversity ?? 0)),
     };
-  }, [currentVitals, synergyState.vitalBoosts]);
+  }, [currentVitals, synergyState.vitalBoosts, revolutionBoosts]);
 
   const overallImprovement =
     Object.values(boostedVitals).reduce((s, v) => s + v, 0) / 6
@@ -166,7 +181,31 @@ export default function WorldGamePage() {
     setImportedBaseline(null);
     setImportedLabel(null);
     setActiveInvestments([]);
+    setDiscoveredRevolutions([]);
+    setActiveRipples([]);
   }, []);
+
+  const handleDiscover = useCallback((revolutionId: string) => {
+    const rev = REVOLUTION_CATALOG.find((r) => r.id === revolutionId);
+    if (!rev) return;
+    setDiscoveredRevolutions((prev) => {
+      if (prev.find((d) => d.id === revolutionId)) return prev;
+      return [...prev, { id: revolutionId, discoveredYear: currentYear }];
+    });
+    // Trigger ripple on the map from the revolution's origin
+    const ripple: RipplePoint = {
+      id: revolutionId,
+      lat: rev.originLat,
+      lon: rev.originLon,
+      color: rev.color,
+      triggeredAt: Date.now(),
+    };
+    setActiveRipples((prev) => [...prev, ripple]);
+    // Auto-clear the ripple after 6 seconds so re-discovering the same would work
+    window.setTimeout(() => {
+      setActiveRipples((prev) => prev.filter((r) => r.id !== revolutionId));
+    }, 6000);
+  }, [currentYear]);
 
   const handleInvest = useCallback((definitionId: string) => {
     setActiveInvestments((prev) => {
@@ -335,6 +374,39 @@ export default function WorldGamePage() {
           {deepDiveMode && <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(210, 85%, 55%)" }} />}
         </button>
 
+        {/* Research Lab quick-access */}
+        <button
+          onClick={() => setCenterBottomTab("lab")}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200"
+          style={{
+            background: discoveredRevolutions.length > 0 ? "hsl(140, 60%, 40%, 0.12)" : "hsl(220, 20%, 10%)",
+            border: `1px solid ${discoveredRevolutions.length > 0 ? "hsl(140, 60%, 40%, 0.5)" : "hsl(185, 40%, 18%)"}`,
+          }}
+        >
+          <Microscope size={11} style={{ color: discoveredRevolutions.length > 0 ? "hsl(140, 70%, 60%)" : "hsl(185, 40%, 50%)" }} />
+          <span className="hud-text text-[0.65rem]" style={{ color: discoveredRevolutions.length > 0 ? "hsl(140, 70%, 65%)" : "hsl(185, 40%, 55%)" }}>
+            {discoveredRevolutions.length > 0
+              ? `RESEARCH LAB · ${discoveredRevolutions.length} DISCOVERED`
+              : "RESEARCH LAB"}
+          </span>
+          {discoveredRevolutions.length === 0 && (() => {
+            const readyNow = REVOLUTION_CATALOG.filter((r) =>
+              !discoveredRevolutions.find((d) => d.id === r.id) &&
+              r.unlockCriteria.every((c) => {
+                if (c.type === "vital_gte" && c.vital && c.threshold !== undefined) return boostedVitals[c.vital] >= c.threshold;
+                if (c.type === "investment_active" && c.investmentId) return activeInvestments.some((i) => i.definitionId === c.investmentId);
+                return false;
+              })
+            ).length;
+            return readyNow > 0 ? (
+              <span className="hud-text text-[0.48rem] px-1 rounded animate-pulse"
+                style={{ background: "hsl(140, 70%, 10%)", color: "hsl(140, 80%, 60%)", border: "1px solid hsl(140, 60%, 22%)" }}>
+                {readyNow} READY
+              </span>
+            ) : null;
+          })()}
+        </button>
+
         {/* Synergy Engine quick-access */}
         <button
           onClick={() => { setCenterBottomTab("synergy"); }}
@@ -415,6 +487,7 @@ export default function WorldGamePage() {
                 <TabsTrigger value="trends"     className="flex-1 text-xs uppercase tracking-wider">Trends</TabsTrigger>
                 <TabsTrigger value="economics"  className="flex-1 text-xs uppercase tracking-wider">Econ</TabsTrigger>
                 <TabsTrigger value="synergy"    className="flex-1 text-xs uppercase tracking-wider">Synergy</TabsTrigger>
+                <TabsTrigger value="lab"        className="flex-1 text-xs uppercase tracking-wider">Lab</TabsTrigger>
                 <TabsTrigger value="climate"    className="flex-1 text-xs uppercase tracking-wider">Climate</TabsTrigger>
                 <TabsTrigger value="principles" className="flex-1 text-xs uppercase tracking-wider">Fuller</TabsTrigger>
               </TabsList>
@@ -436,6 +509,15 @@ export default function WorldGamePage() {
                   currentYear={currentYear}
                   synergyState={synergyState}
                   onInvest={handleInvest}
+                />
+              </TabsContent>
+              <TabsContent value="lab" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 700 }}>
+                <ResearchLab
+                  vitals={boostedVitals}
+                  activeInvestments={activeInvestments}
+                  currentYear={currentYear}
+                  discoveredRevolutions={discoveredRevolutions}
+                  onDiscover={handleDiscover}
                 />
               </TabsContent>
               <TabsContent value="climate" className="panel-border rounded-lg p-3 mt-2 space-y-4">
@@ -526,6 +608,7 @@ export default function WorldGamePage() {
                 onMapClick={handleMapClick}
                 regionalClimate={climate.regionalClimate}
                 regionalAir={climate.regionalAir}
+                ripples={activeRipples}
               />
             </div>
           </div>
@@ -535,9 +618,10 @@ export default function WorldGamePage() {
             {/* Tab row */}
             <div className="flex items-center gap-0.5 px-3 pt-2 pb-1 border-b border-border shrink-0">
               {([
-                { id: "trends",    label: "VITAL TRENDS", accent: "hsl(38, 95%, 55%)" },
-                { id: "economics", label: "ENERGY ECONOMICS", accent: "hsl(38, 95%, 55%)" },
-                { id: "synergy",   label: "SYNERGY ENGINE", accent: "hsl(270, 70%, 65%)" },
+                { id: "trends",    label: "VITAL TRENDS",      accent: "hsl(38, 95%, 55%)" },
+                { id: "economics", label: "ENERGY ECONOMICS",  accent: "hsl(38, 95%, 55%)" },
+                { id: "synergy",   label: "SYNERGY ENGINE",    accent: "hsl(270, 70%, 65%)" },
+                { id: "lab",       label: "RESEARCH LAB",      accent: "hsl(140, 75%, 50%)" },
               ] as const).map((tab) => (
                 <button
                   key={tab.id}
@@ -562,6 +646,11 @@ export default function WorldGamePage() {
                       CASCADE
                     </span>
                   )}
+                  {tab.id === "lab" && discoveredRevolutions.length > 0 && (
+                    <span className="hud-text text-[0.46rem] px-1 rounded" style={{ background: "hsl(140, 70%, 10%)", color: "hsl(140, 80%, 60%)", border: "1px solid hsl(140, 60%, 22%)" }}>
+                      {discoveredRevolutions.length}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -575,6 +664,15 @@ export default function WorldGamePage() {
                   currentYear={currentYear}
                   synergyState={synergyState}
                   onInvest={handleInvest}
+                />
+              )}
+              {centerBottomTab === "lab" && (
+                <ResearchLab
+                  vitals={boostedVitals}
+                  activeInvestments={activeInvestments}
+                  currentYear={currentYear}
+                  discoveredRevolutions={discoveredRevolutions}
+                  onDiscover={handleDiscover}
                 />
               )}
             </div>

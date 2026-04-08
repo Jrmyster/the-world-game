@@ -9,6 +9,14 @@ import type { AirQualityData } from "@/services/openWeatherAir";
 
 export type OverlayType = "none" | "population" | "energy" | "water" | "food" | "temperature" | "airquality";
 
+export interface RipplePoint {
+  id: string;
+  lat: number;
+  lon: number;
+  color: string;
+  triggeredAt: number;   // Date.now() — used as React key to re-trigger animation
+}
+
 interface WorldMapProps {
   overlay: OverlayType;
   simulationProgress: number;
@@ -17,6 +25,7 @@ interface WorldMapProps {
   onMapClick?: (lat: number, lon: number) => void;
   regionalClimate?: Record<string, RegionalClimate>;
   regionalAir?: Record<string, AirQualityData>;
+  ripples?: RipplePoint[];
 }
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
@@ -80,6 +89,7 @@ export default function WorldMap({
   onMapClick,
   regionalClimate = {},
   regionalAir = {},
+  ripples = [],
 }: WorldMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -284,6 +294,48 @@ export default function WorldMap({
         className="w-full h-full"
         style={{ cursor: mapCursor }}
       />
+
+      {/* Ripple overlay — Design Science Discovery animations */}
+      {ripples.length > 0 && (
+        <svg
+          className="absolute inset-0 pointer-events-none w-full h-full"
+          width={dimensions.width}
+          height={dimensions.height}
+          style={{ zIndex: 8 }}
+        >
+          {ripples.map((rp) => {
+            const proj = projectionRef.current;
+            if (!proj) return null;
+            const coords = proj([rp.lon, rp.lat]);
+            if (!coords) return null;
+            const [cx, cy] = coords;
+            return (
+              <g key={`${rp.id}-${rp.triggeredAt}`}>
+                <circle cx={cx} cy={cy} r={4} className="dsr-ring-1" fill="none" stroke={rp.color} strokeWidth={2} />
+                <circle cx={cx} cy={cy} r={4} className="dsr-ring-2" fill="none" stroke={rp.color} strokeWidth={1.2} />
+                <circle cx={cx} cy={cy} r={4} className="dsr-ring-3" fill="none" stroke={rp.color} strokeWidth={0.7} />
+                <circle cx={cx} cy={cy} r={5} className="dsr-dot"    fill={rp.color} />
+                {/* Label */}
+                <text
+                  x={cx}
+                  y={cy - 14}
+                  textAnchor="middle"
+                  style={{
+                    fontSize: "0.5rem",
+                    fontFamily: "monospace",
+                    fill: rp.color,
+                    letterSpacing: "0.08em",
+                    opacity: 0.9,
+                    animation: "dsr-ring-2 4s ease-out 0.5s forwards",
+                  }}
+                >
+                  REVOLUTION DISCOVERED
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      )}
 
       {/* Tooltip */}
       {tooltip && (

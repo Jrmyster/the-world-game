@@ -68,6 +68,19 @@ A modern replica of Buckminster Fuller's "World Game" — a mission-control-styl
   - **Tipping Point meter** (0–100): each investment +12 pts; each active combo adds its `tippingBonus`; reaching 100 triggers global Ephemeralization Cascade (+8 across all 6 vital signs)
   - All boosts overlay on top of the base simulation vitals in `boostedVitals` (displayed in VitalSignsPanel); base TrendsEngine timeline unchanged
   - `SynergyPanel.tsx`: 3-column HUD (Catalog | Effects Timeline | Cross-Sector Combos + Tipping Meter) with Framer Motion animated investment cards, pending countdown rows, combo badges
+- **Design Science Revolution System** (RESEARCH LAB tab / status bar button):
+  - `revolutions.ts`: `Revolution`, `UnlockCriterion`, `DiscoveredRevolution`, `checkCriterion`, `isRevolutionUnlockable`, `computeRevolutionBoosts`
+  - 6-revolution Catalog (all ephemeralization — extractionDelta ≤ 0 required; any positive delta = Legacy Tech, blocked):
+    1. **Reflective Cooling Paint** (Phnom Penh, Cambodia): unlock @ Energy≥35 + Education≥70 → +12 Energy, +5 Water, +4 Biodiversity, +6 Health; −15% extraction
+    2. **Global Energy Grid** (Singapore): unlock @ Energy≥50 + Renewables + Open R&D active → +18 Energy, +6 Food, +5 Water; −22% waste
+    3. **Bilingual Health Literacy App** (Kampong Chhnang): unlock @ Education≥75 + Health≥55 + Bilingual Literacy active → +14 Health, +10 Education, +5 Food; −18% cost
+    4. **Agri-Ephemeralization** (Mekong Delta): unlock @ Food≥60 + Water≥55 + Precision Agri active → +15 Food, +8 Water, +10 Biodiversity, +4 Energy; −80% water use
+    5. **Open-Source Medical Protocols** (Geneva): unlock @ Health≥60 + Education≥65 + Open R&D active → +16 Health, +8 Education, +4 Food; −10% pharma demand
+    6. **Living Building Standard** (Seattle): unlock @ Energy≥55 + Water≥60 + Cool Paint discovered → +14 Energy, +10 Water, +7 Biodiversity; −60% embodied carbon
+  - Unlock criteria types: `vital_gte`, `investment_active`, `year_gte`, `revolution_active` (chaining)
+  - Discovery boosts overlay on top of synergy boosts in `boostedVitals`; reflected immediately in VitalSignsPanel
+  - `ResearchLab.tsx`: discovery cards with criteria progress (green checkmarks), DISCOVER button glows when unlockable, efficiency ledger (cumulative extraction reduction), Fuller quote
+  - **Ripple Effect**: on each discovery, `RipplePoint` ({lat, lon, color, triggeredAt}) added to `activeRipples`; WorldMap renders a 3-ring expanding SVG overlay using `projectionRef` (geoNaturalEarth1 projection) with CSS keyframe animations (`dsr-ring-1/2/3`, `dsr-dot`); ripple auto-clears after 6 seconds
 
 **Tech stack:**
 - React + Vite + TypeScript
