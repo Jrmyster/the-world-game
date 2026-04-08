@@ -16,6 +16,7 @@ import LocationSearch from "@/components/LocationSearch";
 import EnergyEconomicsPanel from "@/components/EnergyEconomicsPanel";
 import SynergyPanel from "@/components/SynergyPanel";
 import ResearchLab from "@/components/ResearchLab";
+import BuckyAgent from "@/components/BuckyAgent";
 import { useClimateData } from "@/hooks/useClimateData";
 import { useEnergyPrices } from "@/hooks/useEnergyPrices";
 import {
@@ -687,8 +688,15 @@ export default function WorldGamePage() {
       )}
       </AnimatePresence>
 
+      {/* Bucky Agent — floating AI advisor */}
+      <BuckyAgent
+        vitals={boostedVitals}
+        discoveredRevolutions={discoveredRevolutions}
+        allocation={allocation}
+      />
+
       {/* Footer */}
-      <footer className="text-center">
+      <footer className="text-center shrink-0">
         <p className="hud-text text-muted-foreground text-[0.55rem]">
           WORLD GAME — INSPIRED BY R. BUCKMINSTER FULLER (1895–1983) — "MAKING THE WORLD WORK FOR 100% OF HUMANITY"
         </p>
