@@ -358,3 +358,23 @@ export function getQuote(theme) {
   const pool = BUCKY_THEMES[theme] ?? BUCKY_THEMES.design_science;
   return pool[Math.floor(Math.random() * pool.length)];
 }
+
+/**
+ * Special quote shown when the user zooms into Cambodia / Kampong Chhnang.
+ * Bucky believed local problems are the proving ground for universal solutions.
+ */
+export const CAMBODIA_LOCAL_FOCUS_QUOTE = {
+  headline: {
+    en: "Micro Reveals the Macro",
+    km: "មីក្រូបង្ហាញម៉ាក្រូ",
+  },
+  quote: {
+    en: "Focusing on the micro allows us to solve for the macro. Every village on Spaceship Earth is a systems problem. Fix the water in Kampong Chhnang and you have the blueprint for fixing water everywhere.",
+    km: "ការផ្ដោតលើមីក្រូ អនុញ្ញាតឲ្យយើងដោះស្រាយម៉ាក្រូ ។ រាល់ភូមិនៅលើផែនដីយានអវកាស គឺជាបញ្ហាប្រព័ន្ធ ។ ដោះស្រាយទឹកនៅកំពង់ឆ្នាំង ហើយអ្នកនឹងមានផ្លូវការដោះស្រាយទឹកគ្រប់ទីកន្លែង ។",
+  },
+  subtext: {
+    en: "You are viewing the Tonle Sap basin — home to 1.2 million people whose lives are shaped by seasonal floods, fisheries, and floating schools.",
+    km: "អ្នកកំពុងមើលអាងទន្លេសាប — ទីលំនៅរបស់មនុស្ស ១.២ លាននាក់ ដែលជីវភាពត្រូវបានកំណត់ដោយទឹកជំនន់រដូវ ត្រីស្រែ និងសាលារៀនអណ្ដែត ។",
+  },
+  attribution: "R. Buckminster Fuller — paraphrased",
+};

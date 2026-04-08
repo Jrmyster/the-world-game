@@ -13,10 +13,10 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Atom, ShieldAlert, TrendingDown, TrendingUp, AlertTriangle,
-  Lightbulb, Sparkles, Clock, DollarSign, Users, X,
+  Lightbulb, Sparkles, Clock, DollarSign, Users, X, MapPin,
 } from "lucide-react";
 import {
-  ADVICE_RULES, REVOLUTION_INSIGHTS, BUCKY_THEMES, getQuote,
+  ADVICE_RULES, REVOLUTION_INSIGHTS, BUCKY_THEMES, getQuote, CAMBODIA_LOCAL_FOCUS_QUOTE,
 } from "../data/buckyQuotes.js";
 import {
   FRICTION_RULES, REVOLUTION_CHALLENGES, INERTIA_QUOTES, computeInertia,
@@ -300,6 +300,7 @@ function SidebarContent({
   vitals, discoveredRevolutions, activeInvestments, allocation, isKhmer,
   buckyInsightId, onDismissBucky,
   skepticChallengeId, onDismissSkeptic,
+  localFocus,
 }) {
   const [buckyQuote, setBuckyQuote] = useState(() => getQuote("design_science"));
   const [quoteThemeIdx, setQuoteThemeIdx] = useState(0);
@@ -352,23 +353,77 @@ function SidebarContent({
           </span>
         </div>
 
-        {/* Rotating quote */}
-        <div className="rounded-lg px-3 py-2.5 shrink-0" style={{ background: "hsl(270,35%,5%)", border: "1px solid hsl(270,35%,16%)" }}>
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={`${buckyQuote.en}-${isKhmer}`}
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              transition={{ duration: 0.5 }}
-              className={`italic leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
-              style={{ color: "hsl(270,45%,64%)" }}
+        {/* Quote block — Cambodia-specific when zoomed in, rotating otherwise */}
+        <AnimatePresence mode="wait">
+          {localFocus ? (
+            <motion.div
+              key="cambodia-focus"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.45 }}
+              className="rounded-lg overflow-hidden shrink-0"
+              style={{ border: "1px solid hsl(210, 80%, 35%, 0.6)", background: "hsl(210, 35%, 6%)" }}
             >
-              "{t(buckyQuote, isKhmer)}"
-            </motion.p>
-          </AnimatePresence>
-          <p className="font-mono text-[0.44rem] mt-1 uppercase tracking-widest" style={{ color: "hsl(270,25%,34%)" }}>
-            — R. Buckminster Fuller
-          </p>
-        </div>
+              {/* Local focus badge */}
+              <div
+                className="flex items-center gap-1.5 px-3 py-1.5"
+                style={{ background: "hsl(210, 80%, 45%, 0.14)", borderBottom: "1px solid hsl(210, 70%, 30%, 0.35)" }}
+              >
+                <MapPin size={9} style={{ color: "hsl(210, 90%, 65%)" }} />
+                <span className="font-mono text-[0.48rem] uppercase tracking-widest" style={{ color: "hsl(210, 80%, 60%)" }}>
+                  {isKhmer ? "ការផ្ដោតតំបន់ — កំពង់ឆ្នាំង" : "Local Focus — Kampong Chhnang"}
+                </span>
+              </div>
+              <div className="px-3 py-2.5">
+                {/* Headline */}
+                <p className="font-mono text-[0.56rem] font-bold uppercase tracking-widest mb-2"
+                  style={{ color: "hsl(210, 90%, 70%)" }}>
+                  {t(CAMBODIA_LOCAL_FOCUS_QUOTE.headline, isKhmer)}
+                </p>
+                {/* Main quote */}
+                <p className={`italic leading-relaxed mb-2 ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                  style={{ color: "hsl(210, 45%, 68%)" }}>
+                  "{t(CAMBODIA_LOCAL_FOCUS_QUOTE.quote, isKhmer)}"
+                </p>
+                {/* Subtext */}
+                <p className={`leading-relaxed mb-2 ${isKhmer ? "text-xs" : "font-mono text-[0.48rem]"}`}
+                  style={{ color: "hsl(185, 15%, 42%)" }}>
+                  {t(CAMBODIA_LOCAL_FOCUS_QUOTE.subtext, isKhmer)}
+                </p>
+                <p className="font-mono text-[0.44rem] uppercase tracking-widest"
+                  style={{ color: "hsl(210, 30%, 35%)" }}>
+                  — {CAMBODIA_LOCAL_FOCUS_QUOTE.attribution}
+                </p>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="rotating-quote"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.45 }}
+              className="rounded-lg px-3 py-2.5 shrink-0"
+              style={{ background: "hsl(270,35%,5%)", border: "1px solid hsl(270,35%,16%)" }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={`${buckyQuote.en}-${isKhmer}`}
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  transition={{ duration: 0.5 }}
+                  className={`italic leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                  style={{ color: "hsl(270,45%,64%)" }}
+                >
+                  "{t(buckyQuote, isKhmer)}"
+                </motion.p>
+              </AnimatePresence>
+              <p className="font-mono text-[0.44rem] mt-1 uppercase tracking-widest" style={{ color: "hsl(270,25%,34%)" }}>
+                — R. Buckminster Fuller
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Revolution insight */}
         <AnimatePresence>
@@ -493,6 +548,7 @@ export default function AdvisorSidebar({
   allocation,
   mobileOpen,
   onMobileClose,
+  localFocus = false,
 }) {
   const [isKhmer, setIsKhmer] = useState(false);
   const [buckyInsightDismissed, setBuckyInsightDismissed] = useState(null);
@@ -522,6 +578,7 @@ export default function AdvisorSidebar({
     onDismissBucky: () => setBuckyInsightDismissed(latestRevId),
     skepticChallengeId,
     onDismissSkeptic: () => setSkepticChallengeDismissed(latestRevId),
+    localFocus,
   };
 
   const sidebarInner = (

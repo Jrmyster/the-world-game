@@ -807,6 +807,7 @@ export default function WorldGamePage() {
         allocation={allocation}
         mobileOpen={sidebarOpen}
         onMobileClose={() => setSidebarOpen(false)}
+        localFocus={localFocus}
       />
     </div>
   );
