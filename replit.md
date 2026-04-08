@@ -53,6 +53,12 @@ A modern replica of Buckminster Fuller's "World Game" — a mission-control-styl
   - Bilingual EN/ខ្មែរ (Khmer) toggle for all labels and tooltips
   - "Bio-Sand Water Filter" intervention button: +8% potable water, -12% illness
   - SVG map of Cambodia with Mekong River, Tonle Sap, station markers, Phnom Penh
+- **River System Template Mode** (accessible via TEMPLATE button inside deep-dive):
+  - `riverTemplates.ts` defines `RiverTemplate` type and 5 built-in presets: Mekong (Cambodia), Nile (Egypt/Sudan), Ganges (India), Amazon (Brazil), Rhine (Germany)
+  - Generic simulation engine: `getTemplateStationReadings`, `getTemplateWaterBodyState`, `getTemplateHydrograph`, `correlateYield` — all parameterised on `RiverTemplate`
+  - `TemplateSelector.tsx`: modal with color-coded preset cards + expandable custom editor form (2–4 stations with lat/lon/thresholds, optional water body, optional local community stats); saves to localStorage
+  - `MekongMap.tsx` fully genericized: dynamic `toSVG` projection from `template.bbox`, renders any `riverPath`, optional `countryOutline`, optional water body ellipse, optional tributary, graticule lines — works for any river worldwide
+  - Switching templates resets the filter intervention and Khmer bilingual mode (only active for Mekong)
 
 **Tech stack:**
 - React + Vite + TypeScript

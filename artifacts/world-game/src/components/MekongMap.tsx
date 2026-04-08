@@ -1,119 +1,81 @@
 /**
- * MekongMap — Simplified SVG map of Cambodia / Mekong River Basin.
- * Shows the Mekong River, Tonle Sap Lake, monitoring stations, and Kampong Chhnang.
- * No external GeoJSON required — drawn from known geographic coordinates.
+ * RiverMap (MekongMap.tsx) — Generic SVG river basin map.
+ * Renders any RiverTemplate's stations, river path, optional water body,
+ * optional country outline, and optional local community marker.
+ * Coordinate projection is dynamically computed from the template's bbox.
  */
 
-import { useState } from "react";
-import type { StationReading } from "@/data/mekongData";
-import type { TonleSapState } from "@/data/mekongData";
-import { KH } from "@/data/mekongData";
+import { useState, useCallback } from "react";
+import type { RiverTemplate, GenericStationReading, WaterBodyState } from "@/data/riverTemplates";
 
-// ── Coordinate mapping ─────────────────────────────────────────────────────────
-// Cambodia bounding box: lon 102.3–107.7, lat 10.4–14.7
-const W = 400, H = 300;
-const LON_MIN = 102.0, LON_RANGE = 6.5;
-const LAT_MIN = 10.0,  LAT_RANGE = 5.2;
+const W = 400, H = 295;
 
-function toSVG(lon: number, lat: number): [number, number] {
-  return [
-    ((lon - LON_MIN) / LON_RANGE) * W,
-    (1 - (lat - LAT_MIN) / LAT_RANGE) * H,
-  ];
+function makeSVGProjector(bbox: RiverTemplate["bbox"]) {
+  const lonRange = bbox.lonMax - bbox.lonMin;
+  const latRange = bbox.latMax - bbox.latMin;
+  return function toSVG(lon: number, lat: number): [number, number] {
+    return [
+      ((lon - bbox.lonMin) / lonRange) * W,
+      (1 - (lat - bbox.latMin) / latRange) * H,
+    ];
+  };
 }
 
-// ── Static geographic features ─────────────────────────────────────────────────
-
-// Simplified Cambodia outline (lon, lat pairs, approximate)
-const CAMBODIA_OUTLINE: [number, number][] = [
-  [107.5, 14.7],[107.6, 13.8],[107.5, 12.8],[107.2, 12.2],
-  [106.7, 11.5],[106.0, 11.0],[105.2, 10.4],[104.0, 10.4],
-  [103.2, 10.6],[102.5, 11.0],[102.4, 11.8],[102.5, 12.6],
-  [102.9, 13.2],[103.5, 14.0],[104.5, 14.7],[107.5, 14.7],
-];
-
-// Mekong River centerline through Cambodia
-const MEKONG_PATH: [number, number][] = [
-  [106.0, 14.7], // enters from Laos north
-  [105.97, 13.53], // Stung Treng
-  [106.02, 12.49], // Kratie
-  [105.50, 12.10], // between Kratie-KC
-  [105.46, 12.00], // Kompong Cham
-  [105.0, 11.80],
-  [104.93, 11.57], // Phnom Penh
-  [105.2, 11.0],
-  [105.6, 10.6], // Vietnam border
-];
-
-// Tonle Sap River (connects Tonle Sap Lake to Mekong at Phnom Penh)
-const TONLE_SAP_RIVER: [number, number][] = [
-  [104.0, 12.5],  // lake center
-  [104.2, 12.3],
-  [104.5, 12.1],
-  [104.7, 11.9],
-  [104.93, 11.57], // Phnom Penh / Mekong confluence
-];
-
-// Key locations
-const PLACES = {
-  stungTreng:    { lon: 105.97, lat: 13.53, label: "Stung Treng",    labelKh: KH.stungTreng },
-  kratie:        { lon: 106.02, lat: 12.49, label: "Kratie",          labelKh: KH.kratie },
-  kompongCham:   { lon: 105.46, lat: 12.00, label: "Kompong Cham",    labelKh: KH.kompongCham },
-  kampongChhnang:{ lon: 104.60, lat: 12.30, label: "Kampong Chhnang", labelKh: KH.kampongChhnang },
-  phnomPenh:     { lon: 104.93, lat: 11.57, label: "Phnom Penh",      labelKh: KH.phnomPenh },
-};
-
-function polylinePts(coords: [number, number][]): string {
+function polylinePts(coords: [number, number][], toSVG: (lon: number, lat: number) => [number, number]): string {
   return coords.map(([lon, lat]) => toSVG(lon, lat).join(",")).join(" ");
 }
 
-function pathD(coords: [number, number][]): string {
+function pathD(coords: [number, number][], toSVG: (lon: number, lat: number) => [number, number]): string {
   const pts = coords.map(([lon, lat]) => toSVG(lon, lat));
   return pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ") + " Z";
 }
 
-// ── Component ─────────────────────────────────────────────────────────────────
-interface MekongMapProps {
-  stations: StationReading[];
-  tonleSap: TonleSapState;
+/** Generate integer degree lines within the bbox for graticule rendering */
+function graticuleLines(bbox: RiverTemplate["bbox"]): { lons: number[]; lats: number[] } {
+  const lons: number[] = [];
+  const lats: number[] = [];
+  for (let lon = Math.ceil(bbox.lonMin); lon <= Math.floor(bbox.lonMax); lon++) lons.push(lon);
+  for (let lat = Math.ceil(bbox.latMin); lat <= Math.floor(bbox.latMax); lat++) lats.push(lat);
+  return { lons, lats };
+}
+
+/** Rough scale bar: compute ~100km in degrees longitude at mid-latitude */
+function scaleBarDegrees(bbox: RiverTemplate["bbox"]): number {
+  const midLat = (bbox.latMin + bbox.latMax) / 2;
+  const kmPerDegLon = 111.32 * Math.cos((midLat * Math.PI) / 180);
+  return 100 / kmPerDegLon; // degrees
+}
+
+interface RiverMapProps {
+  template: RiverTemplate;
+  stations: GenericStationReading[];
+  waterBodyState: WaterBodyState | null;
   bilingualMode: boolean;
   onStationClick?: (id: string) => void;
   selectedStation?: string | null;
 }
 
-export default function MekongMap({ stations, tonleSap, bilingualMode, onStationClick, selectedStation }: MekongMapProps) {
-  const [hoveredPlace, setHoveredPlace] = useState<null | { x: number; y: number; content: React.ReactNode }>(null);
+export default function MekongMap({
+  template, stations, waterBodyState, bilingualMode, onStationClick, selectedStation
+}: RiverMapProps) {
+  const [hoveredContent, setHoveredContent] = useState<null | { x: number; y: number; node: React.ReactNode }>(null);
 
-  // Tonle Sap lake ellipse — scales with flood extent
-  const lakeFloodFactor = tonleSap.floodExtentPct / 100;
-  const lakeCenter = toSVG(104.0, 12.5);
-  const lakeRx = 28 + lakeFloodFactor * 52;
-  const lakeRy = 16 + lakeFloodFactor * 32;
-  const lakeOpacity = 0.55 + lakeFloodFactor * 0.35;
+  const toSVG = useCallback(makeSVGProjector(template.bbox), [template.bbox]);
+  const graticule = graticuleLines(template.bbox);
 
-  function handlePlaceHover(placeName: string, event: React.MouseEvent<SVGElement>) {
-    const svgEl = (event.currentTarget as SVGElement).closest("svg");
+  // Water body ellipse sizing (proportional to bbox area)
+  const bboxW = template.bbox.lonMax - template.bbox.lonMin;
+  const bboxH = template.bbox.latMax - template.bbox.latMin;
+  const bboxArea = bboxW * bboxH;
+  const sizeFactor = Math.sqrt(bboxArea) / 8;  // normalise to map scale
+  const floodFactor = waterBodyState ? waterBodyState.floodExtentPct / 100 : 0;
+
+  function showTooltip(e: React.MouseEvent<SVGElement>, node: React.ReactNode) {
+    const svgEl = (e.currentTarget as SVGElement).closest("svg");
     const rect = svgEl?.getBoundingClientRect();
-    const [px, py] = toSVG(
-      PLACES[placeName as keyof typeof PLACES].lon,
-      PLACES[placeName as keyof typeof PLACES].lat,
-    );
-    // Scale to actual rendered size
-    const scaleX = rect ? rect.width / W : 1;
-    const scaleY = rect ? rect.height / H : 1;
-    const place = PLACES[placeName as keyof typeof PLACES];
-    setHoveredPlace({
-      x: px * scaleX,
-      y: py * scaleY - 40,
-      content: (
-        <div>
-          <div style={{ color: "hsl(185, 90%, 60%)", fontWeight: "bold" }}>
-            {bilingualMode ? place.labelKh : place.label}
-          </div>
-          {bilingualMode && <div style={{ color: "hsl(185, 40%, 60%)", fontSize: "0.55rem" }}>{place.label}</div>}
-        </div>
-      ),
-    });
+    const svgX = e.clientX - (rect?.left ?? 0);
+    const svgY = e.clientY - (rect?.top  ?? 0);
+    setHoveredContent({ x: svgX, y: svgY, node });
   }
 
   return (
@@ -121,225 +83,195 @@ export default function MekongMap({ stations, tonleSap, bilingualMode, onStation
       <svg
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
-        style={{ display: "block", background: "hsl(220, 25%, 5%)" }}
+        style={{ display: "block" }}
         className="rounded-lg"
       >
-        {/* Ocean / background */}
-        <rect width={W} height={H} fill="hsl(210, 50%, 8%)" />
+        {/* Background */}
+        <rect width={W} height={H} fill="hsl(210, 50%, 7%)" />
 
-        {/* Cambodia country fill */}
-        <path
-          d={pathD(CAMBODIA_OUTLINE)}
-          fill="hsl(140, 20%, 12%)"
-          stroke="hsl(140, 30%, 22%)"
-          strokeWidth={1.2}
-        />
-
-        {/* Grid lines (graticule) */}
-        {[103, 104, 105, 106, 107].map((lon) => {
-          const [x] = toSVG(lon, 10.0);
-          return <line key={lon} x1={x} y1={0} x2={x} y2={H} stroke="hsl(185, 20%, 12%)" strokeWidth={0.5} strokeDasharray="2 4" />;
+        {/* Graticule */}
+        {graticule.lons.map((lon) => {
+          const [x] = toSVG(lon, template.bbox.latMin);
+          return <line key={`lon${lon}`} x1={x} y1={0} x2={x} y2={H} stroke="hsl(185, 20%, 11%)" strokeWidth={0.5} strokeDasharray="2 4" />;
         })}
-        {[11, 12, 13, 14].map((lat) => {
-          const [, y] = toSVG(102.0, lat);
-          return <line key={lat} x1={0} y1={y} x2={W} y2={y} stroke="hsl(185, 20%, 12%)" strokeWidth={0.5} strokeDasharray="2 4" />;
+        {graticule.lats.map((lat) => {
+          const [, y] = toSVG(template.bbox.lonMin, lat);
+          return <line key={`lat${lat}`} x1={0} y1={y} x2={W} y2={y} stroke="hsl(185, 20%, 11%)" strokeWidth={0.5} strokeDasharray="2 4" />;
         })}
 
-        {/* Tonle Sap Lake — flood-scaled ellipse */}
-        <ellipse
-          cx={lakeCenter[0]}
-          cy={lakeCenter[1]}
-          rx={lakeRx}
-          ry={lakeRy}
-          fill={`hsla(210, 85%, 35%, ${lakeOpacity})`}
-          stroke="hsl(210, 80%, 55%)"
-          strokeWidth={1.2}
-        />
-        <text
-          x={lakeCenter[0]}
-          y={lakeCenter[1] + 5}
-          textAnchor="middle"
-          fill="hsl(210, 80%, 75%)"
-          fontSize={7}
-          fontFamily="monospace"
-          style={{ userSelect: "none" }}
-        >
-          {bilingualMode ? KH.tonleSap : "Tonle Sap"}
-        </text>
+        {/* Country / basin outline (optional) */}
+        {template.countryOutline && template.countryOutline.length > 2 && (
+          <path
+            d={pathD(template.countryOutline, toSVG)}
+            fill="hsl(140, 18%, 11%)"
+            stroke="hsl(140, 28%, 20%)"
+            strokeWidth={1.1}
+          />
+        )}
 
-        {/* Tonle Sap River */}
-        <polyline
-          points={polylinePts(TONLE_SAP_RIVER)}
-          fill="none"
-          stroke="hsl(210, 80%, 50%)"
-          strokeWidth={2}
-          strokeOpacity={0.7}
-        />
+        {/* Water body (lake / reservoir / floodplain) */}
+        {template.waterBody && (() => {
+          const [cx, cy] = toSVG(template.waterBody.centerLon, template.waterBody.centerLat);
+          const rx = Math.max(12, sizeFactor * (6 + floodFactor * 14));
+          const ry = Math.max(7,  sizeFactor * (3.5 + floodFactor * 8));
+          const opacity = 0.5 + floodFactor * 0.35;
+          return (
+            <g>
+              <ellipse
+                cx={cx} cy={cy} rx={rx} ry={ry}
+                fill={`hsla(210, 85%, 35%, ${opacity})`}
+                stroke="hsl(210, 80%, 55%)"
+                strokeWidth={1.2}
+              />
+              <text cx={cx} x={cx} y={cy + 4} textAnchor="middle" fill="hsl(210, 80%, 72%)"
+                fontSize={6.5} fontFamily="monospace" style={{ userSelect: "none" }}>
+                {template.waterBody.name.split(" ").slice(0,3).join(" ")}
+              </text>
+              {waterBodyState && (
+                <text x={cx} y={cy + ry + 10} textAnchor="middle" fill="hsl(210, 60%, 50%)"
+                  fontSize={5.5} fontFamily="monospace" style={{ userSelect: "none" }}>
+                  {Math.round(waterBodyState.areaKm2).toLocaleString()} km²
+                </text>
+              )}
+            </g>
+          );
+        })()}
 
-        {/* Mekong River */}
+        {/* Tributary / secondary watercourse (optional — e.g. Tonle Sap River) */}
+        {template.tributaryPath && template.tributaryPath.length >= 2 && (
+          <polyline
+            points={polylinePts(template.tributaryPath, toSVG)}
+            fill="none"
+            stroke="hsl(210, 80%, 48%)"
+            strokeWidth={1.8}
+            strokeOpacity={0.7}
+          />
+        )}
+
+        {/* Main river */}
         <polyline
-          points={polylinePts(MEKONG_PATH)}
+          points={polylinePts(template.riverPath, toSVG)}
           fill="none"
           stroke="hsl(205, 90%, 55%)"
-          strokeWidth={3}
-          strokeOpacity={0.85}
+          strokeWidth={2.8}
+          strokeOpacity={0.88}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
 
-        {/* Mekong label */}
-        <text
-          x={toSVG(106.1, 13.0)[0]}
-          y={toSVG(106.1, 13.0)[1]}
-          fill="hsl(205, 80%, 65%)"
-          fontSize={7}
-          fontFamily="monospace"
-          style={{ userSelect: "none" }}
-        >
-          {bilingualMode ? KH.mekongRiver : "Mekong R."}
-        </text>
+        {/* River name label — near the middle of the path */}
+        {(() => {
+          const mid = template.riverPath[Math.floor(template.riverPath.length / 2)];
+          if (!mid) return null;
+          const [lx, ly] = toSVG(mid[0], mid[1]);
+          return (
+            <text x={lx + 8} y={ly - 4} fill="hsl(205, 80%, 62%)" fontSize={6.5}
+              fontFamily="monospace" style={{ userSelect: "none" }}>
+              {template.riverName.split(" ").slice(0, 2).join(" ")}
+            </text>
+          );
+        })()}
 
-        {/* Monitoring station dots */}
+        {/* Monitoring station markers */}
         {stations.map((reading) => {
           const [sx, sy] = toSVG(reading.station.lon, reading.station.lat);
           const isSelected = selectedStation === reading.station.id;
+          const displayName = bilingualMode && reading.station.nameKh
+            ? reading.station.nameKh
+            : reading.station.name;
           return (
             <g
               key={reading.station.id}
               style={{ cursor: "pointer" }}
               onClick={() => onStationClick?.(reading.station.id)}
-              onMouseEnter={(e) => handlePlaceHover(
-                reading.station.id === "stung_treng" ? "stungTreng"
-                : reading.station.id === "kratie" ? "kratie"
-                : "kompongCham",
-                e,
-              )}
-              onMouseLeave={() => setHoveredPlace(null)}
+              onMouseEnter={(e) => showTooltip(e, (
+                <div>
+                  <div className="hud-text text-[0.62rem] font-bold" style={{ color: reading.riskColor }}>
+                    {displayName}
+                  </div>
+                  <div className="hud-text text-[0.55rem]" style={{ color: "hsl(185, 40%, 60%)" }}>
+                    {reading.currentLevel.toFixed(1)}m · {reading.riskLabel}
+                  </div>
+                </div>
+              ))}
+              onMouseLeave={() => setHoveredContent(null)}
             >
-              {/* Pulse ring */}
-              <circle
-                cx={sx} cy={sy}
-                r={isSelected ? 14 : 10}
-                fill="none"
-                stroke={reading.riskColor}
-                strokeWidth={0.8}
-                strokeOpacity={0.35}
-              />
-              {/* Station dot */}
-              <circle
-                cx={sx} cy={sy}
-                r={isSelected ? 7 : 5}
-                fill={reading.riskColor}
-                stroke="hsl(220, 20%, 6%)"
-                strokeWidth={1.5}
-              />
-              {/* Level text */}
-              <text
-                x={sx + 9} y={sy - 6}
-                fill={reading.riskColor}
-                fontSize={7}
-                fontFamily="monospace"
-                style={{ userSelect: "none" }}
-              >
+              <circle cx={sx} cy={sy} r={isSelected ? 14 : 10} fill="none"
+                stroke={reading.riskColor} strokeWidth={0.8} strokeOpacity={0.3} />
+              <circle cx={sx} cy={sy} r={isSelected ? 7 : 5}
+                fill={reading.riskColor} stroke="hsl(220, 20%, 5%)" strokeWidth={1.5} />
+              <text x={sx + 8} y={sy - 5} fill={reading.riskColor} fontSize={6.5}
+                fontFamily="monospace" style={{ userSelect: "none" }}>
                 {reading.currentLevel.toFixed(1)}m
               </text>
-              <text
-                x={sx + 9} y={sy + 4}
-                fill="hsl(185, 30%, 55%)"
-                fontSize={6}
-                fontFamily="monospace"
-                style={{ userSelect: "none" }}
-              >
-                {bilingualMode ? reading.station.nameKh : reading.station.name}
+              <text x={sx + 8} y={sy + 4} fill="hsl(185, 28%, 52%)" fontSize={5.8}
+                fontFamily="monospace" style={{ userSelect: "none" }}>
+                {displayName}
               </text>
             </g>
           );
         })}
 
-        {/* Kampong Chhnang — special marker */}
-        {(() => {
-          const [kx, ky] = toSVG(PLACES.kampongChhnang.lon, PLACES.kampongChhnang.lat);
+        {/* Local community marker */}
+        {template.localCommunity && (() => {
+          const { lon, lat, name } = template.localCommunity;
+          const [cx, cy] = toSVG(lon, lat);
           return (
             <g
               style={{ cursor: "pointer" }}
-              onMouseEnter={(e) => handlePlaceHover("kampongChhnang", e)}
-              onMouseLeave={() => setHoveredPlace(null)}
+              onMouseEnter={(e) => showTooltip(e, (
+                <div className="hud-text text-[0.62rem] font-bold" style={{ color: "hsl(38, 95%, 60%)" }}>
+                  {name}
+                </div>
+              ))}
+              onMouseLeave={() => setHoveredContent(null)}
             >
               <polygon
-                points={`${kx},${ky - 7} ${kx - 5},${ky + 4} ${kx + 5},${ky + 4}`}
-                fill="hsl(38, 95%, 55%)"
-                stroke="hsl(220, 20%, 6%)"
-                strokeWidth={1}
+                points={`${cx},${cy - 7} ${cx - 5},${cy + 4} ${cx + 5},${cy + 4}`}
+                fill="hsl(38, 95%, 55%)" stroke="hsl(220, 20%, 5%)" strokeWidth={1}
               />
-              <text
-                x={kx + 8} y={ky - 2}
-                fill="hsl(38, 95%, 70%)"
-                fontSize={6.5}
-                fontFamily="monospace"
-                style={{ userSelect: "none" }}
-              >
-                {bilingualMode ? PLACES.kampongChhnang.labelKh : PLACES.kampongChhnang.label}
+              <text x={cx + 8} y={cy - 1} fill="hsl(38, 90%, 68%)" fontSize={6}
+                fontFamily="monospace" style={{ userSelect: "none" }}>
+                {name}
               </text>
             </g>
           );
         })()}
 
-        {/* Phnom Penh */}
-        {(() => {
-          const [px, py] = toSVG(PLACES.phnomPenh.lon, PLACES.phnomPenh.lat);
-          return (
-            <g onMouseEnter={(e) => handlePlaceHover("phnomPenh", e)} onMouseLeave={() => setHoveredPlace(null)}>
-              <rect x={px - 4} y={py - 4} width={8} height={8} fill="hsl(270, 70%, 65%)" stroke="hsl(220, 20%, 6%)" strokeWidth={1} />
-              <text x={px + 7} y={py + 4} fill="hsl(270, 50%, 75%)" fontSize={6.5} fontFamily="monospace" style={{ userSelect: "none" }}>
-                {bilingualMode ? KH.phnomPenh : "Phnom Penh"}
-              </text>
-            </g>
-          );
-        })()}
-
-        {/* Tonle Sap area label — flood extent annotation */}
-        <text
-          x={lakeCenter[0]}
-          y={lakeCenter[1] + lakeRy + 10}
-          textAnchor="middle"
-          fill="hsl(210, 60%, 55%)"
-          fontSize={5.5}
-          fontFamily="monospace"
-          style={{ userSelect: "none" }}
-        >
-          {Math.round(tonleSap.areaKm2).toLocaleString()} km²
-        </text>
-
-        {/* Border label */}
-        <text x={5} y={14} fill="hsl(185, 20%, 30%)" fontSize={6} fontFamily="monospace" style={{ userSelect: "none" }}>
-          CAMBODIA
+        {/* Country label */}
+        <text x={6} y={13} fill="hsl(185, 18%, 28%)" fontSize={6}
+          fontFamily="monospace" style={{ userSelect: "none" }}>
+          {template.country.toUpperCase()}
         </text>
       </svg>
 
-      {/* SVG hover tooltip */}
-      {hoveredPlace && (
+      {/* Hover tooltip */}
+      {hoveredContent && (
         <div
-          className="absolute pointer-events-none rounded px-2 py-1.5 hud-text text-xs z-10"
+          className="absolute pointer-events-none rounded px-2 py-1.5 z-10"
           style={{
-            left: hoveredPlace.x + 12,
-            top: hoveredPlace.y,
+            left: hoveredContent.x + 10,
+            top: hoveredContent.y - 30,
             background: "hsl(220, 22%, 9%)",
             border: "1px solid hsl(185, 90%, 50%, 0.4)",
-            transform: "translateY(-50%)",
+            whiteSpace: "nowrap",
           }}
         >
-          {hoveredPlace.content}
+          {hoveredContent.node}
         </div>
       )}
 
       {/* Scale bar */}
-      <div
-        className="absolute bottom-2 left-2 flex items-center gap-1.5"
-        style={{ pointerEvents: "none" }}
-      >
-        <div className="h-0.5 w-10" style={{ background: "hsl(185, 30%, 40%)" }} />
-        <span className="hud-text text-[0.5rem] text-muted-foreground">~100 km</span>
-      </div>
+      {(() => {
+        const degW = scaleBarDegrees(template.bbox);
+        const pxW = (degW / (template.bbox.lonMax - template.bbox.lonMin)) * 160; // rendered width in px (rough)
+        return (
+          <div className="absolute bottom-2 left-2 flex items-center gap-1.5" style={{ pointerEvents: "none" }}>
+            <div className="h-0.5 rounded-full" style={{ width: Math.max(20, Math.min(48, pxW)), background: "hsl(185, 28%, 38%)" }} />
+            <span className="hud-text text-[0.48rem] text-muted-foreground">~100 km</span>
+          </div>
+        );
+      })()}
     </div>
   );
 }
