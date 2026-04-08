@@ -11,7 +11,9 @@ import CSVImporter from "@/components/CSVImporter";
 import ScenarioBuilder from "@/components/ScenarioBuilder";
 import ClimateDataPanel from "@/components/ClimateDataPanel";
 import LocationSearch from "@/components/LocationSearch";
+import EnergyEconomicsPanel from "@/components/EnergyEconomicsPanel";
 import { useClimateData } from "@/hooks/useClimateData";
+import { useEnergyPrices } from "@/hooks/useEnergyPrices";
 import {
   runSimulation,
   BASE_ALLOCATION,
@@ -44,10 +46,14 @@ export default function WorldGamePage() {
   const [overlay, setOverlay] = useState<OverlayType>("none");
   const [activeTab, setActiveTab] = useState("vitals");
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
+  const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics">("trends");
   const intervalRef = useRef<number | undefined>(undefined);
 
   // Live climate data (NASA POWER + OpenWeatherMap)
   const climate = useClimateData();
+
+  // Live energy price data (EIA + IRENA/Ember LCOE)
+  const energyPrices = useEnergyPrices();
 
   // CSV import state
   const [showImporter, setShowImporter] = useState(false);
@@ -321,6 +327,7 @@ export default function WorldGamePage() {
                 <TabsTrigger value="vitals"     className="flex-1 text-xs uppercase tracking-wider">Vitals</TabsTrigger>
                 <TabsTrigger value="allocate"   className="flex-1 text-xs uppercase tracking-wider">Alloc</TabsTrigger>
                 <TabsTrigger value="trends"     className="flex-1 text-xs uppercase tracking-wider">Trends</TabsTrigger>
+                <TabsTrigger value="economics"  className="flex-1 text-xs uppercase tracking-wider">Econ</TabsTrigger>
                 <TabsTrigger value="climate"    className="flex-1 text-xs uppercase tracking-wider">Climate</TabsTrigger>
                 <TabsTrigger value="principles" className="flex-1 text-xs uppercase tracking-wider">Fuller</TabsTrigger>
               </TabsList>
@@ -332,6 +339,9 @@ export default function WorldGamePage() {
               </TabsContent>
               <TabsContent value="trends" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 400 }}>
                 {trendsSection}
+              </TabsContent>
+              <TabsContent value="economics" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 520 }}>
+                <EnergyEconomicsPanel energyState={energyPrices} />
               </TabsContent>
               <TabsContent value="climate" className="panel-border rounded-lg p-3 mt-2 space-y-4">
                 <LocationSearch climate={climate} />
@@ -425,9 +435,41 @@ export default function WorldGamePage() {
             </div>
           </div>
 
-          {/* Trends */}
-          <div className="panel-border rounded-lg p-3" style={{ minHeight: 360 }}>
-            {trendsSection}
+          {/* Trends / Economics — tabbed panel */}
+          <div className="panel-border rounded-lg flex flex-col" style={{ minHeight: 400 }}>
+            {/* Tab row */}
+            <div className="flex items-center gap-0.5 px-3 pt-2 pb-1 border-b border-border shrink-0">
+              {([
+                { id: "trends",    label: "VITAL TRENDS" },
+                { id: "economics", label: "ENERGY ECONOMICS" },
+              ] as const).map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setCenterBottomTab(tab.id)}
+                  className="hud-text text-[0.6rem] px-2.5 py-1.5 rounded transition-all"
+                  style={{
+                    background: centerBottomTab === tab.id ? "hsl(38, 95%, 50%, 0.12)" : "transparent",
+                    border: centerBottomTab === tab.id ? "1px solid hsl(38, 95%, 50%, 0.35)" : "1px solid transparent",
+                    color: centerBottomTab === tab.id ? "hsl(38, 95%, 65%)" : "hsl(185, 20%, 40%)",
+                    letterSpacing: "0.08em",
+                  }}
+                >
+                  {tab.id === "economics" && energyPrices.carbonTaxEnabled && (
+                    <span
+                      className="inline-block w-1.5 h-1.5 rounded-full mr-1.5"
+                      style={{ background: "hsl(140, 80%, 50%)" }}
+                    />
+                  )}
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            {/* Content */}
+            <div className="flex-1 p-3 min-h-0 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
+              {centerBottomTab === "trends"
+                ? trendsSection
+                : <EnergyEconomicsPanel energyState={energyPrices} />}
+            </div>
           </div>
         </div>
 
