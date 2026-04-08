@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { GitBranch } from "lucide-react";
+import { GitBranch, Waves } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
+import MekongDeepDive from "@/components/MekongDeepDive";
 import WorldMap, { type OverlayType } from "@/components/WorldMap";
 import VitalSignsPanel from "@/components/VitalSignsPanel";
 import ResourceAllocator from "@/components/ResourceAllocator";
@@ -47,6 +49,7 @@ export default function WorldGamePage() {
   const [activeTab, setActiveTab] = useState("vitals");
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics">("trends");
+  const [deepDiveMode, setDeepDiveMode] = useState(false);
   const intervalRef = useRef<number | undefined>(undefined);
 
   // Live climate data (NASA POWER + OpenWeatherMap)
@@ -283,6 +286,22 @@ export default function WorldGamePage() {
           </div>
         )}
 
+        {/* Mekong Deep-Dive button */}
+        <button
+          onClick={() => setDeepDiveMode((d) => !d)}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-300"
+          style={{
+            background: deepDiveMode ? "hsl(210, 85%, 50%, 0.15)" : "hsl(220, 20%, 10%)",
+            border: `1px solid ${deepDiveMode ? "hsl(210, 85%, 55%, 0.5)" : "hsl(185, 40%, 18%)"}`,
+          }}
+        >
+          <Waves size={11} style={{ color: deepDiveMode ? "hsl(210, 85%, 65%)" : "hsl(185, 40%, 50%)" }} />
+          <span className="hud-text text-[0.65rem]" style={{ color: deepDiveMode ? "hsl(210, 85%, 70%)" : "hsl(185, 40%, 55%)" }}>
+            {deepDiveMode ? "MEKONG — EXIT DEEP-DIVE" : "MEKONG DEEP-DIVE"}
+          </span>
+          {deepDiveMode && <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(210, 85%, 55%)" }} />}
+        </button>
+
         {/* What-If scenario button */}
         <button
           onClick={() => setShowScenarioBuilder(true)}
@@ -315,8 +334,21 @@ export default function WorldGamePage() {
         </button>
       </div>
 
-      {/* Main grid */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[280px_1fr_280px] gap-2 sm:gap-3 min-h-0">
+      {/* Main content — global or deep-dive */}
+      <AnimatePresence mode="wait">
+      {deepDiveMode ? (
+        <div className="flex-1 flex flex-col min-h-0" key="deepdive">
+          <MekongDeepDive currentYear={currentYear} onBack={() => setDeepDiveMode(false)} />
+        </div>
+      ) : (
+      <motion.div
+        key="global"
+        initial={{ opacity: 0, scale: 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 1.01 }}
+        transition={{ duration: 0.35, ease: "easeInOut" }}
+        className="flex-1 grid grid-cols-1 lg:grid-cols-[280px_1fr_280px] gap-2 sm:gap-3 min-h-0"
+      >
 
         {/* ── Left column ─────────────────────────────────────────────────── */}
         <div className="flex flex-col gap-2 sm:gap-3">
@@ -477,7 +509,9 @@ export default function WorldGamePage() {
         <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col">
           <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying} />
         </div>
-      </div>
+      </motion.div>
+      )}
+      </AnimatePresence>
 
       {/* Footer */}
       <footer className="text-center">

@@ -33,7 +33,7 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 A modern replica of Buckminster Fuller's "World Game" — a mission-control-style web application for managing global resources to meet the needs of 100% of humanity.
 
 **Features:**
-- Interactive world map (D3.js + Natural Earth projection) with heatmap overlays: Population, Energy, Water, Food
+- Interactive world map (D3.js + Natural Earth projection) with heatmap overlays: Population, Energy, Water, Food, Temperature, Air Quality
 - Global Vital Signs dashboard: Clean Energy, Food Security, Clean Water, Education, Health, Biodiversity
 - Resource Allocation Engine: 7 sliders (Renewable Energy, Food Distribution, Water Infrastructure, Education, Healthcare, Disarmament Fund, R&D/Ephemeralization)
 - Trends Engine: Recharts line charts showing 2026–2050 simulation projections
@@ -41,6 +41,18 @@ A modern replica of Buckminster Fuller's "World Game" — a mission-control-styl
 - Simulation: Play/Pause/Reset with configurable speed (0.5×–4×)
 - Synergy mechanics: improving education boosts health & food; energy improvements boost water; disarmament boosts biodiversity
 - Fuller's "Ephemeralization" R&D multiplier amplifies all other investments
+- Climate Data Integration: NASA POWER (free, no key) + OpenWeatherMap AQI; 24hr localStorage cache
+- Energy Economics Panel: IRENA/Ember LCOE convergence chart, EIA spot prices (3.5s ticker), carbon tax toggle (+30%)
+- **Mekong Deep-Dive Mode** (Framer Motion transition from global view):
+  - MRC-style river gauge stations: Stung Treng, Kratie, Kompong Cham
+  - River Health gauge (animated bars, flood/drought risk %, seasonal trend)
+  - Tonle Sap Lake state (flood extent, fish biomass, area)
+  - Annual hydrograph chart (Recharts AreaChart)
+  - Rice production correlation (wet/dry/floating rice yield vs. water level)
+  - Kampong Chhnang local stats: water level, soil moisture, literacy, potable water, illness rate
+  - Bilingual EN/ខ្មែរ (Khmer) toggle for all labels and tooltips
+  - "Bio-Sand Water Filter" intervention button: +8% potable water, -12% illness
+  - SVG map of Cambodia with Mekong River, Tonle Sap, station markers, Phnom Penh
 
 **Tech stack:**
 - React + Vite + TypeScript
