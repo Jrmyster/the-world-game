@@ -14,8 +14,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Lock, Unlock, CheckCircle, XCircle, FlaskConical,
   Zap, Droplets, Wheat, BookOpen, Heart, Globe, Building2,
-  TrendingDown, TrendingUp, Sparkles,
+  TrendingDown, TrendingUp, Sparkles, BookOpenCheck,
 } from "lucide-react";
+import { ScienceModal } from "./ScienceModal";
+import { contentLibrary } from "../contentLibrary.js";
 import {
   REVOLUTION_CATALOG,
   checkCriterion,
@@ -69,16 +71,18 @@ function CriterionRow({ criterion, met }: { criterion: Revolution["unlockCriteri
 // ── Revolution Card ─────────────────────────────────────────────────────────────
 
 function RevolutionCard({
-  rev, checkInput, isDiscovered, discoveredYear, onDiscover,
+  rev, checkInput, isDiscovered, discoveredYear, onDiscover, onLearnMore,
 }: {
   rev: Revolution;
   checkInput: CheckInput;
   isDiscovered: boolean;
   discoveredYear?: number;
   onDiscover: (id: string) => void;
+  onLearnMore: (id: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const IconEl = CATEGORY_ICONS[rev.category] ?? FlaskConical;
+  const hasContent = rev.id in contentLibrary;
 
   const criteriaResults = rev.unlockCriteria.map((c) => ({
     criterion: c,
@@ -267,6 +271,23 @@ function RevolutionCard({
                   }
                 </button>
               )}
+
+              {/* Learn More button — visible when content library has an entry */}
+              {hasContent && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); onLearnMore(rev.id); }}
+                  className="w-full py-1.5 rounded flex items-center justify-center gap-2 transition-all duration-200"
+                  style={{
+                    background: "hsl(38, 60%, 10%)",
+                    border: "1px solid hsl(38, 70%, 25%)",
+                    color: "hsl(38, 95%, 60%)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <BookOpenCheck size={11} />
+                  <span className="hud-text text-[0.6rem] font-bold">LEARN MORE</span>
+                </button>
+              )}
             </div>
           </motion.div>
         )}
@@ -292,6 +313,14 @@ export default function ResearchLab({
   discoveredRevolutions,
   onDiscover,
 }: ResearchLabProps) {
+  const [selectedDiscovery, setSelectedDiscovery] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  function handleLearnMore(id: string) {
+    setSelectedDiscovery(id);
+    setModalOpen(true);
+  }
+
   const discoveredIds = discoveredRevolutions.map((d) => d.id);
 
   const checkInput: CheckInput = {
@@ -405,10 +434,23 @@ export default function ResearchLab({
               isDiscovered={!!dr}
               discoveredYear={dr?.discoveredYear}
               onDiscover={onDiscover}
+              onLearnMore={handleLearnMore}
             />
           );
         })}
       </div>
+
+      {/* Science Modal */}
+      {selectedDiscovery && (
+        <ScienceModal
+          discoveryId={selectedDiscovery}
+          open={modalOpen}
+          onOpenChange={(open) => {
+            setModalOpen(open);
+            if (!open) setSelectedDiscovery(null);
+          }}
+        />
+      )}
     </div>
   );
 }
