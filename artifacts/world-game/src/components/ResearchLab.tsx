@@ -278,10 +278,11 @@ function RevolutionCard({
                   onClick={(e) => { e.stopPropagation(); onLearnMore(rev.id); }}
                   className="w-full py-1.5 rounded flex items-center justify-center gap-2 transition-all duration-200"
                   style={{
-                    background: "hsl(38, 60%, 10%)",
-                    border: "1px solid hsl(38, 70%, 25%)",
-                    color: "hsl(38, 95%, 60%)",
+                    background: "hsl(185, 70%, 10%)",
+                    border: "1px solid hsl(185, 90%, 40%)",
+                    color: "hsl(185, 90%, 55%)",
                     cursor: "pointer",
+                    boxShadow: "0 0 8px hsl(185, 90%, 40%, 0.35)",
                   }}
                 >
                   <BookOpenCheck size={11} />
