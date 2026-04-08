@@ -57,10 +57,12 @@ export const BASE_SIMULATION_2026: SimulationYear = {
 export function runSimulation(
   allocation: ResourceAllocation,
   startYear: number,
-  endYear: number
+  endYear: number,
+  baselineOverride?: Partial<VitalSigns>
 ): SimulationYear[] {
+  const baseline: VitalSigns = { ...BASE_VITALS_2026, ...baselineOverride };
   const results: SimulationYear[] = [];
-  let vitals = { ...BASE_VITALS_2026 };
+  let vitals = { ...baseline };
   let population = 8.2;
   let co2ppm = 424;
   let hdi = 0.74;
@@ -71,57 +73,57 @@ export function runSimulation(
     // Renewable energy: direct effect with synergy from R&D
     const rndBonus = allocation.researchAndDev / 100 * 0.4;
     const energyGrowth = (allocation.renewableEnergy / 100) * (1 + rndBonus) * 2.8;
-    vitals.energy = Math.min(100, BASE_VITALS_2026.energy + energyGrowth * dt * 0.6);
+    vitals.energy = Math.min(100, baseline.energy + energyGrowth * dt * 0.6);
 
     // Food: direct + education synergy (educated farmers) + water synergy
-    const eduFoodSynergy = (vitals.education - BASE_VITALS_2026.education) * 0.08;
-    const waterFoodSynergy = (vitals.water - BASE_VITALS_2026.water) * 0.06;
+    const eduFoodSynergy = (vitals.education - baseline.education) * 0.08;
+    const waterFoodSynergy = (vitals.water - baseline.water) * 0.06;
     const foodGrowth = (allocation.foodDistribution / 100) * 2.5 + eduFoodSynergy + waterFoodSynergy;
-    vitals.food = Math.min(100, BASE_VITALS_2026.food + foodGrowth * dt * 0.5);
+    vitals.food = Math.min(100, baseline.food + foodGrowth * dt * 0.5);
 
     // Water: direct + energy synergy (desalination etc.)
-    const energyWaterSynergy = (vitals.energy - BASE_VITALS_2026.energy) * 0.05;
+    const energyWaterSynergy = (vitals.energy - baseline.energy) * 0.05;
     const waterGrowth = (allocation.waterInfrastructure / 100) * 2.2 + energyWaterSynergy;
-    vitals.water = Math.min(100, BASE_VITALS_2026.water + waterGrowth * dt * 0.5);
+    vitals.water = Math.min(100, baseline.water + waterGrowth * dt * 0.5);
 
     // Education: direct + broad synergies
     const eduGrowth = (allocation.education / 100) * 2.0;
-    vitals.education = Math.min(100, BASE_VITALS_2026.education + eduGrowth * dt * 0.4);
+    vitals.education = Math.min(100, baseline.education + eduGrowth * dt * 0.4);
 
     // Health: education + water + food synergies (Fuller synergy principle)
     const healthSynergy =
-      (vitals.education - BASE_VITALS_2026.education) * 0.15 +
-      (vitals.water - BASE_VITALS_2026.water) * 0.12 +
-      (vitals.food - BASE_VITALS_2026.food) * 0.1;
+      (vitals.education - baseline.education) * 0.15 +
+      (vitals.water - baseline.water) * 0.12 +
+      (vitals.food - baseline.food) * 0.1;
     const healthGrowth = (allocation.healthcare / 100) * 2.3 + healthSynergy * 0.1;
-    vitals.health = Math.min(100, BASE_VITALS_2026.health + healthGrowth * dt * 0.5);
+    vitals.health = Math.min(100, baseline.health + healthGrowth * dt * 0.5);
 
     // Biodiversity: energy transition + disarmament
     const disarmamentBonus = allocation.militaryDisarmament / 100 * 1.5;
-    const energyBioBonus = (vitals.energy - BASE_VITALS_2026.energy) * 0.05;
+    const energyBioBonus = (vitals.energy - baseline.energy) * 0.05;
     const bioGrowth = disarmamentBonus + energyBioBonus;
     vitals.biodiversity = Math.min(
       100,
-      Math.max(0, BASE_VITALS_2026.biodiversity + (bioGrowth - 0.3) * dt * 0.6)
+      Math.max(0, baseline.biodiversity + (bioGrowth - 0.3) * dt * 0.6)
     );
 
     // Population: inverse correlation with education & health (demographic transition)
-    const educationEffect = (vitals.education - 87) * 0.015;
-    const healthEffect = (vitals.health - 68) * 0.01;
-    const populationGrowthRate = 0.8 - educationEffect - healthEffect; // % per year baseline
+    const educationEffect = (vitals.education - baseline.education) * 0.015;
+    const healthEffect = (vitals.health - baseline.health) * 0.01;
+    const populationGrowthRate = 0.8 - educationEffect - healthEffect;
     population = 8.2 * Math.pow(1 + populationGrowthRate / 100, dt);
     population = Math.max(7.5, Math.min(12, population));
 
     // CO2: energy transition is the key driver
-    const co2Reduction = (vitals.energy - BASE_VITALS_2026.energy) * 0.8 + disarmamentBonus * 0.5;
+    const co2Reduction = (vitals.energy - baseline.energy) * 0.8 + disarmamentBonus * 0.5;
     co2ppm = Math.max(280, 424 - co2Reduction * dt * 0.05);
 
     // HDI: composite of health, education, water, food
     hdi = 0.74 +
-      (vitals.health - BASE_VITALS_2026.health) * 0.002 +
-      (vitals.education - BASE_VITALS_2026.education) * 0.003 +
-      (vitals.food - BASE_VITALS_2026.food) * 0.001 +
-      (vitals.water - BASE_VITALS_2026.water) * 0.001;
+      (vitals.health - baseline.health) * 0.002 +
+      (vitals.education - baseline.education) * 0.003 +
+      (vitals.food - baseline.food) * 0.001 +
+      (vitals.water - baseline.water) * 0.001;
     hdi = Math.min(1, Math.max(0, hdi));
 
     // Ephemeralization score: doing more with less — peaks when energy is clean + R&D high

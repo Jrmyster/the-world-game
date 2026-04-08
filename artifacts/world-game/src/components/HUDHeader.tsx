@@ -1,4 +1,4 @@
-import { Play, Pause, RotateCcw, Globe } from "lucide-react";
+import { Play, Pause, RotateCcw, Globe, Upload } from "lucide-react";
 
 type OverlayType = "none" | "population" | "energy" | "water" | "food";
 
@@ -13,6 +13,8 @@ interface HUDHeaderProps {
   onSpeedChange: (s: number) => void;
   population: number;
   hdi: number;
+  hasImportedData: boolean;
+  onImportClick: () => void;
 }
 
 const OVERLAYS: { key: OverlayType; label: string }[] = [
@@ -34,6 +36,8 @@ export default function HUDHeader({
   onSpeedChange,
   population,
   hdi,
+  hasImportedData,
+  onImportClick,
 }: HUDHeaderProps) {
   const progress = (year - 2026) / (2050 - 2026);
 
@@ -103,6 +107,26 @@ export default function HUDHeader({
 
         {/* Controls */}
         <div className="flex items-center gap-2">
+          <button
+            onClick={onImportClick}
+            className="flex items-center gap-1.5 px-2 py-1.5 rounded transition-all duration-200"
+            style={{
+              background: hasImportedData
+                ? "hsl(140, 80%, 50%, 0.12)"
+                : "hsl(220, 20%, 14%)",
+              border: `1px solid ${hasImportedData ? "hsl(140, 80%, 50%, 0.5)" : "hsl(185, 40%, 20%)"}`,
+              color: hasImportedData
+                ? "hsl(140, 80%, 60%)"
+                : "hsl(185, 30%, 55%)",
+            }}
+            title="Import real-world CSV data (World Bank, UN, WHO, FAO)"
+          >
+            <Upload size={11} />
+            <span className="hud-text text-[0.6rem] hidden sm:inline">
+              {hasImportedData ? "DATA LOADED" : "IMPORT CSV"}
+            </span>
+          </button>
+
           <select
             value={simulationSpeed}
             onChange={(e) => onSpeedChange(Number(e.target.value))}

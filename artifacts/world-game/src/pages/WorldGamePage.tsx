@@ -6,6 +6,7 @@ import VitalSignsPanel from "@/components/VitalSignsPanel";
 import ResourceAllocator from "@/components/ResourceAllocator";
 import TrendsEngine from "@/components/TrendsEngine";
 import FullerPrinciplesPanel from "@/components/FullerPrinciplesPanel";
+import CSVImporter from "@/components/CSVImporter";
 import {
   runSimulation,
   BASE_ALLOCATION,
@@ -14,6 +15,7 @@ import {
   FULLER_PRINCIPLES,
   type ResourceAllocation,
   type SimulationYear,
+  type VitalSigns,
 } from "@/data/worldGameData";
 
 type OverlayType = "none" | "population" | "energy" | "water" | "food";
@@ -30,8 +32,18 @@ export default function WorldGamePage() {
   const [activeTab, setActiveTab] = useState("vitals");
   const intervalRef = useRef<number | undefined>(undefined);
 
-  // Compute full timeline based on current allocation
-  const fullTimeline = runSimulation(allocation, START_YEAR, END_YEAR);
+  // CSV import state
+  const [showImporter, setShowImporter] = useState(false);
+  const [importedBaseline, setImportedBaseline] = useState<Partial<VitalSigns> | null>(null);
+  const [importedLabel, setImportedLabel] = useState<string | null>(null);
+
+  // Effective baseline: imported or default
+  const effectiveBaseline: VitalSigns = importedBaseline
+    ? { ...BASE_VITALS_2026, ...importedBaseline }
+    : BASE_VITALS_2026;
+
+  // Compute full timeline based on current allocation + baseline
+  const fullTimeline = runSimulation(allocation, START_YEAR, END_YEAR, importedBaseline || undefined);
 
   // Current snapshot
   const currentSimData: SimulationYear =
@@ -42,7 +54,7 @@ export default function WorldGamePage() {
 
   // Vitals improvement score for map overlay
   const overallImprovement = Object.values(currentVitals).reduce((s, v) => s + v, 0) / 6
-    - Object.values(BASE_VITALS_2026).reduce((s, v) => s + v, 0) / 6;
+    - Object.values(effectiveBaseline).reduce((s, v) => s + v, 0) / 6;
 
   const handleAllocationChange = useCallback((key: keyof ResourceAllocation, value: number) => {
     setAllocation((prev) => ({ ...prev, [key]: value }));
@@ -59,6 +71,16 @@ export default function WorldGamePage() {
     setIsPlaying(false);
     setCurrentYear(START_YEAR);
     setAllocation({ ...BASE_ALLOCATION });
+    setImportedBaseline(null);
+    setImportedLabel(null);
+  }, []);
+
+  const handleImport = useCallback((vitals: Partial<VitalSigns>, label: string) => {
+    setImportedBaseline(vitals);
+    setImportedLabel(label);
+    setCurrentYear(START_YEAR);
+    setIsPlaying(false);
+    setShowImporter(false);
   }, []);
 
   // Advance year on interval
@@ -82,7 +104,15 @@ export default function WorldGamePage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col p-2 sm:p-3 gap-2 sm:gap-3">
       {/* Scan line overlay */}
-      <div className="scan-line fixed inset-0 pointer-events-none z-50" />
+      <div className="scan-line fixed inset-0 pointer-events-none z-40" />
+
+      {/* CSV Importer Modal */}
+      {showImporter && (
+        <CSVImporter
+          onImport={handleImport}
+          onClose={() => setShowImporter(false)}
+        />
+      )}
 
       {/* HUD Header */}
       <HUDHeader
@@ -96,13 +126,38 @@ export default function WorldGamePage() {
         onSpeedChange={setSimulationSpeed}
         population={currentSimData.population}
         hdi={currentSimData.humanDevelopmentIndex}
+        hasImportedData={!!importedBaseline}
+        onImportClick={() => setShowImporter(true)}
       />
+
+      {/* Imported data badge */}
+      {importedLabel && (
+        <div
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg self-start"
+          style={{
+            background: "hsl(140, 80%, 50%, 0.08)",
+            border: "1px solid hsl(140, 80%, 50%, 0.3)",
+          }}
+        >
+          <div className="w-1.5 h-1.5 rounded-full bg-green-neon animate-pulse" />
+          <span className="hud-text text-[0.6rem]" style={{ color: "hsl(140, 80%, 60%)" }}>
+            REAL-WORLD DATA LOADED: {importedLabel}
+          </span>
+          <button
+            onClick={() => { setImportedBaseline(null); setImportedLabel(null); }}
+            className="hud-text text-[0.6rem] ml-2 hover:text-destructive transition-colors"
+            style={{ color: "hsl(185, 30%, 45%)" }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Main grid */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[280px_1fr_280px] gap-2 sm:gap-3 min-h-0">
-        {/* Left column — Vital Signs + Fuller Principles */}
+        {/* Left column */}
         <div className="flex flex-col gap-2 sm:gap-3">
-          {/* Mobile tabs for left column */}
+          {/* Mobile tabs */}
           <div className="lg:hidden">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="w-full bg-secondary border border-border" style={{ fontFamily: "monospace" }}>
@@ -114,7 +169,7 @@ export default function WorldGamePage() {
               <TabsContent value="vitals" className="panel-border rounded-lg p-3 mt-2">
                 <VitalSignsPanel
                   vitals={currentVitals}
-                  baseline={BASE_VITALS_2026}
+                  baseline={effectiveBaseline}
                   year={currentYear}
                 />
               </TabsContent>
@@ -144,7 +199,7 @@ export default function WorldGamePage() {
           <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col" style={{ minHeight: 380 }}>
             <VitalSignsPanel
               vitals={currentVitals}
-              baseline={BASE_VITALS_2026}
+              baseline={effectiveBaseline}
               year={currentYear}
             />
           </div>
@@ -158,7 +213,7 @@ export default function WorldGamePage() {
           </div>
         </div>
 
-        {/* Center column — World Map + Trends */}
+        {/* Center column */}
         <div className="hidden lg:flex flex-col gap-2 sm:gap-3">
           {/* World Map */}
           <div className="panel-border rounded-lg overflow-hidden flex-1" style={{ minHeight: 320 }}>
