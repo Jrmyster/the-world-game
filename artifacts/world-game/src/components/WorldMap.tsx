@@ -28,12 +28,78 @@ interface WorldMapProps {
   ripples?: RipplePoint[];
   localFocus?: boolean;
   onLocalFocusChange?: (val: boolean) => void;
+  usaFocus?: boolean;
+  onUsaFocusChange?: (val: boolean) => void;
+  onStateInvest?: (stateName: string, revolution: string, impact: { vital: string; amount: number }) => void;
 }
 
 // ── Kampong Chhnang focal coordinates ──────────────────────────────────────
 const KK_LAT = 12.25;
 const KK_LON = 104.66;
 const LOCAL_ZOOM_SCALE = 6;
+
+// ── USA focal coordinates ───────────────────────────────────────────────────
+const USA_CENTER_LON = -98;
+const USA_CENTER_LAT = 38;
+const USA_ZOOM_SCALE = 3.8;
+
+// ── US State vital-signs data ───────────────────────────────────────────────
+interface StateData {
+  energy: number;      // % renewable
+  emissions: number;   // tons CO2/capita
+  gdp: number;         // per capita $k
+  revolution: string;
+  revImpact: { vital: "energy" | "food" | "water"; amount: number };
+}
+
+const US_STATE_DATA: Record<string, StateData> = {
+  "California":    { energy: 60, emissions: 6.2,  gdp: 82, revolution: "SOLAR VALLEY MEGA-FARM",     revImpact: { vital: "energy", amount: 3.5 } },
+  "Texas":         { energy: 26, emissions: 14.8, gdp: 65, revolution: "PERMIAN WIND SUPER-GRID",    revImpact: { vital: "energy", amount: 4.2 } },
+  "Nevada":        { energy: 35, emissions: 10.2, gdp: 58, revolution: "MOJAVE SOLAR CORRIDOR",      revImpact: { vital: "energy", amount: 3.0 } },
+  "New York":      { energy: 38, emissions: 7.8,  gdp: 80, revolution: "ATLANTIC OFFSHORE WIND",     revImpact: { vital: "energy", amount: 2.8 } },
+  "Florida":       { energy: 22, emissions: 9.8,  gdp: 60, revolution: "SUNSHINE SOLAR BLANKET",     revImpact: { vital: "energy", amount: 2.5 } },
+  "Washington":    { energy: 78, emissions: 8.6,  gdp: 73, revolution: "CASCADE HYDRO GRID",         revImpact: { vital: "water",  amount: 2.0 } },
+  "Oregon":        { energy: 71, emissions: 9.0,  gdp: 62, revolution: "COLUMBIA RIVER POWER",       revImpact: { vital: "water",  amount: 1.8 } },
+  "Montana":       { energy: 42, emissions: 18.4, gdp: 52, revolution: "GREAT PLAINS WIND FARM",     revImpact: { vital: "energy", amount: 2.2 } },
+  "Arizona":       { energy: 28, emissions: 11.4, gdp: 55, revolution: "SONORAN SOLAR MEGAPLEX",     revImpact: { vital: "energy", amount: 3.8 } },
+  "Colorado":      { energy: 36, emissions: 12.8, gdp: 70, revolution: "ROCKY MTN WIND CORRIDOR",    revImpact: { vital: "energy", amount: 2.4 } },
+  "Iowa":          { energy: 58, emissions: 17.2, gdp: 58, revolution: "CORN BELT WIND GRID",        revImpact: { vital: "food",   amount: 1.5 } },
+  "Illinois":      { energy: 14, emissions: 11.8, gdp: 68, revolution: "LAKE MICHIGAN OFFSHORE",     revImpact: { vital: "energy", amount: 2.0 } },
+  "Ohio":          { energy:  8, emissions: 14.2, gdp: 58, revolution: "GREAT LAKES TRANSITION",     revImpact: { vital: "water",  amount: 1.2 } },
+  "Michigan":      { energy: 12, emissions: 13.0, gdp: 56, revolution: "GREAT LAKES CLEAN FLEET",    revImpact: { vital: "water",  amount: 1.5 } },
+  "Minnesota":     { energy: 26, emissions: 16.0, gdp: 66, revolution: "PRAIRIE WIND EXPANSION",     revImpact: { vital: "energy", amount: 1.8 } },
+  "Pennsylvania":  { energy: 11, emissions: 13.5, gdp: 65, revolution: "APPALACHIAN TRANSITION",     revImpact: { vital: "energy", amount: 1.6 } },
+  "Wyoming":       { energy: 15, emissions: 45.0, gdp: 65, revolution: "WIND ENERGY GIANT LEAP",     revImpact: { vital: "energy", amount: 5.0 } },
+  "Kansas":        { energy: 42, emissions: 19.4, gdp: 58, revolution: "GREAT PLAINS SOLAR BELT",    revImpact: { vital: "food",   amount: 1.8 } },
+  "North Dakota":  { energy: 25, emissions: 49.0, gdp: 64, revolution: "BAKKEN TRANSITION HUB",      revImpact: { vital: "energy", amount: 3.2 } },
+  "New Mexico":    { energy: 32, emissions: 16.4, gdp: 49, revolution: "HIGH DESERT SOLAR FARM",     revImpact: { vital: "energy", amount: 2.6 } },
+  "Hawaii":        { energy: 35, emissions: 8.2,  gdp: 60, revolution: "PACIFIC GEOTHERMAL NET",     revImpact: { vital: "energy", amount: 2.0 } },
+  "Utah":          { energy: 20, emissions: 13.6, gdp: 60, revolution: "BONNEVILLE SOLAR ARRAY",     revImpact: { vital: "energy", amount: 2.8 } },
+  "Idaho":         { energy: 75, emissions: 10.8, gdp: 52, revolution: "SNAKE RIVER HYDRO PLUS",     revImpact: { vital: "water",  amount: 1.6 } },
+  "Nebraska":      { energy: 22, emissions: 21.0, gdp: 60, revolution: "PLATTE VALLEY WIND NET",     revImpact: { vital: "food",   amount: 1.4 } },
+  "South Dakota":  { energy: 75, emissions: 14.2, gdp: 58, revolution: "OGLALA WIND COOPERATIVE",    revImpact: { vital: "energy", amount: 2.0 } },
+  "New Hampshire": { energy: 32, emissions: 8.5,  gdp: 72, revolution: "WHITE MTN WIND FARM",        revImpact: { vital: "energy", amount: 1.2 } },
+  "Vermont":       { energy: 67, emissions: 7.4,  gdp: 58, revolution: "GREEN MTN COMMUNITY NET",    revImpact: { vital: "energy", amount: 1.5 } },
+  "Maine":         { energy: 72, emissions: 8.2,  gdp: 52, revolution: "DOWNEAST TIDAL TURBINES",    revImpact: { vital: "energy", amount: 1.8 } },
+  "Georgia":       { energy: 13, emissions: 11.2, gdp: 58, revolution: "SAVANNAH SOLAR CORRIDOR",    revImpact: { vital: "energy", amount: 2.2 } },
+  "Virginia":      { energy: 18, emissions: 11.8, gdp: 68, revolution: "CHESAPEAKE OFFSHORE WIND",   revImpact: { vital: "energy", amount: 2.4 } },
+};
+
+// State fill color by renewable energy %
+function stateEnergyColor(pct: number, selected = false): string {
+  if (selected) return "hsl(60, 100%, 55%)";
+  if (pct >= 60) return "hsl(142, 65%, 22%)";
+  if (pct >= 40) return "hsl(88, 55%, 20%)";
+  if (pct >= 25) return "hsl(38, 75%, 22%)";
+  return "hsl(0, 65%, 22%)";
+}
+
+function stateHoverColor(pct: number): string {
+  if (pct >= 60) return "hsl(142, 90%, 55%)";
+  if (pct >= 40) return "hsl(88, 90%, 55%)";
+  if (pct >= 25) return "hsl(38, 95%, 60%)";
+  return "hsl(0, 80%, 55%)";
+}
 
 // Tonle Sap Lake approximate polygon (lon, lat order for D3)
 const TONLE_SAP_POINTS: [number, number][] = [
@@ -114,6 +180,9 @@ export default function WorldMap({
   ripples = [],
   localFocus = false,
   onLocalFocusChange,
+  usaFocus = false,
+  onUsaFocusChange,
+  onStateInvest,
 }: WorldMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -121,9 +190,13 @@ export default function WorldMap({
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 500 });
   const [worldData, setWorldData] = useState<FeatureCollection | null>(null);
+  const [usStatesData, setUsStatesData] = useState<FeatureCollection | null>(null);
   const [tooltip, setTooltip] = useState<{ x: number; y: number; content: string } | null>(null);
   const [zoomScale, setZoomScale] = useState(1);
   const [isLocalActive, setIsLocalActive] = useState(false);
+  const [selectedState, setSelectedState] = useState<string | null>(null);
+  const [investedStates, setInvestedStates] = useState<Set<string>>(new Set());
+  const [statePanel, setStatePanel] = useState<{ x: number; y: number; name: string } | null>(null);
 
   useEffect(() => {
     const observer = new ResizeObserver((entries) => {
@@ -141,6 +214,14 @@ export default function WorldMap({
       .then((r) => r.json())
       .then((topo) => setWorldData(feature(topo, topo.objects.countries) as unknown as FeatureCollection))
       .catch(() => setWorldData({ type: "FeatureCollection", features: [] }));
+  }, []);
+
+  // Fetch US states GeoJSON (WGS84 — compatible with Natural Earth projection)
+  useEffect(() => {
+    fetch("https://cdn.jsdelivr.net/gh/PublicaMundi/MappingAPI@master/data/geojson/us-states.json")
+      .then((r) => r.json())
+      .then((data) => setUsStatesData(data as FeatureCollection))
+      .catch(() => setUsStatesData({ type: "FeatureCollection", features: [] }));
   }, []);
 
   const getCountryFill = useCallback((countryId: string): string => {
@@ -389,7 +470,58 @@ export default function WorldMap({
       rg.append("circle").attr("r", r * 1.8).attr("fill", "none").attr("stroke", pulseColor).attr("stroke-width", 0.6).attr("opacity", 0.35);
       rg.append("circle").attr("r", r * 3).attr("fill", "none").attr("stroke", pulseColor).attr("stroke-width", 0.3).attr("opacity", 0.15);
     });
-  }, [worldData, dimensions, overlay, getCountryFill, onMapClick]);
+
+    // ── US state paths (always rendered, fade in on USA focus) ───────────────
+    if (usStatesData && usStatesData.features.length > 0) {
+      const statesGroup = g.append("g").attr("class", "us-states-group");
+
+      statesGroup.selectAll(".us-state")
+        .data(usStatesData.features)
+        .enter().append("path")
+        .attr("class", "us-state")
+        .attr("d", path as never)
+        .attr("fill", (d: Feature) => {
+          const name = (d.properties as { name?: string })?.name ?? "";
+          const sd = US_STATE_DATA[name];
+          if (investedStates.has(name)) return "hsl(60, 80%, 22%)";
+          return sd ? stateEnergyColor(sd.energy) : "hsl(185, 15%, 16%)";
+        })
+        .attr("stroke", "hsl(185, 60%, 35%)")
+        .attr("stroke-width", 0.6)
+        .attr("fill-opacity", 0)   // hidden until USA zoom
+        .attr("stroke-opacity", 0)
+        .attr("cursor", "pointer")
+        .on("mouseenter", function (event: MouseEvent, d: Feature) {
+          const name = (d.properties as { name?: string })?.name ?? "Unknown";
+          const sd = US_STATE_DATA[name];
+          d3.select(this)
+            .attr("stroke", sd ? stateHoverColor(sd.energy) : "hsl(185, 90%, 65%)")
+            .attr("stroke-width", 1.5 / (zoomRef.current ? 1 : 1));
+          let content = name;
+          if (sd) {
+            content = `${name} · ♻ ${sd.energy}% RE · 💨 ${sd.emissions}t CO₂ · $${sd.gdp}k GDP`;
+          }
+          setTooltip({ x: event.offsetX, y: event.offsetY, content });
+        })
+        .on("mousemove", function (event: MouseEvent) {
+          setTooltip((prev) => prev ? { ...prev, x: event.offsetX, y: event.offsetY } : null);
+        })
+        .on("mouseleave", function (_event, d: Feature) {
+          const name = (d.properties as { name?: string })?.name ?? "";
+          const sd = US_STATE_DATA[name];
+          d3.select(this)
+            .attr("stroke", "hsl(185, 60%, 35%)")
+            .attr("stroke-width", 0.6);
+          setTooltip(null);
+        })
+        .on("click", function (event: MouseEvent, d: Feature) {
+          const name = (d.properties as { name?: string })?.name ?? "";
+          setSelectedState(name);
+          setStatePanel({ x: event.offsetX, y: event.offsetY, name });
+          setTooltip(null);
+        });
+    }
+  }, [worldData, usStatesData, dimensions, overlay, getCountryFill, onMapClick, investedStates]);
 
   // Zoom/pan behavior
   useEffect(() => {
@@ -414,6 +546,13 @@ export default function WorldMap({
         const globalOpacity = Math.max(0, Math.min(1, 1 - (transform.k - 2.5) / 1.5));
         svg.selectAll(".region-dot").attr("opacity", globalOpacity);
 
+        // Fade in US state fills + borders at USA zoom levels (k >= 2.5)
+        const stateOpacity = Math.max(0, Math.min(1, (transform.k - 2.0) / 1.2));
+        svg.selectAll(".us-state")
+          .attr("fill-opacity", stateOpacity * 0.85)
+          .attr("stroke-opacity", stateOpacity)
+          .attr("stroke-width", Math.min(0.8, 0.6 / transform.k * 2.5));  // crisp borders at all zoom levels
+
         const isNowLocal = transform.k >= 4;
         setIsLocalActive(isNowLocal);
       });
@@ -423,7 +562,7 @@ export default function WorldMap({
     return () => { svg.on(".zoom", null); };
   }, [dimensions]);
 
-  // ── Respond to external localFocus prop ────────────────────────────────────
+  // ── Respond to external localFocus prop (Kampong Chhnang) ──────────────────
   useEffect(() => {
     if (!svgRef.current || !zoomRef.current || !projectionRef.current) return;
     const svg = d3.select(svgRef.current);
@@ -439,19 +578,45 @@ export default function WorldMap({
       const ty = height / 2 - scale * cy;
       svg.transition().duration(900).ease(d3.easeCubicInOut)
         .call(zoomRef.current.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
-    } else {
+    } else if (!usaFocus) {
       svg.transition().duration(700).ease(d3.easeCubicInOut)
         .call(zoomRef.current.transform, d3.zoomIdentity);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localFocus]);
 
+  // ── Respond to external usaFocus prop ──────────────────────────────────────
+  useEffect(() => {
+    if (!svgRef.current || !zoomRef.current || !projectionRef.current) return;
+    const svg = d3.select(svgRef.current);
+
+    if (usaFocus) {
+      const proj = projectionRef.current;
+      const center = proj([USA_CENTER_LON, USA_CENTER_LAT]);
+      if (!center) return;
+      const [cx, cy] = center;
+      const { width, height } = dimensions;
+      const scale = USA_ZOOM_SCALE;
+      const tx = width / 2 - scale * cx;
+      const ty = height / 2 - scale * cy;
+      svg.transition().duration(950).ease(d3.easeCubicInOut)
+        .call(zoomRef.current.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+    } else if (!localFocus) {
+      svg.transition().duration(700).ease(d3.easeCubicInOut)
+        .call(zoomRef.current.transform, d3.zoomIdentity);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [usaFocus]);
+
   const handleResetZoom = useCallback(() => {
     if (!svgRef.current || !zoomRef.current) return;
     d3.select(svgRef.current).transition().duration(500).ease(d3.easeCubicInOut)
       .call(zoomRef.current.transform, d3.zoomIdentity);
     onLocalFocusChange?.(false);
-  }, [onLocalFocusChange]);
+    onUsaFocusChange?.(false);
+    setSelectedState(null);
+    setStatePanel(null);
+  }, [onLocalFocusChange, onUsaFocusChange]);
 
   const mapCursor = overlay === "temperature" || overlay === "airquality"
     ? "crosshair"
@@ -558,6 +723,138 @@ export default function WorldMap({
           </div>
         </div>
       )}
+
+      {/* USA Focus badge */}
+      {usaFocus && !isLocalActive && (
+        <div className="absolute top-2 left-2 flex flex-col gap-1" style={{ zIndex: 12 }}>
+          <div
+            className="hud-text text-[0.58rem] px-2 py-1 rounded flex items-center gap-1.5"
+            style={{
+              background: "hsl(210, 80%, 45%, 0.18)",
+              border: "1px solid hsl(210, 80%, 55%, 0.5)",
+              color: "hsl(210, 90%, 75%)",
+            }}
+          >
+            <span style={{ fontSize: "0.65rem" }}>◉</span>
+            UNITED STATES — DESIGN SCIENCE VIEW
+          </div>
+          <div className="hud-text text-[0.52rem] px-2 py-0.5 rounded flex gap-3"
+            style={{ background: "hsl(220, 22%, 9%, 0.85)", border: "1px solid hsl(185, 40%, 14%)", color: "hsl(185, 40%, 50%)" }}>
+            <span style={{ color: "hsl(142, 80%, 55%)" }}>■</span><span>≥60% RE</span>
+            <span style={{ color: "hsl(88, 80%, 55%)" }}>■</span><span>40–59%</span>
+            <span style={{ color: "hsl(38, 90%, 60%)" }}>■</span><span>25–39%</span>
+            <span style={{ color: "hsl(0, 75%, 55%)" }}>■</span><span>&lt;25%</span>
+          </div>
+          {investedStates.size > 0 && (
+            <div className="hud-text text-[0.52rem] px-2 py-0.5 rounded"
+              style={{ background: "hsl(60, 80%, 30%, 0.25)", border: "1px solid hsl(60, 80%, 45%, 0.4)", color: "hsl(60, 90%, 70%)" }}>
+              ⚡ {investedStates.size} DSR ACTIVE — {[...investedStates].join(", ")}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* State investment panel — appears on state click */}
+      {statePanel && (() => {
+        const sd = US_STATE_DATA[statePanel.name];
+        const alreadyInvested = investedStates.has(statePanel.name);
+        const panelX = Math.min(statePanel.x + 12, dimensions.width - 260);
+        const panelY = Math.max(8, Math.min(statePanel.y - 20, dimensions.height - 220));
+        return (
+          <div
+            className="absolute pointer-events-auto rounded-xl"
+            style={{
+              left: panelX, top: panelY, width: 248, zIndex: 20,
+              background: "hsl(220, 22%, 8%)",
+              border: "1px solid hsl(185, 60%, 30%)",
+              boxShadow: "0 4px 28px hsl(185 90% 45% / 0.18)",
+            }}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-3 py-2 rounded-t-xl"
+              style={{ background: "hsl(220, 22%, 11%)", borderBottom: "1px solid hsl(185, 40%, 14%)" }}>
+              <span className="font-mono text-[0.7rem] font-bold" style={{ color: "hsl(185, 90%, 70%)", letterSpacing: "0.08em" }}>
+                {statePanel.name.toUpperCase()}
+              </span>
+              <button onClick={() => { setStatePanel(null); setSelectedState(null); }}
+                className="font-mono text-[0.65rem] px-1.5 py-0.5 rounded"
+                style={{ color: "hsl(185, 40%, 45%)", background: "transparent" }}>✕</button>
+            </div>
+            {/* Vital signs */}
+            {sd ? (
+              <div className="px-3 py-2 flex flex-col gap-1.5">
+                <div className="flex justify-between">
+                  <span className="font-mono text-[0.58rem]" style={{ color: "hsl(185, 30%, 50%)" }}>♻ RENEWABLE ENERGY</span>
+                  <span className="font-mono text-[0.62rem] font-bold"
+                    style={{ color: sd.energy >= 40 ? "hsl(142, 80%, 60%)" : sd.energy >= 25 ? "hsl(38, 90%, 60%)" : "hsl(0, 80%, 65%)" }}>
+                    {sd.energy}%
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="font-mono text-[0.58rem]" style={{ color: "hsl(185, 30%, 50%)" }}>💨 CO₂ PER CAPITA</span>
+                  <span className="font-mono text-[0.62rem] font-bold"
+                    style={{ color: sd.emissions <= 10 ? "hsl(142, 80%, 60%)" : sd.emissions <= 20 ? "hsl(38, 90%, 60%)" : "hsl(0, 80%, 65%)" }}>
+                    {sd.emissions}t
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="font-mono text-[0.58rem]" style={{ color: "hsl(185, 30%, 50%)" }}>💰 GDP PER CAPITA</span>
+                  <span className="font-mono text-[0.62rem] font-bold" style={{ color: "hsl(185, 80%, 65%)" }}>${sd.gdp}k</span>
+                </div>
+
+                {/* Energy bar */}
+                <div className="mt-1">
+                  <div className="w-full rounded-full overflow-hidden" style={{ height: 4, background: "hsl(220, 22%, 14%)" }}>
+                    <div className="h-full rounded-full" style={{
+                      width: `${sd.energy}%`,
+                      background: sd.energy >= 40 ? "hsl(142, 70%, 45%)" : sd.energy >= 25 ? "hsl(38, 85%, 50%)" : "hsl(0, 70%, 45%)",
+                    }} />
+                  </div>
+                </div>
+
+                {/* DSR Invest button */}
+                <div className="mt-1.5 rounded-lg p-2"
+                  style={{ background: "hsl(220, 22%, 11%)", border: "1px solid hsl(185, 40%, 14%)" }}>
+                  <div className="font-mono text-[0.55rem] mb-1" style={{ color: "hsl(185, 40%, 45%)" }}>
+                    DESIGN SCIENCE REVOLUTION:
+                  </div>
+                  <div className="font-mono text-[0.6rem] font-bold mb-2" style={{ color: "hsl(60, 90%, 65%)" }}>
+                    {sd.revolution}
+                  </div>
+                  <div className="font-mono text-[0.52rem] mb-2" style={{ color: "hsl(185, 40%, 45%)" }}>
+                    IMPACT: +{sd.revImpact.amount} pts {sd.revImpact.vital.toUpperCase()}
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (alreadyInvested) return;
+                      setInvestedStates((prev) => new Set([...prev, statePanel.name]));
+                      onStateInvest?.(statePanel.name, sd.revolution, sd.revImpact);
+                      setStatePanel(null);
+                      setSelectedState(null);
+                    }}
+                    disabled={alreadyInvested}
+                    className="w-full font-mono text-[0.6rem] py-1.5 rounded-lg transition-all duration-200"
+                    style={{
+                      background: alreadyInvested ? "hsl(220, 22%, 14%)" : "hsl(60, 80%, 30%, 0.4)",
+                      border: `1px solid ${alreadyInvested ? "hsl(185, 20%, 22%)" : "hsl(60, 80%, 50%)"}`,
+                      color: alreadyInvested ? "hsl(185, 20%, 35%)" : "hsl(60, 90%, 70%)",
+                      cursor: alreadyInvested ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    {alreadyInvested ? "✓ REVOLUTION ACTIVE" : "⚡ INVEST NOW"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="px-3 py-3">
+                <p className="font-mono text-[0.58rem] text-center" style={{ color: "hsl(185, 30%, 45%)" }}>
+                  No detailed data for this state yet.
+                </p>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Top-right controls */}
       <div className="absolute top-2 right-2 flex flex-col gap-1.5" style={{ zIndex: 10 }}>

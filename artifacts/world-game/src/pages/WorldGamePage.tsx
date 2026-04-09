@@ -73,10 +73,12 @@ export default function WorldGamePage() {
   const [deepDiveMode, setDeepDiveMode] = useState(false);
   const [isKhmer, setIsKhmer] = useState(false);
   const [localFocus, setLocalFocus] = useState(false);
+  const [usaFocus, setUsaFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
   const [singularityState, setSingularityState] = useState<SingularityState>("none");
   const [showSingularityModal, setShowSingularityModal] = useState(false);
   const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
+  const [stateInvestments, setStateInvestments] = useState<{ vital: string; amount: number }[]>([]);
   const [discoveredRevolutions, setDiscoveredRevolutions] = useState<DiscoveredRevolution[]>([]);
   const [activeRipples, setActiveRipples] = useState<RipplePoint[]>([]);
   const [pendingDiscovery, setPendingDiscovery] = useState<string | null>(null);
@@ -164,19 +166,24 @@ export default function WorldGamePage() {
     [discoveredRevolutions],
   );
 
-  // Apply synergy boosts + revolution boosts on top of base simulation vitals
+  // Apply synergy boosts + revolution boosts + US state DSR boosts on top of base simulation vitals
   const boostedVitals = useMemo((): VitalSigns => {
     const b = synergyState.vitalBoosts;
     const r = revolutionBoosts;
+    // Aggregate US state investment boosts
+    const s = { energy: 0, food: 0, water: 0, education: 0, health: 0, biodiversity: 0 };
+    stateInvestments.forEach((inv) => {
+      if (inv.vital in s) (s as Record<string, number>)[inv.vital] += inv.amount;
+    });
     return {
-      energy:       Math.min(100, currentVitals.energy       + (b.energy       ?? 0) + (r.energy       ?? 0)),
-      food:         Math.min(100, currentVitals.food         + (b.food         ?? 0) + (r.food         ?? 0)),
-      water:        Math.min(100, currentVitals.water        + (b.water        ?? 0) + (r.water        ?? 0)),
-      education:    Math.min(100, currentVitals.education    + (b.education    ?? 0) + (r.education    ?? 0)),
-      health:       Math.min(100, currentVitals.health       + (b.health       ?? 0) + (r.health       ?? 0)),
-      biodiversity: Math.min(100, currentVitals.biodiversity + (b.biodiversity ?? 0) + (r.biodiversity ?? 0)),
+      energy:       Math.min(100, currentVitals.energy       + (b.energy       ?? 0) + (r.energy       ?? 0) + s.energy),
+      food:         Math.min(100, currentVitals.food         + (b.food         ?? 0) + (r.food         ?? 0) + s.food),
+      water:        Math.min(100, currentVitals.water        + (b.water        ?? 0) + (r.water        ?? 0) + s.water),
+      education:    Math.min(100, currentVitals.education    + (b.education    ?? 0) + (r.education    ?? 0) + s.education),
+      health:       Math.min(100, currentVitals.health       + (b.health       ?? 0) + (r.health       ?? 0) + s.health),
+      biodiversity: Math.min(100, currentVitals.biodiversity + (b.biodiversity ?? 0) + (r.biodiversity ?? 0) + s.biodiversity),
     };
-  }, [currentVitals, synergyState.vitalBoosts, revolutionBoosts]);
+  }, [currentVitals, synergyState.vitalBoosts, revolutionBoosts, stateInvestments]);
 
   // ── Political Cohesion ────────────────────────────────────────────────────
   const politicalCohesion = useMemo(
@@ -219,6 +226,7 @@ export default function WorldGamePage() {
     setImportedBaseline(null);
     setImportedLabel(null);
     setActiveInvestments([]);
+    setStateInvestments([]);
     setDiscoveredRevolutions([]);
     setActiveRipples([]);
     setGameResult(null);
@@ -730,8 +738,29 @@ export default function WorldGamePage() {
                       LIVE NASA DATA
                     </span>
                   )}
+                  {/* USA Focus button */}
                   <button
-                    onClick={() => setLocalFocus((f) => !f)}
+                    onClick={() => {
+                      if (usaFocus) { setUsaFocus(false); } 
+                      else { setUsaFocus(true); setLocalFocus(false); }
+                    }}
+                    className="font-mono text-xs px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all duration-300"
+                    style={{
+                      background: usaFocus ? "hsl(38,85%,45%,0.18)" : "hsl(220,20%,10%)",
+                      border: `1px solid ${usaFocus ? "hsl(38,85%,55%,0.55)" : "hsl(185,40%,18%)"}`,
+                      color: usaFocus ? "hsl(38,95%,72%)" : "hsl(185,40%,55%)",
+                    }}
+                  >
+                    <span style={{ fontSize: "0.75rem" }}>🇺🇸</span>
+                    <span>{usaFocus ? "BACK TO GLOBAL" : "FOCUS: USA"}</span>
+                    {usaFocus && <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: "hsl(38,90%,60%)" }} />}
+                  </button>
+                  {/* Cambodia Focus button */}
+                  <button
+                    onClick={() => {
+                      if (localFocus) { setLocalFocus(false); }
+                      else { setLocalFocus(true); setUsaFocus(false); }
+                    }}
                     className="font-mono text-xs px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all duration-300"
                     style={{
                       background: localFocus ? "hsl(210,85%,50%,0.18)" : "hsl(220,20%,10%)",
@@ -741,7 +770,7 @@ export default function WorldGamePage() {
                   >
                     {localFocus
                       ? <><Globe size={12} /><span>BACK TO GLOBAL</span></>
-                      : <><MapPin size={12} /><span>LOCAL FOCUS — KAMPONG CHHNANG</span></>}
+                      : <><MapPin size={12} /><span>LOCAL: KAMPONG CHHNANG</span></>}
                     {localFocus && <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: "hsl(210,85%,60%)" }} />}
                   </button>
                   <span className="font-mono text-xs" style={{ color: "hsl(185,20%,38%)" }}>
@@ -761,6 +790,11 @@ export default function WorldGamePage() {
                   ripples={activeRipples}
                   localFocus={localFocus}
                   onLocalFocusChange={setLocalFocus}
+                  usaFocus={usaFocus}
+                  onUsaFocusChange={setUsaFocus}
+                  onStateInvest={(_stateName, _revolution, impact) => {
+                    setStateInvestments((prev) => [...prev, impact]);
+                  }}
                 />
               </div>
             </motion.div>
