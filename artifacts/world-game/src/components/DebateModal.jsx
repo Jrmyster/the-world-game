@@ -75,8 +75,9 @@ function DebateSide({ side, isKhmer }) {
 
 // ── DebateModal ───────────────────────────────────────────────────────────────
 
-export default function DebateModal({ revolutionId, onConfirm, onCancel }) {
-  const [isKhmer, setIsKhmer] = useState(false);
+export default function DebateModal({ revolutionId, onConfirm, onCancel, language = 'en' }) {
+  const [isKhmer, setIsKhmer] = useState(language === 'km');
+  const isNonLatin = isKhmer || language === 'zh' || language === 'hi';
 
   const rev      = REVOLUTION_CATALOG.find((r) => r.id === revolutionId);
   const insight  = REVOLUTION_INSIGHTS[revolutionId];
@@ -188,7 +189,7 @@ export default function DebateModal({ revolutionId, onConfirm, onCancel }) {
                       <p className="font-mono text-[0.58rem] font-bold uppercase tracking-widest" style={{ color: "hsl(185, 80%, 60%)" }}>
                         {t(insight.headline, isKhmer)}
                       </p>
-                      <p className={`leading-relaxed ${isKhmer ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(185, 15%, 58%)" }}>
+                      <p className={`leading-relaxed ${isNonLatin ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(185, 15%, 58%)" }}>
                         {t(insight.message, isKhmer)}
                       </p>
                     </>
@@ -231,7 +232,7 @@ export default function DebateModal({ revolutionId, onConfirm, onCancel }) {
                       <p className="font-mono text-[0.58rem] font-bold uppercase tracking-widest" style={{ color: "hsl(16, 80%, 60%)" }}>
                         {t(challenge.headline, isKhmer)}
                       </p>
-                      <p className={`leading-relaxed ${isKhmer ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(16, 10%, 58%)" }}>
+                      <p className={`leading-relaxed ${isNonLatin ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(16, 10%, 58%)" }}>
                         {t(challenge.challenge, isKhmer)}
                       </p>
                       <div className="rounded px-2 py-1.5" style={{ background: "hsl(210, 12%, 7%)", border: "1px solid hsl(210, 10%, 15%)" }}>

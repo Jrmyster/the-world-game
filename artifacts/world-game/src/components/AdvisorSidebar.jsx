@@ -33,6 +33,7 @@ function t(obj, isKhmer) {
   if (!obj) return "";
   if (typeof obj === "string") return obj;
   if (isKhmer === 'km') return obj.km ?? obj.en;
+  // zh / hi / es — fall back to English (content not yet translated)
   if (isKhmer === 'fr') return obj.fr ?? obj.en;
   if (isKhmer === 'de') return obj.de ?? obj.en;
   return obj.en;
@@ -107,11 +108,11 @@ function BuckyAdviceCard({ rule, vitals, isKhmer }) {
           {t(rule.headline, isKhmer)}
         </span>
       </div>
-      <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`} style={{ color: "hsl(185,15%,56%)" }}>
+      <p className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.52rem]"}`} style={{ color: "hsl(185,15%,56%)" }}>
         {interpolate(t(rule.message, isKhmer), vitals, [])}
       </p>
       {rule.cta && (
-        <p className={`mt-1 uppercase tracking-widest opacity-80 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.48rem]"}`} style={{ color: c.text }}>
+        <p className={`mt-1 uppercase tracking-widest opacity-80 ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.48rem]"}`} style={{ color: c.text }}>
           &rarr; {t(rule.cta, isKhmer)}
         </p>
       )}
@@ -146,7 +147,7 @@ function BuckyInsightCard({ revolutionId, onDismiss, isKhmer }) {
       <p className="font-mono text-[0.52rem] font-bold uppercase tracking-widest mb-1" style={{ color: "hsl(140,80%,58%)" }}>
         {t(insight.headline, isKhmer)}
       </p>
-      <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(185,15%,54%)" }}>
+      <p className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(185,15%,54%)" }}>
         {t(insight.message, isKhmer)}
       </p>
     </motion.div>
@@ -254,7 +255,7 @@ function FrictionCard({ rule, vitals, discoveries, isKhmer }) {
           {t(rule.headline, isKhmer)}
         </span>
       </div>
-      <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`} style={{ color: "hsl(200,8%,52%)" }}>
+      <p className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.52rem]"}`} style={{ color: "hsl(200,8%,52%)" }}>
         {interpolate(t(rule.message, isKhmer), vitals, discoveries)}
       </p>
     </div>
@@ -288,7 +289,7 @@ function SkepticChallengeCard({ revolutionId, onDismiss, isKhmer }) {
       <p className="font-mono text-[0.52rem] font-bold uppercase tracking-widest mb-1" style={{ color: "hsl(16,75%,56%)" }}>
         {t(data.headline, isKhmer)}
       </p>
-      <p className={`leading-relaxed mb-1.5 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(200,8%,52%)" }}>
+      <p className={`leading-relaxed mb-1.5 ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(200,8%,52%)" }}>
         {t(data.challenge, isKhmer)}
       </p>
       <div className="rounded px-1.5 py-1" style={{ background: "hsl(210,12%,7%)", border: "1px solid hsl(210,10%,14%)" }}>
@@ -390,7 +391,7 @@ function SidebarContent({
                 </span>
               </div>
               <div className="px-3 py-2.5">
-                <p className={`italic leading-relaxed mb-2 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                <p className={`italic leading-relaxed mb-2 ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(80, 45%, 62%)" }}>
                   "{t(SINGULARITY_BUCKY_QUOTE.quote, isKhmer)}"
                 </p>
@@ -427,12 +428,12 @@ function SidebarContent({
                   {t(CAMBODIA_LOCAL_FOCUS_QUOTE.headline, isKhmer)}
                 </p>
                 {/* Main quote */}
-                <p className={`italic leading-relaxed mb-2 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                <p className={`italic leading-relaxed mb-2 ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(210, 45%, 68%)" }}>
                   "{t(CAMBODIA_LOCAL_FOCUS_QUOTE.quote, isKhmer)}"
                 </p>
                 {/* Subtext */}
-                <p className={`leading-relaxed mb-2 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.48rem]"}`}
+                <p className={`leading-relaxed mb-2 ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.48rem]"}`}
                   style={{ color: "hsl(185, 15%, 42%)" }}>
                   {t(CAMBODIA_LOCAL_FOCUS_QUOTE.subtext, isKhmer)}
                 </p>
@@ -457,7 +458,7 @@ function SidebarContent({
                   key={`${buckyQuote.en}-${isKhmer}`}
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   transition={{ duration: 0.5 }}
-                  className={`italic leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                  className={`italic leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(270,45%,64%)" }}
                 >
                   "{t(buckyQuote, isKhmer)}"
@@ -491,7 +492,7 @@ function SidebarContent({
           </div>
         ) : (
           <div className="rounded-lg px-2.5 py-2" style={{ background: "hsl(185,50%,4%)", border: "1px solid hsl(185,35%,10%)" }}>
-            <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(185,15%,42%)" }}>
+            <p className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(185,15%,42%)" }}>
               {isKhmer
                 ? "ជីវសញ្ញាណស្ថិតក្នុងដែនអាចទទួលយកបាន ។ ចូររុករកការរកឃើញ ។"
                 : "All vital signs within acceptable range. Explore Design Science discoveries."}
@@ -610,7 +611,7 @@ function SidebarContent({
               style={{ border: "1.5px solid hsl(12, 60%, 30%, 0.7)", background: "hsl(12, 25%, 5%)" }}
             >
               <div className="px-3 py-2.5">
-                <p className={`italic leading-relaxed mb-2 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                <p className={`italic leading-relaxed mb-2 ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(12, 40%, 58%)" }}>
                   "{t(FRICTION_CRISIS_QUOTE.quote, isKhmer)}"
                 </p>
@@ -633,7 +634,7 @@ function SidebarContent({
                   key={`${skepticQuoteIdx}-${isKhmer}`}
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   transition={{ duration: 0.5 }}
-                  className={`italic leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                  className={`italic leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(200,8%,48%)" }}
                 >
                   "{t(skepticQuote, isKhmer)}"
@@ -672,7 +673,7 @@ function SidebarContent({
           </div>
         ) : (
           <div className="rounded-lg px-2.5 py-2" style={{ background: "hsl(210,12%,6%)", border: "1px solid hsl(210,10%,13%)" }}>
-            <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(200,8%,36%)" }}>
+            <p className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(200,8%,36%)" }}>
               {isKhmer
                 ? "ដ្រាស់ ។ ការស្ទះ hidden ស្ថិតក្នុងប្រព័ន្ធ ។"
                 : "Quiet. Political inertia hides inside every system that appears to be working."}

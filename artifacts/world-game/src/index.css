@@ -60,7 +60,7 @@
   --amber: 38 95% 55%;
   --green-neon: 140 80% 50%;
 
-  --app-font-sans: 'Inter', 'Share Tech Mono', sans-serif;
+  --app-font-sans: 'Inter', 'Noto Sans Devanagari', 'Share Tech Mono', sans-serif;
   --app-font-mono: 'Share Tech Mono', 'Courier New', monospace;
   --radius: 0.375rem;
 }
@@ -86,6 +86,17 @@
 }
 
 @layer utilities {
+  /* ── Hindi / Devanagari typography ────────────────────────────────────── */
+  .lang-hi {
+    font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    line-height: 1.6;
+    word-break: normal;
+  }
+  .lang-hi .font-mono {
+    font-family: 'Noto Sans Devanagari', 'Share Tech Mono', monospace;
+    line-height: 1.6;
+  }
+
   .text-cyan { color: hsl(var(--cyan)); }
   .text-amber { color: hsl(var(--amber)); }
   .text-green-neon { color: hsl(var(--green-neon)); }

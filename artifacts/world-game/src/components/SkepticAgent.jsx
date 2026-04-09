@@ -15,6 +15,7 @@ function t(obj, isKhmer) {
   if (!obj) return "";
   if (typeof obj === "string") return obj;
   if (isKhmer === 'km') return obj.km ?? obj.en;
+  // zh / hi / es — fall back to English
   if (isKhmer === 'fr') return obj.fr ?? obj.en;
   return obj.en;
 }
@@ -136,7 +137,7 @@ function RevChallengeCard({ revolutionId, onDismiss, isKhmer }) {
       <p className="font-mono text-[0.58rem] font-bold uppercase tracking-widest mb-1.5" style={{ color: "hsl(16, 80%, 60%)" }}>
         {t(data.headline, isKhmer)}
       </p>
-      <p className={`leading-relaxed mb-1.5 ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(200, 8%, 55%)" }}>
+      <p className={`leading-relaxed mb-1.5 ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(200, 8%, 55%)" }}>
         {t(data.challenge, isKhmer)}
       </p>
       <div className="rounded px-2 py-1" style={{ background: "hsl(210, 12%, 8%)", border: "1px solid hsl(210, 10%, 16%)" }}>
@@ -171,7 +172,7 @@ function FrictionCard({ rule, vitals, discoveries, isKhmer }) {
           {t(rule.headline, isKhmer)}
         </span>
       </div>
-      <p className={`leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(200, 8%, 55%)" }}>
+      <p className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(200, 8%, 55%)" }}>
         {interpolate(t(rule.message, isKhmer), vitals, discoveries)}
       </p>
     </motion.div>
@@ -329,7 +330,7 @@ export default function SkepticAgent({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.5 }}
-                  className={`italic leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.55rem]"}`}
+                  className={`italic leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-sm" : "font-mono text-[0.55rem]"}`}
                   style={{ color: "hsl(200, 8%, 52%)" }}
                 >
                   "{t(currentQuote, isKhmer)}"
@@ -375,7 +376,7 @@ export default function SkepticAgent({
             {/* Quiet state */}
             {activeFriction.length === 0 && !hasPendingChallenge && (
               <div className="rounded-lg px-3 py-2.5" style={{ background: "hsl(210, 12%, 7%)", border: "1px solid hsl(210, 10%, 15%)" }}>
-                <p className={`leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(200, 8%, 40%)" }}>
+                <p className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-sm" : "font-mono text-[0.55rem]"}`} style={{ color: "hsl(200, 8%, 40%)" }}>
                   {isKhmer
                     ? "ដ្រាស់ ។ ការអនុវត្តគ្មានការប្រឆាំងភ្លាមៗ — ប៉ុន្តែកុំបន្ទោបង់។ ការស្ទះ ត្រូវបានបង្ក hidden ក្នុងប្រព័ន្ធ ។"
                     : "Quiet for now. No immediate friction — but don't be fooled. Political inertia hides inside every system that appears to be working."}

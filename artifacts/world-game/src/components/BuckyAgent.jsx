@@ -15,6 +15,7 @@ function t(obj, isKhmer) {
   if (!obj) return "";
   if (typeof obj === "string") return obj;
   if (isKhmer === 'km') return obj.km ?? obj.en;
+  // zh / hi / es — fall back to English
   if (isKhmer === 'fr') return obj.fr ?? obj.en;
   return obj.en;
 }
@@ -150,7 +151,7 @@ function AdviceCard({ rule, vitals, isKhmer }) {
         </span>
       </div>
       <p
-        className={`leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.56rem]"}`}
+        className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-sm" : "font-mono text-[0.56rem]"}`}
         style={{ color: "hsl(185, 20%, 60%)" }}
       >
         {interpolate(t(rule.message, isKhmer), vitals)}
@@ -203,7 +204,7 @@ function RevolutionInsightCard({ revolutionId, onDismiss, isKhmer }) {
         {t(insight.headline, isKhmer)}
       </p>
       <p
-        className={`leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.55rem]"}`}
+        className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-sm" : "font-mono text-[0.55rem]"}`}
         style={{ color: "hsl(185, 20%, 58%)" }}
       >
         {t(insight.message, isKhmer)}
@@ -361,7 +362,7 @@ export default function BuckyAgent({ vitals, discoveredRevolutions = [], allocat
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.5 }}
-                  className={`italic leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.56rem]"}`}
+                  className={`italic leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-sm" : "font-mono text-[0.56rem]"}`}
                   style={{ color: "hsl(270, 50%, 68%)" }}
                 >
                   "{t(rotatingQuote, isKhmer)}"
@@ -402,7 +403,7 @@ export default function BuckyAgent({ vitals, discoveredRevolutions = [], allocat
             {noActiveState && (
               <div className="rounded-lg px-3 py-2.5" style={{ background: "hsl(185, 60%, 5%)", border: "1px solid hsl(185, 40%, 12%)" }}>
                 <p
-                  className={`leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.56rem]"}`}
+                  className={`leading-relaxed ${(isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi') ? "text-sm" : "font-mono text-[0.56rem]"}`}
                   style={{ color: "hsl(185, 20%, 50%)" }}
                 >
                   {noActiveMsg}

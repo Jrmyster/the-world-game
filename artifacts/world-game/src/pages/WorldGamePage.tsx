@@ -75,10 +75,10 @@ export default function WorldGamePage() {
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
-  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'|'de'|'zh'|'es'>(() => {
+  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'|'de'|'zh'|'es'|'hi'>(() => {
     try {
-      const saved = localStorage.getItem('wg_lang') as 'en'|'km'|'fr'|'de'|'zh'|'es';
-      return (['en','km','fr','de','zh','es'] as const).includes(saved) ? saved : 'en';
+      const saved = localStorage.getItem('wg_lang') as 'en'|'km'|'fr'|'de'|'zh'|'es'|'hi';
+      return (['en','km','fr','de','zh','es','hi'] as const).includes(saved) ? saved : 'en';
     } catch { return 'en'; }
   });
   const [workshopMode, setWorkshopMode] = useState(() => {
@@ -465,13 +465,14 @@ export default function WorldGamePage() {
   const isSolarpunk = singularityState === "great_transition";
 
   // ── Mission-Control Section Header ────────────────────────────────────────
-  function SectionHeader({ num, code, en, km, fr: frText, de: deText, zh: zhText, es: esText }: { num: string; code: string; en: string; km: string; fr?: string; de?: string; zh?: string; es?: string }) {
-    const isNonLatin = isKhmer === 'km' || isKhmer === 'zh';
+  function SectionHeader({ num, code, en, km, fr: frText, de: deText, zh: zhText, es: esText, hi: hiText }: { num: string; code: string; en: string; km: string; fr?: string; de?: string; zh?: string; es?: string; hi?: string }) {
+    const isNonLatin = isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi';
     const primary   = isKhmer === 'km' ? km
                     : isKhmer === 'fr' ? (frText ?? en)
                     : isKhmer === 'de' ? (deText ?? en)
                     : isKhmer === 'zh' ? (zhText ?? en)
                     : isKhmer === 'es' ? (esText ?? en)
+                    : isKhmer === 'hi' ? (hiText ?? en)
                     : en;
     const secondary = isKhmer === 'km' ? en : km;
     return (
@@ -536,7 +537,7 @@ export default function WorldGamePage() {
 
   return (
     <LanguageContext.Provider value={isKhmer}>
-    <div className={`bg-background text-foreground overflow-x-hidden${isSolarpunk ? " solarpunk-mode" : ""}`}>
+    <div className={`bg-background text-foreground overflow-x-hidden${isSolarpunk ? " solarpunk-mode" : ""}${isKhmer === 'hi' ? " lang-hi" : ""}`}>
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
 
@@ -777,6 +778,7 @@ export default function WorldGamePage() {
                 { value: 'de' as const, label: "DE", full: "Deutsch" },
                 { value: 'zh' as const, label: "中文", full: "简体中文" },
                 { value: 'es' as const, label: "ES", full: "Español" },
+                { value: 'hi' as const, label: "HI", full: "हिन्दी" },
               ]).map(({ value, label, full }) => (
                 <button
                   key={value}
@@ -809,6 +811,7 @@ export default function WorldGamePage() {
           km="សញ្ញាសំខាន់ៗរបស់ភព"
           fr="SIGNES VITAUX PLANÉTAIRES"
           de="PLANETARE VITALZEICHEN"
+          hi="ग्रहीय महत्वपूर्ण संकेत"
         />
         <div className="px-4 sm:px-8">
           <VitalGaugesRow vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} language={isKhmer} />
@@ -826,6 +829,7 @@ export default function WorldGamePage() {
           km="ការព្យាករណ៍ផែនទី"
           fr="PROJECTION DYMAXION"
           de="DYMAXION-PROJEKTION"
+          hi="डायमेक्सियन प्रक्षेपण"
         />
         <div className="px-4 sm:px-8">
         <AnimatePresence mode="wait">
@@ -944,6 +948,7 @@ export default function WorldGamePage() {
           km="ម៉ាស៊ីនបែងចែកធនធាន"
           fr="MOTEUR D'ALLOCATION DES RESSOURCES"
           de="RESSOURCENZUWEISUNGS-ENGINE"
+          hi="संसाधन आवंटन इंजन"
         />
         <div className="px-4 sm:px-8">
           <div
@@ -1078,6 +1083,7 @@ export default function WorldGamePage() {
           km="ក្រុមប្រឹក្សាផ្តល់យោបល់"
           fr="DÉBAT DU CONSEIL CONSULTATIF"
           de="BERATENDER AUSSCHUSS"
+          hi="सलाहकार परिषद बहस"
         />
         <div className="px-4 sm:px-8">
         <AdvisorSidebar
@@ -1103,6 +1109,7 @@ export default function WorldGamePage() {
           revolutionId={pendingDiscovery}
           onConfirm={confirmDiscovery}
           onCancel={cancelDiscovery}
+          language={isKhmer}
         />
       )}
 
