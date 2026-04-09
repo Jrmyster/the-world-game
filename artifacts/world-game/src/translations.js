@@ -231,7 +231,9 @@ export const uiStrings = {
 
   /* ── Section Headers ─────────────────────────────────────────────────── */
   advisory_council: { en: "ADVISORY COUNCIL DEBATE", km: "ក្រុមប្រឹក្សាផ្តល់យោបល់", fr: "DÉBAT DU CONSEIL CONSULTATIF", de: "BERATENDER AUSSCHUSS" },
-  author_name:      { en: "R. BUCKMINSTER FULLER",   km: "រ. បាក់មិនស្ទឺ ហ្វុលល័រ",   fr: "R. BUCKMINSTER FULLER",      de: "R. BUCKMINSTER FULLER" },
+  author_name:           { en: "R. BUCKMINSTER FULLER",      km: "រ. បាក់មិនស្ទឺ ហ្វុលល័រ",       fr: "R. BUCKMINSTER FULLER",                de: "R. BUCKMINSTER FULLER" },
+  intellectual_lineage:  { en: "INTELLECTUAL LINEAGE",       km: "បណ្តាញបញ្ញវន្ត",                fr: "LIGNÉE INTELLECTUELLE",                de: "INTELLEKTUELLE LINIE" },
+  further_reading:       { en: "FURTHER READING — DESIGN SCIENCE TRADITION", km: "ការអានបន្ថែម — ប្រពៃណីវិទ្យាសាស្ត្ររចនា", fr: "LECTURES COMPLÉMENTAIRES — TRADITION SCIENCE DU DESIGN", de: "WEITERE LEKTÜRE — DESIGN-WISSENSCHAFTS-TRADITION" },
 
   /* ── FullerPrinciplesPanel ────────────────────────────────────────────── */
   fuller_principles:        { en: "FULLER PRINCIPLES",         km: "គោលការណ៍ហ្វុលល័រ",              fr: "PRINCIPES DE FULLER",                   de: "FULLER-PRINZIPIEN" },

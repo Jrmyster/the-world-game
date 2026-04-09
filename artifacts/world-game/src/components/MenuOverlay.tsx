@@ -27,6 +27,16 @@ const PHILOSOPHY_FR =
 const PHILOSOPHY_DE =
   "Die Welt für 100 % der Menschheit in kürzestmöglicher Zeit durch spontane Zusammenarbeit zum Funktionieren zu bringen — ohne ökologische Schäden oder Nachteile für irgendjemanden.";
 
+const LINEAGE_THINKERS = [
+  { name: "Jacque Fresco",           role: "Resource-Based Economy",  href: "https://www.thevenusproject.com/" },
+  { name: "Alfred Korzybski",        role: "General Semantics",       href: "https://en.wikipedia.org/wiki/Alfred_Korzybski" },
+  { name: "Jack Catran",             role: "Systems Thinking",        href: "https://en.wikipedia.org/wiki/Jack_Catran" },
+  { name: "George Santayana",        role: "Philosophy & Naturalism", href: "https://en.wikipedia.org/wiki/George_Santayana" },
+  { name: "Cassius J. Keyser",       role: "Mathematical Philosophy", href: "https://en.wikipedia.org/wiki/Cassius_Jackson_Keyser" },
+  { name: "Adolf Meyer",             role: "Psychobiology & Systems", href: "https://en.wikipedia.org/wiki/Adolf_Meyer_(psychiatrist)" },
+  { name: "Alfred North Whitehead",  role: "Process Philosophy",      href: "https://en.wikipedia.org/wiki/Alfred_North_Whitehead" },
+];
+
 export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, language = 'en', onLanguageChange }: MenuOverlayProps) {
   const t = useTrans();
   useEffect(() => {
@@ -245,6 +255,59 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, l
                     «{PHILOSOPHY_KH}»
                   </p>
                 )}
+              </div>
+
+              {/* ── Intellectual Lineage ─────────────────────────── */}
+              <div style={{ marginBottom: "1.75rem" }}>
+                <div style={{ height: 1, background: "hsl(220, 20%, 12%)", marginBottom: "1.25rem" }} />
+                <p
+                  className="font-mono tracking-widest"
+                  style={{ fontSize: "0.52rem", color: "hsl(185, 40%, 35%)", marginBottom: "0.75rem" }}
+                >
+                  {t("intellectual_lineage")} · {t("further_reading")}
+                </p>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
+                    gap: "0.35rem 1rem",
+                  }}
+                >
+                  {LINEAGE_THINKERS.map(({ name, role, href }) => (
+                    <a
+                      key={name}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono group"
+                      style={{ textDecoration: "none" }}
+                    >
+                      <span
+                        className="group-hover:underline transition-all"
+                        style={{
+                          fontSize: "0.62rem",
+                          color: "hsl(185, 45%, 40%)",
+                          letterSpacing: "0.06em",
+                          display: "block",
+                          lineHeight: 1.3,
+                        }}
+                        onMouseEnter={e => (e.currentTarget.style.color = "hsl(185, 70%, 60%)")}
+                        onMouseLeave={e => (e.currentTarget.style.color = "hsl(185, 45%, 40%)")}
+                      >
+                        {name}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "0.5rem",
+                          color: "hsl(185, 20%, 28%)",
+                          letterSpacing: "0.04em",
+                        }}
+                      >
+                        {role}
+                      </span>
+                    </a>
+                  ))}
+                </div>
               </div>
 
               {/* ── Divider ─────────────────────────────────────────── */}
