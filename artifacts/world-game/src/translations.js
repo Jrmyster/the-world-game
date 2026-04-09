@@ -293,6 +293,20 @@ export const uiStrings = {
   commander_name_label:     { en: "YOUR NAME (OPTIONAL)",   km: "ឈ្មោះរបស់អ្នក (ជាជម្រើស)",    fr: "VOTRE NOM (FACULTATIF)",        de: "IHR NAME (OPTIONAL)" },
   commander_placeholder:    { en: "Commander name…",        km: "ឈ្មោះអ្នកបញ្ជា…",             fr: "Nom du commandant…",            de: "Kommandant Name…" },
 
+  /* ── World Game Mission Quote ─────────────────────────────────────────── */
+  world_game_mission_label: {
+    en: "WORLD GAME MISSION",
+    km: "WORLD GAME MISSION / បេសកម្ម",
+    fr: "MISSION / WORLD GAME",
+    de: "WORLD GAME MISSION / AUFTRAG",
+  },
+  world_game_mission: {
+    en: "\"To make the world work for 100% of humanity in the shortest possible time through spontaneous cooperation — without ecological offense or the disadvantage of anyone.\"",
+    km: "«ធ្វើឲ្យពិភពលោកដំណើរការសម្រាប់មនុស្ស ១០០% ក្នុងរយៈពេលខ្លីបំផុតដោយការសហប្រតិបត្តិការដោយឯកឯង — ដោយគ្មានការប៉ះពាល់ដល់បរិស្ថាន ឬការចាញ់បង្ខំរបស់នរណាម្នាក់ឡើយ។»",
+    fr: "\"Faire fonctionner le monde pour 100 % de l'humanité dans les plus brefs délais par une coopération spontanée — sans dommage écologique ni désavantage pour quiconque.\"",
+    de: "\"Die Welt für 100 % der Menschheit in kürzester Zeit durch spontane Zusammenarbeit zum Funktionieren zu bringen — ohne ökologischen Schaden oder den Nachteil von irgendjemandem.\"",
+  },
+
   /* ── Real World Application Bridge ───────────────────────────────────── */
   real_world_bridge: {
     en: "REAL WORLD APPLICATION",

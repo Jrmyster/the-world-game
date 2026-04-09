@@ -23,17 +23,6 @@ interface MenuOverlayProps {
   gameResult?: "victory" | "defeat" | null;
 }
 
-const PHILOSOPHY_EN =
-  "To make the world work for 100% of humanity in the shortest possible time through spontaneous cooperation — without ecological offense or the disadvantage of anyone.";
-
-const PHILOSOPHY_KH =
-  "ធ្វើឲ្យពិភពលោកដំណើរការសម្រាប់មនុស្ស ១០០% ក្នុងរយៈពេលខ្លីបំផុតដោយការសហប្រតិបត្តិការដោយឯកឯង — ដោយគ្មានការប៉ះពាល់ដល់បរិស្ថាន ឬការចាញ់បង្ខំរបស់នរណាម្នាក់ឡើយ។";
-
-const PHILOSOPHY_FR =
-  "Faire fonctionner le monde pour 100 % de l'humanité dans les plus brefs délais par la coopération spontanée — sans offense écologique ni désavantage pour quiconque.";
-
-const PHILOSOPHY_DE =
-  "Die Welt für 100 % der Menschheit in kürzestmöglicher Zeit durch spontane Zusammenarbeit zum Funktionieren zu bringen — ohne ökologische Schäden oder Nachteile für irgendjemanden.";
 
 const LINEAGE_THINKERS = [
   { name: "Jacque Fresco",           role: "Resource-Based Economy",  href: "https://www.thevenusproject.com/" },
@@ -251,7 +240,7 @@ export default function MenuOverlay({
                   className="font-mono tracking-widest"
                   style={{ fontSize: "0.52rem", color: "hsl(185, 40%, 35%)", marginBottom: "0.75rem" }}
                 >
-                  {language === 'km' ? "WORLD GAME MISSION / បេសកម្ម" : language === 'fr' ? "MISSION / WORLD GAME" : language === 'de' ? "WORLD GAME MISSION / AUFTRAG" : "WORLD GAME MISSION"}
+                  {t("world_game_mission_label")}
                 </p>
 
                 <blockquote
@@ -261,26 +250,11 @@ export default function MenuOverlay({
                     color: "hsl(185, 60%, 70%)",
                     borderLeft: "2px solid hsl(185, 70%, 30%)",
                     paddingLeft: "1rem",
-                    marginBottom: "0.75rem",
                     fontStyle: "italic",
                   }}
                 >
-                  {language === 'km' ? `«${PHILOSOPHY_KH}»` : language === 'fr' ? `«${PHILOSOPHY_FR}»` : language === 'de' ? `„${PHILOSOPHY_DE}"` : `"${PHILOSOPHY_EN}"`}
+                  {t("world_game_mission")}
                 </blockquote>
-
-                {language === 'en' && (
-                  <p
-                    className="leading-relaxed"
-                    style={{
-                      fontSize: "0.7rem",
-                      color: "hsl(185, 35%, 48%)",
-                      paddingLeft: "1.25rem",
-                      fontStyle: "italic",
-                    }}
-                  >
-                    «{PHILOSOPHY_KH}»
-                  </p>
-                )}
               </div>
 
               {/* ── Intellectual Lineage ─────────────────────────── */}
