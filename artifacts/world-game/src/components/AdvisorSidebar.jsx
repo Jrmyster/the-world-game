@@ -32,7 +32,9 @@ import { REVOLUTION_CATALOG } from "@/data/revolutions";
 function t(obj, isKhmer) {
   if (!obj) return "";
   if (typeof obj === "string") return obj;
-  return isKhmer ? (obj.km ?? obj.en) : obj.en;
+  if (isKhmer === 'km') return obj.km ?? obj.en;
+  if (isKhmer === 'fr') return obj.fr ?? obj.en;
+  return obj.en;
 }
 
 function interpolate(str, vitals, discoveries) {
@@ -51,11 +53,11 @@ function interpolate(str, vitals, discoveries) {
 function LangToggle({ isKhmer, onChange, small }) {
   return (
     <div className="flex items-center gap-1">
-      {[{ value: false, label: "EN" }, { value: true, label: "ខ្មែរ" }].map(({ value, label }) => (
+      {[{ value: 'en', label: "EN" }, { value: 'km', label: "ខ្មែរ" }, { value: 'fr', label: "FR" }].map(({ value, label }) => (
         <button
-          key={label}
+          key={value}
           onClick={() => onChange(value)}
-          className={`px-2 py-0.5 rounded font-mono transition-colors ${small ? "text-[0.48rem]" : "text-[0.52rem]"}`}
+          className={`px-2 py-0.5 rounded font-mono transition-colors ${small ? "text-[0.46rem]" : "text-[0.5rem]"}`}
           style={{
             background: isKhmer === value ? "hsl(185, 60%, 12%)" : "transparent",
             border: `1px solid ${isKhmer === value ? "hsl(185, 60%, 32%)" : "hsl(220, 15%, 20%)"}`,
@@ -104,11 +106,11 @@ function BuckyAdviceCard({ rule, vitals, isKhmer }) {
           {t(rule.headline, isKhmer)}
         </span>
       </div>
-      <p className={`leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`} style={{ color: "hsl(185,15%,56%)" }}>
+      <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`} style={{ color: "hsl(185,15%,56%)" }}>
         {interpolate(t(rule.message, isKhmer), vitals, [])}
       </p>
       {rule.cta && (
-        <p className={`mt-1 uppercase tracking-widest opacity-80 ${isKhmer ? "text-xs" : "font-mono text-[0.48rem]"}`} style={{ color: c.text }}>
+        <p className={`mt-1 uppercase tracking-widest opacity-80 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.48rem]"}`} style={{ color: c.text }}>
           &rarr; {t(rule.cta, isKhmer)}
         </p>
       )}
@@ -134,7 +136,7 @@ function BuckyInsightCard({ revolutionId, onDismiss, isKhmer }) {
       <div className="flex items-center gap-1.5 mb-1">
         <Sparkles size={9} style={{ color: "hsl(140,80%,55%)" }} />
         <span className="font-mono text-[0.48rem] uppercase tracking-widest" style={{ color: "hsl(140,70%,55%)" }}>
-          {isKhmer ? "ការរកឃើញ — ការយល់ដឹង Fuller" : "Discovery — Fuller's Insight"}
+          {isKhmer === 'km' ? "ការរកឃើញ — ការយល់ដឹង Fuller" : "Discovery — Fuller's Insight"}
         </span>
       </div>
       <p className="font-mono text-[0.52rem] font-bold uppercase tracking-widest mb-0.5" style={{ color: rev.color }}>
@@ -143,7 +145,7 @@ function BuckyInsightCard({ revolutionId, onDismiss, isKhmer }) {
       <p className="font-mono text-[0.52rem] font-bold uppercase tracking-widest mb-1" style={{ color: "hsl(140,80%,58%)" }}>
         {t(insight.headline, isKhmer)}
       </p>
-      <p className={`leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(185,15%,54%)" }}>
+      <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(185,15%,54%)" }}>
         {t(insight.message, isKhmer)}
       </p>
     </motion.div>
@@ -159,9 +161,9 @@ function EphemeralizationMeter({ discoveredRevolutions, isKhmer }) {
     return s + (rev ? Math.abs(rev.extractionDelta ?? 0) : 0);
   }, 0);
   const pct = totalPossible > 0 ? Math.round((achieved / totalPossible) * 100) : 0;
-  const label      = isKhmer ? "ធ្វើបានច្រើន ដោយប្រើតិច" : "Doing More With Less";
-  const discovered = isKhmer ? "ការរកឃើញ" : "discoveries";
-  const reduced    = isKhmer ? "% ការទាញយក↓" : "% extraction reduced";
+  const label      = isKhmer === 'km' ? "ធ្វើបានច្រើន ដោយប្រើតិច" : "Doing More With Less";
+  const discovered = isKhmer === 'km' ? "ការរកឃើញ" : "discoveries";
+  const reduced    = isKhmer === 'km' ? "% ការទាញយក↓" : "% extraction reduced";
   return (
     <div className="rounded-lg p-2.5" style={{ background: "hsl(140,50%,4%)", border: "1px solid hsl(140,40%,14%)" }}>
       <div className="flex items-center justify-between mb-1.5">
@@ -199,8 +201,8 @@ function EphemeralizationMeter({ discoveredRevolutions, isKhmer }) {
 // ── Political Inertia meter ───────────────────────────────────────────────────
 
 function InertiaBar({ inertia, isKhmer }) {
-  const label    = isKhmer ? "ការស្ទះនយោបាយ" : "Political Inertia";
-  const subLabel = isKhmer ? "ការអប់រំ + ការចុះឈ្មោះ ជួយ↓" : "Education & Literacy reduce this";
+  const label    = isKhmer === 'km' ? "ការស្ទះនយោបាយ" : "Political Inertia";
+  const subLabel = isKhmer === 'km' ? "ការអប់រំ + ការចុះឈ្មោះ ជួយ↓" : "Education & Literacy reduce this";
   const color    = inertia > 65 ? "hsl(0,70%,52%)" : inertia > 40 ? "hsl(38,88%,52%)" : "hsl(140,70%,48%)";
   return (
     <div className="rounded-lg p-2.5" style={{ background: "hsl(210,12%,6%)", border: "1px solid hsl(210,10%,16%)" }}>
@@ -251,7 +253,7 @@ function FrictionCard({ rule, vitals, discoveries, isKhmer }) {
           {t(rule.headline, isKhmer)}
         </span>
       </div>
-      <p className={`leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`} style={{ color: "hsl(200,8%,52%)" }}>
+      <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`} style={{ color: "hsl(200,8%,52%)" }}>
         {interpolate(t(rule.message, isKhmer), vitals, discoveries)}
       </p>
     </div>
@@ -276,7 +278,7 @@ function SkepticChallengeCard({ revolutionId, onDismiss, isKhmer }) {
       <div className="flex items-center gap-1.5 mb-1">
         <ShieldAlert size={9} style={{ color: "hsl(16,75%,56%)" }} />
         <span className="font-mono text-[0.48rem] uppercase tracking-widest" style={{ color: "hsl(16,65%,52%)" }}>
-          {isKhmer ? "ការផ្ទៀងផ្ទាត់ប្រចាំថ្ងៃ" : "Reality Check"}
+          {isKhmer === 'km' ? "ការផ្ទៀងផ្ទាត់ប្រចាំថ្ងៃ" : "Reality Check"}
         </span>
       </div>
       <p className="font-mono text-[0.52rem] font-bold uppercase tracking-widest mb-0.5" style={{ color: rev.color }}>
@@ -285,12 +287,12 @@ function SkepticChallengeCard({ revolutionId, onDismiss, isKhmer }) {
       <p className="font-mono text-[0.52rem] font-bold uppercase tracking-widest mb-1" style={{ color: "hsl(16,75%,56%)" }}>
         {t(data.headline, isKhmer)}
       </p>
-      <p className={`leading-relaxed mb-1.5 ${isKhmer ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(200,8%,52%)" }}>
+      <p className={`leading-relaxed mb-1.5 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(200,8%,52%)" }}>
         {t(data.challenge, isKhmer)}
       </p>
       <div className="rounded px-1.5 py-1" style={{ background: "hsl(210,12%,7%)", border: "1px solid hsl(210,10%,14%)" }}>
         <p className="font-mono text-[0.45rem] uppercase tracking-widest" style={{ color: "hsl(200,8%,34%)" }}>
-          {isKhmer ? "ប្រភព" : "Source"}:&nbsp;
+          {isKhmer === 'km' ? "ប្រភព" : "Source"}:&nbsp;
           <span style={{ color: "hsl(16,62%,46%)" }}>{t(data.inertia_source, isKhmer)}</span>
         </p>
       </div>
@@ -361,7 +363,7 @@ function SidebarContent({
         <div className="flex items-center gap-2 shrink-0">
           <Atom size={12} style={{ color: "hsl(185,90%,55%)" }} />
           <span className="font-mono text-[0.58rem] font-bold uppercase tracking-widest" style={{ color: "hsl(185,90%,62%)" }}>
-            {isKhmer ? "ចក្ខុវិស័យ Fuller" : "Bucky's Insights"}
+            {isKhmer === 'km' ? "ចក្ខុវិស័យ Fuller" : "Bucky's Insights"}
           </span>
         </div>
 
@@ -383,11 +385,11 @@ function SidebarContent({
               >
                 <Zap size={9} style={{ color: "hsl(80, 85%, 52%)" }} />
                 <span className="font-mono text-[0.48rem] uppercase tracking-widest" style={{ color: "hsl(80, 75%, 55%)" }}>
-                  {isKhmer ? "ការផ្លាស់ប្ដូរធំ — ២០៤៥" : "The Great Transition — 2045"}
+                  {isKhmer === 'km' ? "ការផ្លាស់ប្ដូរធំ — ២០៤៥" : "The Great Transition — 2045"}
                 </span>
               </div>
               <div className="px-3 py-2.5">
-                <p className={`italic leading-relaxed mb-2 ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                <p className={`italic leading-relaxed mb-2 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(80, 45%, 62%)" }}>
                   "{t(SINGULARITY_BUCKY_QUOTE.quote, isKhmer)}"
                 </p>
@@ -414,7 +416,7 @@ function SidebarContent({
               >
                 <MapPin size={9} style={{ color: "hsl(210, 90%, 65%)" }} />
                 <span className="font-mono text-[0.48rem] uppercase tracking-widest" style={{ color: "hsl(210, 80%, 60%)" }}>
-                  {isKhmer ? "ការផ្ដោតតំបន់ — កំពង់ឆ្នាំង" : "Local Focus — Kampong Chhnang"}
+                  {isKhmer === 'km' ? "ការផ្ដោតតំបន់ — កំពង់ឆ្នាំង" : "Local Focus — Kampong Chhnang"}
                 </span>
               </div>
               <div className="px-3 py-2.5">
@@ -424,12 +426,12 @@ function SidebarContent({
                   {t(CAMBODIA_LOCAL_FOCUS_QUOTE.headline, isKhmer)}
                 </p>
                 {/* Main quote */}
-                <p className={`italic leading-relaxed mb-2 ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                <p className={`italic leading-relaxed mb-2 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(210, 45%, 68%)" }}>
                   "{t(CAMBODIA_LOCAL_FOCUS_QUOTE.quote, isKhmer)}"
                 </p>
                 {/* Subtext */}
-                <p className={`leading-relaxed mb-2 ${isKhmer ? "text-xs" : "font-mono text-[0.48rem]"}`}
+                <p className={`leading-relaxed mb-2 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.48rem]"}`}
                   style={{ color: "hsl(185, 15%, 42%)" }}>
                   {t(CAMBODIA_LOCAL_FOCUS_QUOTE.subtext, isKhmer)}
                 </p>
@@ -454,7 +456,7 @@ function SidebarContent({
                   key={`${buckyQuote.en}-${isKhmer}`}
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   transition={{ duration: 0.5 }}
-                  className={`italic leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                  className={`italic leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(270,45%,64%)" }}
                 >
                   "{t(buckyQuote, isKhmer)}"
@@ -478,7 +480,7 @@ function SidebarContent({
         {activeAdvice.length > 0 ? (
           <div className="flex flex-col gap-2">
             <span className="font-mono text-[0.48rem] uppercase tracking-widest shrink-0" style={{ color: "hsl(185,15%,30%)" }}>
-              {isKhmer ? "ការណែនាំយុទ្ធសាស្ត្រ" : "Strategic Guidance"}
+              {isKhmer === 'km' ? "ការណែនាំយុទ្ធសាស្ត្រ" : "Strategic Guidance"}
             </span>
             <AnimatePresence>
               {activeAdvice.map((rule) => (
@@ -488,7 +490,7 @@ function SidebarContent({
           </div>
         ) : (
           <div className="rounded-lg px-2.5 py-2" style={{ background: "hsl(185,50%,4%)", border: "1px solid hsl(185,35%,10%)" }}>
-            <p className={`leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(185,15%,42%)" }}>
+            <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(185,15%,42%)" }}>
               {isKhmer
                 ? "ជីវសញ្ញាណស្ថិតក្នុងដែនអាចទទួលយកបាន ។ ចូររុករកការរកឃើញ ។"
                 : "All vital signs within acceptable range. Explore Design Science discoveries."}
@@ -513,7 +515,7 @@ function SidebarContent({
             <Users2 size={9} style={{ color: cohesion >= COHESION_THRESHOLD ? "hsl(80,70%,50%)" : "hsl(38,80%,52%)" }} />
             <span className="font-mono text-[0.48rem] uppercase tracking-widest"
               style={{ color: cohesion >= COHESION_THRESHOLD ? "hsl(80,55%,45%)" : "hsl(38,60%,45%)" }}>
-              {isKhmer ? "ភាពស្អិតរួម" : "Political Cohesion"}
+              {isKhmer === 'km' ? "ភាពស្អិតរួម" : "Political Cohesion"}
             </span>
           </div>
           <span className="font-mono text-[0.6rem] font-bold tabular-nums"
@@ -543,7 +545,7 @@ function SidebarContent({
         <div className="flex justify-between mt-0.5">
           <span className="font-mono text-[0.38rem]" style={{ color: "hsl(220,10%,28%)" }}>0%</span>
           <span className="font-mono text-[0.38rem]" style={{ color: "hsl(185,50%,38%)" }}>
-            {isKhmer ? "ដំណាក់ ≥80% = ២០៤៥ ចូល" : "≥80% = 2045 Singularity"}
+            {isKhmer === 'km' ? "ដំណាក់ ≥80% = ២០៤៥ ចូល" : "≥80% = 2045 Singularity"}
           </span>
           <span className="font-mono text-[0.38rem]" style={{ color: "hsl(220,10%,28%)" }}>100%</span>
         </div>
@@ -560,8 +562,8 @@ function SidebarContent({
             <span className="font-mono text-[0.42rem] uppercase tracking-widest"
               style={{ color: singularityState === "great_transition" ? "hsl(80,60%,48%)" : "hsl(12,60%,52%)" }}>
               {singularityState === "great_transition"
-                ? (isKhmer ? "ការផ្លាស់ប្ដូរធំ សកម្ម" : "Great Transition Active")
-                : (isKhmer ? "វិបត្តិកកិត សកម្ម" : "Friction Crisis Active")}
+                ? (isKhmer === 'km' ? "ការផ្លាស់ប្ដូរធំ សកម្ម" : "Great Transition Active")
+                : (isKhmer === 'km' ? "វិបត្តិកកិត សកម្ម" : "Friction Crisis Active")}
             </span>
           </motion.div>
         )}
@@ -571,7 +573,7 @@ function SidebarContent({
       {!horizontal && <div className="shrink-0 flex items-center gap-2 px-3 py-1.5" style={{ borderTop: "1px solid hsl(220,15%,13%)", borderBottom: "1px solid hsl(220,15%,13%)", background: "hsl(220,18%,6%)" }}>
         <div className="h-px flex-1" style={{ background: "hsl(220,15%,14%)" }} />
         <span className="font-mono text-[0.44rem] uppercase tracking-widest" style={{ color: "hsl(220,10%,28%)" }}>
-          {isKhmer ? "ការផ្ទៀងផ្ទាត់ប្រចាំថ្ងៃ" : "Reality Check"}
+          {isKhmer === 'km' ? "ការផ្ទៀងផ្ទាត់ប្រចាំថ្ងៃ" : "Reality Check"}
         </span>
         <div className="h-px flex-1" style={{ background: "hsl(220,15%,14%)" }} />
       </div>}
@@ -591,8 +593,8 @@ function SidebarContent({
           <span className="font-mono text-[0.58rem] font-bold uppercase tracking-widest"
             style={{ color: singularityState === "friction_crisis" ? "hsl(12,70%,60%)" : "hsl(16,68%,60%)" }}>
             {singularityState === "friction_crisis"
-              ? (isKhmer ? "វិបត្តិកកិត — ២០៤៥" : "The Friction Crisis — 2045")
-              : (isKhmer ? "ការស្ទះ & ភាពប្រឈមមុខ" : "The Skeptic's Friction")}
+              ? (isKhmer === 'km' ? "វិបត្តិកកិត — ២០៤៥" : "The Friction Crisis — 2045")
+              : (isKhmer === 'km' ? "ការស្ទះ & ភាពប្រឈមមុខ" : "The Skeptic's Friction")}
           </span>
         </div>
 
@@ -607,7 +609,7 @@ function SidebarContent({
               style={{ border: "1.5px solid hsl(12, 60%, 30%, 0.7)", background: "hsl(12, 25%, 5%)" }}
             >
               <div className="px-3 py-2.5">
-                <p className={`italic leading-relaxed mb-2 ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                <p className={`italic leading-relaxed mb-2 ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(12, 40%, 58%)" }}>
                   "{t(FRICTION_CRISIS_QUOTE.quote, isKhmer)}"
                 </p>
@@ -630,7 +632,7 @@ function SidebarContent({
                   key={`${skepticQuoteIdx}-${isKhmer}`}
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   transition={{ duration: 0.5 }}
-                  className={`italic leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+                  className={`italic leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
                   style={{ color: "hsl(200,8%,48%)" }}
                 >
                   "{t(skepticQuote, isKhmer)}"
@@ -659,7 +661,7 @@ function SidebarContent({
         {activeFriction.length > 0 ? (
           <div className="flex flex-col gap-2">
             <span className="font-mono text-[0.48rem] uppercase tracking-widest shrink-0" style={{ color: "hsl(200,10%,28%)" }}>
-              {isKhmer ? "ចំណុចកកិត" : "Friction Points"}
+              {isKhmer === 'km' ? "ចំណុចកកិត" : "Friction Points"}
             </span>
             <AnimatePresence>
               {activeFriction.map((rule) => (
@@ -669,7 +671,7 @@ function SidebarContent({
           </div>
         ) : (
           <div className="rounded-lg px-2.5 py-2" style={{ background: "hsl(210,12%,6%)", border: "1px solid hsl(210,10%,13%)" }}>
-            <p className={`leading-relaxed ${isKhmer ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(200,8%,36%)" }}>
+            <p className={`leading-relaxed ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.5rem]"}`} style={{ color: "hsl(200,8%,36%)" }}>
               {isKhmer
                 ? "ដ្រាស់ ។ ការស្ទះ hidden ស្ថិតក្នុងប្រព័ន្ធ ។"
                 : "Quiet. Political inertia hides inside every system that appears to be working."}
@@ -700,7 +702,7 @@ export default function AdvisorSidebar({
   isKhmer: isKhmerProp = undefined,
   onKhmerChange = undefined,
 }) {
-  const [isKhmerInternal, setIsKhmerInternal] = useState(false);
+  const [isKhmerInternal, setIsKhmerInternal] = useState('en');
   const isKhmer = isKhmerProp !== undefined ? isKhmerProp : isKhmerInternal;
   const setIsKhmer = onKhmerChange !== undefined ? onKhmerChange : setIsKhmerInternal;
   const [buckyInsightDismissed, setBuckyInsightDismissed] = useState(null);

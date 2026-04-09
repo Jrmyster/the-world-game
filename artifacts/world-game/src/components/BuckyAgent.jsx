@@ -14,7 +14,9 @@ import { REVOLUTION_CATALOG } from "@/data/revolutions";
 function t(obj, isKhmer) {
   if (!obj) return "";
   if (typeof obj === "string") return obj;
-  return isKhmer ? (obj.km ?? obj.en) : obj.en;
+  if (isKhmer === 'km') return obj.km ?? obj.en;
+  if (isKhmer === 'fr') return obj.fr ?? obj.en;
+  return obj.en;
 }
 
 function interpolate(template, vitals) {
@@ -54,11 +56,12 @@ function LangToggle({ isKhmer, onChange }) {
   return (
     <div className="flex items-center gap-1">
       {[
-        { value: false, label: "EN" },
-        { value: true,  label: "ខ្មែរ" },
+        { value: 'en', label: "EN" },
+        { value: 'km', label: "ខ្មែរ" },
+        { value: 'fr', label: "FR" },
       ].map(({ value, label }) => (
         <button
-          key={label}
+          key={value}
           onClick={() => onChange(value)}
           className="px-2 py-0.5 rounded text-[0.5rem] font-mono transition-colors"
           style={{
@@ -84,9 +87,9 @@ function EphemeralizationMeter({ discoveredRevolutions, isKhmer }) {
   }, 0);
   const pct = totalPossible > 0 ? Math.round((achieved / totalPossible) * 100) : 0;
 
-  const label      = isKhmer ? "ធ្វើបានច្រើន ដោយប្រើតិច" : "Doing More With Less";
-  const discovered = isKhmer ? "ការរកឃើញ" : "discoveries";
-  const reduced    = isKhmer ? "% ការទាញយកត្រូវបានកាត់បន្ថយ" : "% extraction reduced";
+  const label      = isKhmer === 'km' ? "ធ្វើបានច្រើន ដោយប្រើតិច" : "Doing More With Less";
+  const discovered = isKhmer === 'km' ? "ការរកឃើញ" : "discoveries";
+  const reduced    = isKhmer === 'km' ? "% ការទាញយកត្រូវបានកាត់បន្ថយ" : "% extraction reduced";
 
   return (
     <div className="rounded-lg p-3" style={{ background: "hsl(140, 60%, 5%)", border: "1px solid hsl(140, 50%, 18%)" }}>
@@ -146,14 +149,14 @@ function AdviceCard({ rule, vitals, isKhmer }) {
         </span>
       </div>
       <p
-        className={`leading-relaxed ${isKhmer ? "text-sm" : "font-mono text-[0.56rem]"}`}
+        className={`leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.56rem]"}`}
         style={{ color: "hsl(185, 20%, 60%)" }}
       >
         {interpolate(t(rule.message, isKhmer), vitals)}
       </p>
       {rule.cta && (
         <p
-          className={`mt-1.5 uppercase tracking-widest ${isKhmer ? "text-xs" : "font-mono text-[0.52rem]"}`}
+          className={`mt-1.5 uppercase tracking-widest ${isKhmer === 'km' ? "text-xs" : "font-mono text-[0.52rem]"}`}
           style={{ color: colors.text, opacity: 0.85 }}
         >
           &rarr; {t(rule.cta, isKhmer)}
@@ -171,7 +174,7 @@ function RevolutionInsightCard({ revolutionId, onDismiss, isKhmer }) {
   if (!insight || !rev) return null;
 
   const colors = typeColor("discovery");
-  const label  = isKhmer ? "ការរកឃើញថ្មី — ការយល់ដឹងរបស់ Bucky" : "New Discovery — Bucky's Insight";
+  const label  = isKhmer === 'km' ? "ការរកឃើញថ្មី — ការយល់ដឹងរបស់ Bucky" : "New Discovery — Bucky's Insight";
 
   return (
     <motion.div
@@ -199,7 +202,7 @@ function RevolutionInsightCard({ revolutionId, onDismiss, isKhmer }) {
         {t(insight.headline, isKhmer)}
       </p>
       <p
-        className={`leading-relaxed ${isKhmer ? "text-sm" : "font-mono text-[0.55rem]"}`}
+        className={`leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.55rem]"}`}
         style={{ color: "hsl(185, 20%, 58%)" }}
       >
         {t(insight.message, isKhmer)}
@@ -212,7 +215,7 @@ function RevolutionInsightCard({ revolutionId, onDismiss, isKhmer }) {
 
 export default function BuckyAgent({ vitals, discoveredRevolutions = [], allocation }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isKhmer, setIsKhmer] = useState(false);
+  const [isKhmer, setIsKhmer] = useState('en');
   const [dismissedInsight, setDismissedInsight] = useState(null);
   const [lastRevCount, setLastRevCount] = useState(0);
   const [newRevId, setNewRevId] = useState(null);
@@ -357,7 +360,7 @@ export default function BuckyAgent({ vitals, discoveredRevolutions = [], allocat
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.5 }}
-                  className={`italic leading-relaxed ${isKhmer ? "text-sm" : "font-mono text-[0.56rem]"}`}
+                  className={`italic leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.56rem]"}`}
                   style={{ color: "hsl(270, 50%, 68%)" }}
                 >
                   "{t(rotatingQuote, isKhmer)}"
@@ -384,7 +387,7 @@ export default function BuckyAgent({ vitals, discoveredRevolutions = [], allocat
             {activeRules.length > 0 && (
               <div className="flex flex-col gap-2 relative">
                 <span className="font-mono text-[0.52rem] uppercase tracking-widest" style={{ color: "hsl(185, 20%, 35%)" }}>
-                  {isKhmer ? "ការណែនាំយុទ្ធសាស្ត្រ" : "Strategic Guidance"}
+                  {isKhmer === 'km' ? "ការណែនាំយុទ្ធសាស្ត្រ" : "Strategic Guidance"}
                 </span>
                 <AnimatePresence>
                   {activeRules.map((rule) => (
@@ -398,7 +401,7 @@ export default function BuckyAgent({ vitals, discoveredRevolutions = [], allocat
             {noActiveState && (
               <div className="rounded-lg px-3 py-2.5" style={{ background: "hsl(185, 60%, 5%)", border: "1px solid hsl(185, 40%, 12%)" }}>
                 <p
-                  className={`leading-relaxed ${isKhmer ? "text-sm" : "font-mono text-[0.56rem]"}`}
+                  className={`leading-relaxed ${isKhmer === 'km' ? "text-sm" : "font-mono text-[0.56rem]"}`}
                   style={{ color: "hsl(185, 20%, 50%)" }}
                 >
                   {noActiveMsg}

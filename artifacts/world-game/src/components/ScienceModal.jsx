@@ -9,7 +9,7 @@ import {
 import { contentLibrary } from "../contentLibrary.js";
 
 export function ScienceModal({ discoveryId, open, onOpenChange }) {
-  const [isKhmer, setIsKhmer] = useState(false);
+  const [lang, setLang] = useState("en");
 
   const content = contentLibrary[discoveryId];
 
@@ -35,7 +35,18 @@ export function ScienceModal({ discoveryId, open, onOpenChange }) {
     );
   }
 
-  const scienceText = isKhmer ? content.science_km : content.science_en;
+  const scienceText =
+    lang === "fr"
+      ? (content.science_fr ?? content.science_en)
+      : lang === "km"
+        ? content.science_km
+        : content.science_en;
+
+  const LANGS = [
+    { value: "en", label: "English" },
+    { value: "km", label: "ភាសាខ្មែរ" },
+    { value: "fr", label: "Français" },
+  ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -54,27 +65,20 @@ export function ScienceModal({ discoveryId, open, onOpenChange }) {
         </DialogHeader>
 
         {/* Language Toggle */}
-        <div className="flex items-center gap-2 pt-1">
-          <button
-            onClick={() => setIsKhmer(false)}
-            className={`px-3 py-1.5 rounded text-xs font-mono uppercase tracking-widest border transition-colors ${
-              !isKhmer
-                ? "bg-cyan-900/60 border-cyan-500 text-cyan-300"
-                : "bg-transparent border-slate-700 text-slate-500 hover:border-slate-500 hover:text-slate-300"
-            }`}
-          >
-            English
-          </button>
-          <button
-            onClick={() => setIsKhmer(true)}
-            className={`px-3 py-1.5 rounded text-xs font-mono border transition-colors ${
-              isKhmer
-                ? "bg-cyan-900/60 border-cyan-500 text-cyan-300"
-                : "bg-transparent border-slate-700 text-slate-500 hover:border-slate-500 hover:text-slate-300"
-            }`}
-          >
-            ភាសាខ្មែរ
-          </button>
+        <div className="flex items-center gap-2 pt-1 flex-wrap">
+          {LANGS.map(({ value, label }) => (
+            <button
+              key={value}
+              onClick={() => setLang(value)}
+              className={`px-3 py-1.5 rounded text-xs font-mono border transition-colors ${
+                lang === value
+                  ? "bg-cyan-900/60 border-cyan-500 text-cyan-300"
+                  : "bg-transparent border-slate-700 text-slate-500 hover:border-slate-500 hover:text-slate-300"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         {/* Science Section */}
@@ -84,7 +88,7 @@ export function ScienceModal({ discoveryId, open, onOpenChange }) {
           </h3>
           <p
             className={`text-slate-200 leading-relaxed ${
-              isKhmer ? "text-base" : "text-sm font-mono"
+              lang === "km" ? "text-base" : "text-sm font-mono"
             }`}
           >
             {scienceText}
@@ -128,7 +132,7 @@ export function ScienceModal({ discoveryId, open, onOpenChange }) {
         {/* Close Button */}
         <DialogClose asChild>
           <button className="w-full py-2 rounded border border-slate-600 text-slate-400 font-mono text-xs uppercase tracking-widest hover:bg-slate-800 hover:text-slate-200 hover:border-slate-500 transition-colors mt-1">
-            Close
+            Close / Fermer / បិទ
           </button>
         </DialogClose>
       </DialogContent>

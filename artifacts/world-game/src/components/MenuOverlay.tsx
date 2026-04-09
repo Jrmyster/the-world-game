@@ -3,11 +3,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X, Globe, FlaskConical } from "lucide-react";
 import buckyPortrait from "@/assets/buckminster-fuller.webp";
 
+type Lang = 'en' | 'km' | 'fr';
+
 interface MenuOverlayProps {
   open: boolean;
   onClose: () => void;
   onGoResearchLab: () => void;
   onGoMap: () => void;
+  language?: Lang;
+  onLanguageChange?: (l: Lang) => void;
 }
 
 const PHILOSOPHY_EN =
@@ -16,7 +20,10 @@ const PHILOSOPHY_EN =
 const PHILOSOPHY_KH =
   "ធ្វើឲ្យពិភពលោកដំណើរការសម្រាប់មនុស្ស ១០០% ក្នុងរយៈពេលខ្លីបំផុតដោយការសហប្រតិបត្តិការដោយឯកឯង — ដោយគ្មានការប៉ះពាល់ដល់បរិស្ថាន ឬការចាញ់បង្ខំរបស់នរណាម្នាក់ឡើយ។";
 
-export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap }: MenuOverlayProps) {
+const PHILOSOPHY_FR =
+  "Faire fonctionner le monde pour 100 % de l'humanité dans les plus brefs délais par la coopération spontanée — sans offense écologique ni désavantage pour quiconque.";
+
+export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, language = 'en', onLanguageChange }: MenuOverlayProps) {
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -168,7 +175,36 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap }:
               </div>
 
               {/* ── Divider ─────────────────────────────────────────── */}
-              <div style={{ height: 1, background: "hsl(220, 20%, 12%)", marginBottom: "1.75rem" }} />
+              <div style={{ height: 1, background: "hsl(220, 20%, 12%)", marginBottom: "1.5rem" }} />
+
+              {/* ── Language Toggle ──────────────────────────────────── */}
+              {onLanguageChange && (
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.5rem" }}>
+                  <span className="font-mono" style={{ fontSize: "0.46rem", color: "hsl(185, 25%, 30%)", letterSpacing: "0.1em" }}>LANGUAGE</span>
+                  {([
+                    { value: 'en' as const, label: "EN" },
+                    { value: 'km' as const, label: "ខ្មែរ" },
+                    { value: 'fr' as const, label: "FR" },
+                  ] as const).map(({ value, label }) => (
+                    <button
+                      key={value}
+                      onClick={() => onLanguageChange(value)}
+                      className="font-mono transition-all"
+                      style={{
+                        fontSize: "0.52rem",
+                        padding: "2px 10px",
+                        borderRadius: 4,
+                        background: language === value ? "hsl(185, 60%, 12%)" : "transparent",
+                        border: `1px solid ${language === value ? "hsl(185, 60%, 30%)" : "hsl(220, 15%, 18%)"}`,
+                        color: language === value ? "hsl(185, 90%, 65%)" : "hsl(220, 10%, 32%)",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* ── Philosophy ─────────────────────────────────────── */}
               <div style={{ marginBottom: "1.75rem" }}>
@@ -176,7 +212,7 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap }:
                   className="font-mono tracking-widest"
                   style={{ fontSize: "0.52rem", color: "hsl(185, 40%, 35%)", marginBottom: "0.75rem" }}
                 >
-                  WORLD GAME MISSION / បេសកម្ម
+                  {language === 'km' ? "WORLD GAME MISSION / បេសកម្ម" : language === 'fr' ? "MISSION / WORLD GAME" : "WORLD GAME MISSION"}
                 </p>
 
                 <blockquote
@@ -190,20 +226,22 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap }:
                     fontStyle: "italic",
                   }}
                 >
-                  "{PHILOSOPHY_EN}"
+                  {language === 'km' ? `«${PHILOSOPHY_KH}»` : language === 'fr' ? `«${PHILOSOPHY_FR}»` : `"${PHILOSOPHY_EN}"`}
                 </blockquote>
 
-                <p
-                  className="leading-relaxed"
-                  style={{
-                    fontSize: "0.7rem",
-                    color: "hsl(185, 35%, 48%)",
-                    paddingLeft: "1.25rem",
-                    fontStyle: "italic",
-                  }}
-                >
-                  «{PHILOSOPHY_KH}»
-                </p>
+                {language === 'en' && (
+                  <p
+                    className="leading-relaxed"
+                    style={{
+                      fontSize: "0.7rem",
+                      color: "hsl(185, 35%, 48%)",
+                      paddingLeft: "1.25rem",
+                      fontStyle: "italic",
+                    }}
+                  >
+                    «{PHILOSOPHY_KH}»
+                  </p>
+                )}
               </div>
 
               {/* ── Divider ─────────────────────────────────────────── */}
@@ -215,7 +253,7 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap }:
                   className="font-mono tracking-widest"
                   style={{ fontSize: "0.52rem", color: "hsl(185, 40%, 35%)", marginBottom: "0.75rem" }}
                 >
-                  DESIGNED BY / រចនាដោយ
+                  {language === 'km' ? "DESIGNED BY / រចនាដោយ" : language === 'fr' ? "CONÇU PAR" : "DESIGNED BY"}
                 </p>
 
                 <div

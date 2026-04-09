@@ -73,7 +73,7 @@ export default function WorldGamePage() {
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
-  const [isKhmer, setIsKhmer] = useState(false);
+  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'>('en');
   const [localFocus, setLocalFocus] = useState(false);
   const [usaFocus, setUsaFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
@@ -430,24 +430,24 @@ export default function WorldGamePage() {
           <div
             className="font-mono font-black tracking-[0.12em] leading-none"
             style={{
-              fontSize: isKhmer ? "1.4rem" : "1.75rem",
-              color: isKhmer ? "hsl(185,40%,42%)" : "hsl(185,90%,60%)",
-              letterSpacing: isKhmer ? "0.05em" : "0.12em",
-              textShadow: isKhmer ? "none" : "0 0 40px hsl(185,90%,50%,0.25)",
+              fontSize: isKhmer === 'km' ? "1.4rem" : "1.75rem",
+              color: isKhmer === 'km' ? "hsl(185,40%,42%)" : "hsl(185,90%,60%)",
+              letterSpacing: isKhmer === 'km' ? "0.05em" : "0.12em",
+              textShadow: isKhmer === 'km' ? "none" : "0 0 40px hsl(185,90%,50%,0.25)",
             }}
           >
-            {isKhmer ? km : en}
+            {isKhmer === 'km' ? km : en}
           </div>
           {/* Secondary title */}
           <div
             className="font-mono tracking-wide mt-1"
             style={{
-              fontSize: isKhmer ? "1rem" : "0.9rem",
-              color: isKhmer ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
-              letterSpacing: isKhmer ? "0.08em" : "0.1em",
+              fontSize: isKhmer === 'km' ? "1rem" : "0.9rem",
+              color: isKhmer === 'km' ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
+              letterSpacing: isKhmer === 'km' ? "0.08em" : "0.1em",
             }}
           >
-            {isKhmer ? en : km}
+            {isKhmer === 'km' ? en : km}
           </div>
         </div>
         {/* Bottom rule */}
@@ -659,9 +659,13 @@ export default function WorldGamePage() {
         {/* Language toggle — controls all bilingual section headers */}
         <div className="ml-auto flex items-center gap-1.5 pl-3" style={{ borderLeft: "1px solid hsl(220,15%,14%)" }}>
           <span className="font-mono text-[0.48rem] tracking-widest" style={{ color: "hsl(185,20%,30%)" }}>LANG</span>
-          {[{ value: false, label: "EN" }, { value: true, label: "ខ្មែរ" }].map(({ value, label }) => (
+          {([
+            { value: 'en' as const, label: "EN" },
+            { value: 'km' as const, label: "ខ្មែរ" },
+            { value: 'fr' as const, label: "FR" },
+          ]).map(({ value, label }) => (
             <button
-              key={label}
+              key={value}
               onClick={() => setIsKhmer(value)}
               className="font-mono text-[0.55rem] px-2 py-0.5 rounded transition-all"
               style={{
@@ -971,6 +975,8 @@ export default function WorldGamePage() {
       <MenuOverlay
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
+        language={isKhmer}
+        onLanguageChange={setIsKhmer}
         onGoMap={() => {
           document.getElementById("section-map")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }}
