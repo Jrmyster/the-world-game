@@ -390,7 +390,7 @@ export default function WorldGamePage() {
   const isSolarpunk = singularityState === "great_transition";
 
   return (
-    <div className={`min-h-screen lg:h-screen overflow-hidden bg-background text-foreground flex${isSolarpunk ? " solarpunk-mode" : ""}`}>
+    <div className={`min-h-screen bg-background text-foreground flex flex-col overflow-x-hidden${isSolarpunk ? " solarpunk-mode" : ""}`}>
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
 
@@ -428,7 +428,10 @@ export default function WorldGamePage() {
         />
       )}
 
-      {/* ── Main content column (flex-1) ── */}
+      {/* ── Dashboard row: main content column + sidebar ── */}
+      <div className="flex flex-1 overflow-hidden">
+
+      {/* Main content column */}
       <div className="flex-1 min-w-0 flex flex-col p-2 sm:p-3 gap-2 sm:gap-3 overflow-hidden">
 
       {/* HUD Header */}
@@ -853,13 +856,6 @@ export default function WorldGamePage() {
         />
       )}
 
-      {/* Footer */}
-      <footer className="text-center shrink-0">
-        <p className="hud-text text-muted-foreground text-[0.55rem]">
-          WORLD GAME — INSPIRED BY R. BUCKMINSTER FULLER (1895–1983) — "MAKING THE WORLD WORK FOR 100% OF HUMANITY"
-        </p>
-      </footer>
-
       </div>{/* end main content column */}
 
       {/* Advisor Sidebar — persistent on desktop, drawer on mobile */}
@@ -874,6 +870,16 @@ export default function WorldGamePage() {
         cohesion={politicalCohesion}
         singularityState={singularityState}
       />
+
+      </div>{/* end dashboard row */}
+
+      {/* Footer — at the true bottom of the scrollable page */}
+      <footer className="text-center mt-20 pb-[500px] shrink-0">
+        <p className="hud-text text-muted-foreground text-[0.55rem]">
+          WORLD GAME — INSPIRED BY R. BUCKMINSTER FULLER (1895–1983) — "MAKING THE WORLD WORK FOR 100% OF HUMANITY"
+        </p>
+      </footer>
+
     </div>
   );
 }
