@@ -336,6 +336,69 @@ export default function MenuOverlay({
                 </div>
               </div>
 
+              {/* ── Real World Application Bridge ─────────────────── */}
+              <div
+                style={{
+                  marginBottom: "1.75rem",
+                  border: "1px solid rgba(0,255,255,0.2)",
+                  borderRadius: 10,
+                  boxShadow: "0 0 10px rgba(0,255,255,0.2)",
+                  padding: "1.25rem",
+                  background: "hsl(185, 30%, 5%)",
+                }}
+              >
+                <p
+                  className="font-mono tracking-widest"
+                  style={{ fontSize: "0.52rem", color: "hsl(185, 80%, 50%)", marginBottom: "0.75rem", letterSpacing: "0.2em" }}
+                >
+                  {t("real_world_bridge")}
+                </p>
+                <p
+                  className="font-mono tracking-wider"
+                  style={{ fontSize: "0.78rem", color: "hsl(185, 70%, 65%)", marginBottom: "0.5rem", fontWeight: 700 }}
+                >
+                  {t("scc_title")}
+                </p>
+                <p
+                  className="leading-relaxed"
+                  style={{ fontSize: "0.68rem", color: "hsl(185, 30%, 52%)", marginBottom: "1rem", lineHeight: 1.6 }}
+                >
+                  {t("scc_description")}
+                </p>
+                <a
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "7px 16px",
+                    background: "rgba(0,255,255,0.08)",
+                    border: "1px solid rgba(0,255,255,0.35)",
+                    borderRadius: 6,
+                    color: "hsl(185, 90%, 65%)",
+                    fontSize: "0.6rem",
+                    letterSpacing: "0.12em",
+                    textDecoration: "none",
+                    transition: "all 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLAnchorElement).style.background = "rgba(0,255,255,0.15)";
+                    (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(0,255,255,0.65)";
+                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 10px rgba(0,255,255,0.25)";
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLAnchorElement).style.background = "rgba(0,255,255,0.08)";
+                    (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(0,255,255,0.35)";
+                    (e.currentTarget as HTMLAnchorElement).style.boxShadow = "none";
+                  }}
+                >
+                  ↗ {t("visit_project")}
+                </a>
+              </div>
+
               {/* ── Divider ─────────────────────────────────────────── */}
               <div style={{ height: 1, background: "hsl(220, 20%, 12%)", marginBottom: "1.75rem" }} />
 
