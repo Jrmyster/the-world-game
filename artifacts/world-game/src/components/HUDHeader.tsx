@@ -1,4 +1,4 @@
-import { Play, Pause, RotateCcw, Globe, Upload } from "lucide-react";
+import { Play, Pause, RotateCcw, Globe, Upload, Menu } from "lucide-react";
 import type { OverlayType } from "@/components/WorldMap";
 import type { VitalSigns } from "@/data/worldGameData";
 
@@ -17,6 +17,7 @@ interface HUDHeaderProps {
   onImportClick: () => void;
   vitals?: VitalSigns;
   gameOver?: boolean;
+  onMenuOpen?: () => void;
 }
 
 const OVERLAYS: { key: OverlayType; label: string; live?: boolean }[] = [
@@ -57,6 +58,7 @@ export default function HUDHeader({
   onImportClick,
   vitals,
   gameOver = false,
+  onMenuOpen,
 }: HUDHeaderProps) {
   const timeProgress = Math.min(1, (year - START_YEAR) / TOTAL_YEARS);
   const yearsLeft = Math.max(0, END_YEAR - year);
@@ -231,6 +233,27 @@ export default function HUDHeader({
             <RotateCcw size={13} />
             <span className="hud-text text-[0.65rem] hidden sm:inline">RESET</span>
           </button>
+
+          {/* MENU ghost button */}
+          {onMenuOpen && (
+            <button
+              onClick={onMenuOpen}
+              className="flex items-center gap-1.5 rounded transition-all duration-200"
+              style={{
+                ...BTN_BASE,
+                minWidth: "auto",
+                paddingLeft: 12,
+                paddingRight: 12,
+                background: "transparent",
+                border: "1px solid hsl(185, 60%, 32%)",
+                color: "hsl(185, 60%, 55%)",
+              }}
+              title="Credits & Philosophy"
+            >
+              <Menu size={13} />
+              <span className="hud-text text-[0.6rem] hidden sm:inline">MENU</span>
+            </button>
+          )}
         </div>
       </div>
 

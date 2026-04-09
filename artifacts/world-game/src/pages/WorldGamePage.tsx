@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import buckyPortrait from "@/assets/buckminster-fuller.webp";
+import MenuOverlay from "@/components/MenuOverlay";
 import { AnimatePresence, motion } from "framer-motion";
 import { GitBranch, Waves, FlaskConical, Microscope, MapPin, Globe } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
@@ -76,6 +77,7 @@ export default function WorldGamePage() {
   const [localFocus, setLocalFocus] = useState(false);
   const [usaFocus, setUsaFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [singularityState, setSingularityState] = useState<SingularityState>("none");
   const [showSingularityModal, setShowSingularityModal] = useState(false);
   const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
@@ -513,6 +515,7 @@ export default function WorldGamePage() {
         onImportClick={() => setShowImporter(true)}
         vitals={singularityBoostedVitals}
         gameOver={gameResult !== null}
+        onMenuOpen={() => setMenuOpen(true)}
       />
       </div>{/* end sticky header */}
 
@@ -691,7 +694,7 @@ export default function WorldGamePage() {
       {/* ══════════════════════════════════════════════════════════════════ */}
       {/* SECTION 2 — Dymaxion World Map Centerpiece                      */}
       {/* ══════════════════════════════════════════════════════════════════ */}
-      <section className="pb-16 pt-20">
+      <section id="section-map" className="pb-16 pt-20">
         <SectionHeader
           num="02"
           code="MAP-D"
@@ -832,7 +835,7 @@ export default function WorldGamePage() {
       {/* ══════════════════════════════════════════════════════════════════ */}
       {/* SECTION 4 — Analysis: Trends / Economics / Synergy / Research    */}
       {/* ══════════════════════════════════════════════════════════════════ */}
-      <section className="px-4 sm:px-8 pb-16">
+      <section id="section-analysis" className="px-4 sm:px-8 pb-16">
         <div
           className="rounded-2xl overflow-hidden"
           style={{ border: "1px solid hsl(185,40%,14%)" }}
@@ -963,6 +966,21 @@ export default function WorldGamePage() {
           onCancel={cancelDiscovery}
         />
       )}
+
+      {/* ── Menu Overlay ── */}
+      <MenuOverlay
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onGoMap={() => {
+          document.getElementById("section-map")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+        onGoResearchLab={() => {
+          setCenterBottomTab("lab");
+          setTimeout(() => {
+            document.getElementById("section-analysis")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+        }}
+      />
 
       {/* Credits Footer */}
       <footer className="text-center py-20 px-4" style={{ borderTop: "1px solid hsl(220,20%,12%)", background: "hsl(220,25%,4%)" }}>

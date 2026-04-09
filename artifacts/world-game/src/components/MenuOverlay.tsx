@@ -1,0 +1,384 @@
+import { useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { X, Globe, FlaskConical } from "lucide-react";
+import buckyPortrait from "@/assets/buckminster-fuller.webp";
+
+interface MenuOverlayProps {
+  open: boolean;
+  onClose: () => void;
+  onGoResearchLab: () => void;
+  onGoMap: () => void;
+}
+
+const PHILOSOPHY_EN =
+  "To make the world work for 100% of humanity in the shortest possible time through spontaneous cooperation — without ecological offense or the disadvantage of anyone.";
+
+const PHILOSOPHY_KH =
+  "ធ្វើឲ្យពិភពលោកដំណើរការសម្រាប់មនុស្ស ១០០% ក្នុងរយៈពេលខ្លីបំផុតដោយការសហប្រតិបត្តិការដោយឯកឯង — ដោយគ្មានការប៉ះពាល់ដល់បរិស្ថាន ឬការចាញ់បង្ខំរបស់នរណាម្នាក់ឡើយ។";
+
+export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap }: MenuOverlayProps) {
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, onClose]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            key="menu-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={onClose}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 9000,
+              background: "hsla(220, 30%, 4%, 0.82)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+            }}
+          />
+
+          {/* Panel */}
+          <motion.div
+            key="menu-panel"
+            initial={{ opacity: 0, scale: 0.95, y: -20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -16 }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 9001,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "1.5rem",
+              pointerEvents: "none",
+            }}
+          >
+            <div
+              style={{
+                pointerEvents: "auto",
+                width: "100%",
+                maxWidth: 640,
+                maxHeight: "92vh",
+                overflowY: "auto",
+                background: "hsl(220, 28%, 6%)",
+                border: "1px solid hsl(185, 50%, 22%)",
+                borderRadius: 16,
+                boxShadow: "0 0 60px hsla(185, 80%, 30%, 0.25), 0 24px 80px rgba(0,0,0,0.6)",
+                padding: "2.5rem 2rem",
+                position: "relative",
+              }}
+            >
+              {/* Close button */}
+              <button
+                onClick={onClose}
+                aria-label="Close menu"
+                style={{
+                  position: "absolute",
+                  top: 16,
+                  right: 16,
+                  background: "transparent",
+                  border: "1px solid hsl(185, 40%, 22%)",
+                  borderRadius: 8,
+                  color: "hsl(185, 40%, 50%)",
+                  cursor: "pointer",
+                  width: 36,
+                  height: 36,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  transition: "all 0.15s",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(185, 80%, 50%)";
+                  (e.currentTarget as HTMLButtonElement).style.color = "hsl(185, 90%, 65%)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(185, 40%, 22%)";
+                  (e.currentTarget as HTMLButtonElement).style.color = "hsl(185, 40%, 50%)";
+                }}
+              >
+                <X size={15} />
+              </button>
+
+              {/* Header label */}
+              <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+                <p
+                  className="font-mono tracking-[0.3em]"
+                  style={{ fontSize: "0.55rem", color: "hsl(185, 40%, 35%)", marginBottom: 6 }}
+                >
+                  MISSION CONTROL — CREDITS & PHILOSOPHY / បញ្ជី
+                </p>
+                <div style={{ width: 48, height: 1, background: "hsl(185, 60%, 30%)", margin: "0 auto" }} />
+              </div>
+
+              {/* ── Portrait ─────────────────────────────────────────── */}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, marginBottom: "2rem" }}>
+                <img
+                  src={buckyPortrait}
+                  alt="R. Buckminster Fuller"
+                  style={{
+                    width: 180,
+                    height: 180,
+                    objectFit: "cover",
+                    objectPosition: "center top",
+                    borderRadius: "50%",
+                    filter: "grayscale(100%) contrast(1.1)",
+                    boxShadow:
+                      "0 0 0 2px hsl(185, 80%, 35%), 0 0 18px 4px hsl(185, 85%, 25%), 0 0 50px 8px hsl(185, 70%, 12%)",
+                    flexShrink: 0,
+                  }}
+                />
+                <div className="font-mono text-center" style={{ color: "hsl(185, 65%, 52%)" }}>
+                  <div style={{ fontSize: "0.7rem", letterSpacing: "0.15em" }}>R. BUCKMINSTER FULLER</div>
+                  <div style={{ fontSize: "0.65rem", letterSpacing: "0.08em", color: "hsl(185, 45%, 42%)" }}>
+                    រ. បាក់មិនស្ទឺ ហ្វុលល័រ
+                  </div>
+                  <div style={{ fontSize: "0.55rem", color: "hsl(185, 25%, 35%)", marginTop: 2 }}>
+                    (1895 – 1983)
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Game title ─────────────────────────────────────── */}
+              <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
+                <h2
+                  className="font-mono tracking-[0.2em]"
+                  style={{ fontSize: "0.95rem", color: "hsl(185, 75%, 58%)", marginBottom: 4 }}
+                >
+                  SPACESHIP EARTH: THE WORLD GAME
+                </h2>
+                <p
+                  className="font-mono"
+                  style={{ fontSize: "0.55rem", color: "hsl(185, 25%, 35%)", letterSpacing: "0.1em" }}
+                >
+                  DESIGN SCIENCE REVOLUTION · 2026 – 2050
+                </p>
+              </div>
+
+              {/* ── Divider ─────────────────────────────────────────── */}
+              <div style={{ height: 1, background: "hsl(220, 20%, 12%)", marginBottom: "1.75rem" }} />
+
+              {/* ── Philosophy ─────────────────────────────────────── */}
+              <div style={{ marginBottom: "1.75rem" }}>
+                <p
+                  className="font-mono tracking-widest"
+                  style={{ fontSize: "0.52rem", color: "hsl(185, 40%, 35%)", marginBottom: "0.75rem" }}
+                >
+                  WORLD GAME MISSION / បេសកម្ម
+                </p>
+
+                <blockquote
+                  className="font-mono leading-relaxed"
+                  style={{
+                    fontSize: "0.72rem",
+                    color: "hsl(185, 60%, 70%)",
+                    borderLeft: "2px solid hsl(185, 70%, 30%)",
+                    paddingLeft: "1rem",
+                    marginBottom: "0.75rem",
+                    fontStyle: "italic",
+                  }}
+                >
+                  "{PHILOSOPHY_EN}"
+                </blockquote>
+
+                <p
+                  className="leading-relaxed"
+                  style={{
+                    fontSize: "0.7rem",
+                    color: "hsl(185, 35%, 48%)",
+                    paddingLeft: "1.25rem",
+                    fontStyle: "italic",
+                  }}
+                >
+                  «{PHILOSOPHY_KH}»
+                </p>
+              </div>
+
+              {/* ── Divider ─────────────────────────────────────────── */}
+              <div style={{ height: 1, background: "hsl(220, 20%, 12%)", marginBottom: "1.75rem" }} />
+
+              {/* ── Author attribution ──────────────────────────────── */}
+              <div style={{ marginBottom: "2rem" }}>
+                <p
+                  className="font-mono tracking-widest"
+                  style={{ fontSize: "0.52rem", color: "hsl(185, 40%, 35%)", marginBottom: "0.75rem" }}
+                >
+                  DESIGNED BY / រចនាដោយ
+                </p>
+
+                <div
+                  style={{
+                    background: "hsl(220, 25%, 8%)",
+                    border: "1px solid hsl(185, 30%, 14%)",
+                    borderRadius: 10,
+                    padding: "1rem 1.25rem",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "1rem",
+                  }}
+                >
+                  {/* Initials avatar */}
+                  <div
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: "50%",
+                      background: "hsl(185, 60%, 15%)",
+                      border: "1px solid hsl(185, 60%, 30%)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                      boxShadow: "0 0 12px hsl(185, 80%, 20%)",
+                    }}
+                  >
+                    <span
+                      className="font-mono font-bold"
+                      style={{ fontSize: "0.85rem", color: "hsl(185, 80%, 60%)" }}
+                    >
+                      JW
+                    </span>
+                  </div>
+
+                  <div>
+                    <div
+                      className="font-mono tracking-wider"
+                      style={{ fontSize: "0.78rem", color: "hsl(185, 70%, 60%)", marginBottom: 2 }}
+                    >
+                      JARED WRIGHT
+                    </div>
+                    <div
+                      className="font-mono"
+                      style={{ fontSize: "0.6rem", color: "hsl(185, 35%, 45%)", lineHeight: 1.5 }}
+                    >
+                      Peace Corps Volunteer · Cambodia
+                    </div>
+                    <div
+                      style={{ fontSize: "0.6rem", color: "hsl(185, 25%, 35%)", lineHeight: 1.5 }}
+                    >
+                      អ្នកស្ម័គ្រចិត្ត Peace Corps · កម្ពុជា
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Navigation buttons ─────────────────────────────── */}
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <button
+                  onClick={() => { onGoMap(); onClose(); }}
+                  style={{
+                    flex: 1,
+                    minWidth: 140,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 7,
+                    padding: "10px 16px",
+                    background: "hsl(185, 70%, 50%, 0.1)",
+                    border: "1px solid hsl(185, 70%, 40%, 0.5)",
+                    borderRadius: 8,
+                    color: "hsl(185, 80%, 60%)",
+                    cursor: "pointer",
+                    fontFamily: "monospace",
+                    fontSize: "0.65rem",
+                    letterSpacing: "0.1em",
+                    transition: "all 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background = "hsl(185, 70%, 50%, 0.18)";
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(185, 80%, 50%)";
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background = "hsl(185, 70%, 50%, 0.1)";
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(185, 70%, 40%, 0.5)";
+                  }}
+                >
+                  <Globe size={13} />
+                  DYMAXION MAP / ផែនទី
+                </button>
+
+                <button
+                  onClick={() => { onGoResearchLab(); onClose(); }}
+                  style={{
+                    flex: 1,
+                    minWidth: 140,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 7,
+                    padding: "10px 16px",
+                    background: "hsl(185, 70%, 50%, 0.1)",
+                    border: "1px solid hsl(185, 70%, 40%, 0.5)",
+                    borderRadius: 8,
+                    color: "hsl(185, 80%, 60%)",
+                    cursor: "pointer",
+                    fontFamily: "monospace",
+                    fontSize: "0.65rem",
+                    letterSpacing: "0.1em",
+                    transition: "all 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background = "hsl(185, 70%, 50%, 0.18)";
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(185, 80%, 50%)";
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background = "hsl(185, 70%, 50%, 0.1)";
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(185, 70%, 40%, 0.5)";
+                  }}
+                >
+                  <FlaskConical size={13} />
+                  RESEARCH LAB / ស្រាវជ្រាវ
+                </button>
+
+                <button
+                  onClick={onClose}
+                  style={{
+                    flex: 1,
+                    minWidth: 140,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 7,
+                    padding: "10px 16px",
+                    background: "transparent",
+                    border: "1px solid hsl(185, 30%, 22%)",
+                    borderRadius: 8,
+                    color: "hsl(185, 30%, 50%)",
+                    cursor: "pointer",
+                    fontFamily: "monospace",
+                    fontSize: "0.65rem",
+                    letterSpacing: "0.1em",
+                    transition: "all 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(185, 50%, 35%)";
+                    (e.currentTarget as HTMLButtonElement).style.color = "hsl(185, 50%, 60%)";
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(185, 30%, 22%)";
+                    (e.currentTarget as HTMLButtonElement).style.color = "hsl(185, 30%, 50%)";
+                  }}
+                >
+                  <X size={13} />
+                  CLOSE / បិទ
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
