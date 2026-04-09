@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X, Globe, FlaskConical } from "lucide-react";
 import buckyPortrait from "@/assets/buckminster-fuller.webp";
 
-type Lang = 'en' | 'km' | 'fr';
+type Lang = 'en' | 'km' | 'fr' | 'de';
 
 interface MenuOverlayProps {
   open: boolean;
@@ -22,6 +22,9 @@ const PHILOSOPHY_KH =
 
 const PHILOSOPHY_FR =
   "Faire fonctionner le monde pour 100 % de l'humanité dans les plus brefs délais par la coopération spontanée — sans offense écologique ni désavantage pour quiconque.";
+
+const PHILOSOPHY_DE =
+  "Die Welt für 100 % der Menschheit in kürzestmöglicher Zeit durch spontane Zusammenarbeit zum Funktionieren zu bringen — ohne ökologische Schäden oder Nachteile für irgendjemanden.";
 
 export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, language = 'en', onLanguageChange }: MenuOverlayProps) {
   useEffect(() => {
@@ -185,6 +188,7 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, l
                     { value: 'en' as const, label: "EN" },
                     { value: 'km' as const, label: "ខ្មែរ" },
                     { value: 'fr' as const, label: "FR" },
+                    { value: 'de' as const, label: "DE" },
                   ] as const).map(({ value, label }) => (
                     <button
                       key={value}
@@ -212,7 +216,7 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, l
                   className="font-mono tracking-widest"
                   style={{ fontSize: "0.52rem", color: "hsl(185, 40%, 35%)", marginBottom: "0.75rem" }}
                 >
-                  {language === 'km' ? "WORLD GAME MISSION / បេសកម្ម" : language === 'fr' ? "MISSION / WORLD GAME" : "WORLD GAME MISSION"}
+                  {language === 'km' ? "WORLD GAME MISSION / បេសកម្ម" : language === 'fr' ? "MISSION / WORLD GAME" : language === 'de' ? "WORLD GAME MISSION / AUFTRAG" : "WORLD GAME MISSION"}
                 </p>
 
                 <blockquote
@@ -226,7 +230,7 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, l
                     fontStyle: "italic",
                   }}
                 >
-                  {language === 'km' ? `«${PHILOSOPHY_KH}»` : language === 'fr' ? `«${PHILOSOPHY_FR}»` : `"${PHILOSOPHY_EN}"`}
+                  {language === 'km' ? `«${PHILOSOPHY_KH}»` : language === 'fr' ? `«${PHILOSOPHY_FR}»` : language === 'de' ? `„${PHILOSOPHY_DE}"` : `"${PHILOSOPHY_EN}"`}
                 </blockquote>
 
                 {language === 'en' && (

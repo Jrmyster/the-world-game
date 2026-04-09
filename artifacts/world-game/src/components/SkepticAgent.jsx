@@ -43,7 +43,7 @@ function frictionMeta(type) {
 function LangToggle({ isKhmer, onChange }) {
   return (
     <div className="flex items-center gap-1">
-      {[{ value: 'en', label: "EN" }, { value: 'km', label: "ខ្មែរ" }, { value: 'fr', label: "FR" }].map(({ value, label }) => (
+      {[{ value: 'en', label: "EN" }, { value: 'km', label: "ខ្មែរ" }, { value: 'fr', label: "FR" }, { value: 'de', label: "DE" }].map(({ value, label }) => (
         <button
           key={value}
           onClick={() => onChange(value)}

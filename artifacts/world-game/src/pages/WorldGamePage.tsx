@@ -74,7 +74,7 @@ export default function WorldGamePage() {
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
-  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'>('en');
+  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'|'de'>('en');
   const [localFocus, setLocalFocus] = useState(false);
   const [usaFocus, setUsaFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
@@ -409,10 +409,11 @@ export default function WorldGamePage() {
   const isSolarpunk = singularityState === "great_transition";
 
   // ── Mission-Control Section Header ────────────────────────────────────────
-  function SectionHeader({ num, code, en, km, fr: frText }: { num: string; code: string; en: string; km: string; fr?: string }) {
+  function SectionHeader({ num, code, en, km, fr: frText, de: deText }: { num: string; code: string; en: string; km: string; fr?: string; de?: string }) {
     const isNonLatin = isKhmer === 'km';
-    const primary   = isKhmer === 'km' ? km : isKhmer === 'fr' ? (frText ?? en) : en;
-    const secondary = isKhmer === 'km' ? en : isKhmer === 'fr' ? km : km;
+    const isDE       = isKhmer === 'de';
+    const primary   = isKhmer === 'km' ? km : isKhmer === 'fr' ? (frText ?? en) : isDE ? (deText ?? en) : en;
+    const secondary = isKhmer === 'km' ? en : isKhmer === 'fr' ? km : isDE ? km : km;
     return (
       <div className="mb-10">
         {/* Top rule — full-bleed (ignores parent px-8 padding) */}
@@ -441,10 +442,11 @@ export default function WorldGamePage() {
           <div
             className="font-mono font-black leading-none"
             style={{
-              fontSize: isNonLatin ? "1.4rem" : "1.75rem",
+              fontSize: isNonLatin ? "1.4rem" : isDE ? "1.1rem" : "1.75rem",
               color: isNonLatin ? "hsl(185,40%,42%)" : "hsl(185,90%,60%)",
-              letterSpacing: isNonLatin ? "0.05em" : "0.12em",
+              letterSpacing: isNonLatin ? "0.05em" : isDE ? "0.06em" : "0.12em",
               textShadow: isNonLatin ? "none" : "0 0 40px hsl(185,90%,50%,0.25)",
+              wordBreak: isDE ? "break-word" : "normal",
             }}
           >
             {primary}
@@ -453,9 +455,9 @@ export default function WorldGamePage() {
           <div
             className="font-mono tracking-wide mt-1"
             style={{
-              fontSize: isNonLatin ? "1rem" : "0.9rem",
+              fontSize: isNonLatin ? "1rem" : isDE ? "0.75rem" : "0.9rem",
               color: isNonLatin ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
-              letterSpacing: isNonLatin ? "0.08em" : "0.1em",
+              letterSpacing: isNonLatin ? "0.08em" : isDE ? "0.04em" : "0.1em",
             }}
           >
             {secondary}
@@ -674,6 +676,7 @@ export default function WorldGamePage() {
             { value: 'en' as const, label: "EN" },
             { value: 'km' as const, label: "ខ្មែរ" },
             { value: 'fr' as const, label: "FR" },
+            { value: 'de' as const, label: "DE" },
           ]).map(({ value, label }) => (
             <button
               key={value}
@@ -701,6 +704,7 @@ export default function WorldGamePage() {
           en="PLANETARY VITAL SIGNS"
           km="សញ្ញាសំខាន់ៗរបស់ភព"
           fr="SIGNES VITAUX PLANÉTAIRES"
+          de="PLANETARE VITALZEICHEN"
         />
         <div className="px-4 sm:px-8">
           <VitalGaugesRow vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} language={isKhmer} />
@@ -717,6 +721,7 @@ export default function WorldGamePage() {
           en="DYMAXION PROJECTION"
           km="ការព្យាករណ៍ផែនទី"
           fr="PROJECTION DYMAXION"
+          de="DYMAXION-PROJEKTION"
         />
         <div className="px-4 sm:px-8">
         <AnimatePresence mode="wait">
@@ -834,6 +839,7 @@ export default function WorldGamePage() {
           en="RESOURCE ALLOCATION ENGINE"
           km="ម៉ាស៊ីនបែងចែកធនធាន"
           fr="MOTEUR D'ALLOCATION DES RESSOURCES"
+          de="RESSOURCENZUWEISUNGS-ENGINE"
         />
         <div className="px-4 sm:px-8">
           <div
@@ -962,6 +968,7 @@ export default function WorldGamePage() {
           en="ADVISORY COUNCIL DEBATE"
           km="ក្រុមប្រឹក្សាផ្តល់យោបល់"
           fr="DÉBAT DU CONSEIL CONSULTATIF"
+          de="BERATUNGSRAT-DEBATTE"
         />
         <div className="px-4 sm:px-8">
         <AdvisorSidebar

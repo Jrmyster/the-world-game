@@ -350,3 +350,21 @@ html[data-lang="km"] h4,
 html[data-lang="km"] label {
   line-height: 1.9;
 }
+
+/* ── German (de) — compound words can be very long.
+   Allow soft wrapping and auto-hyphenation so nothing overflows. ────────── */
+html[data-lang="de"] p,
+html[data-lang="de"] span,
+html[data-lang="de"] div,
+html[data-lang="de"] button,
+html[data-lang="de"] blockquote,
+html[data-lang="de"] li,
+html[data-lang="de"] h1,
+html[data-lang="de"] h2,
+html[data-lang="de"] h3,
+html[data-lang="de"] h4,
+html[data-lang="de"] label {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}

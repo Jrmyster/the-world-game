@@ -34,6 +34,7 @@ function t(obj, isKhmer) {
   if (typeof obj === "string") return obj;
   if (isKhmer === 'km') return obj.km ?? obj.en;
   if (isKhmer === 'fr') return obj.fr ?? obj.en;
+  if (isKhmer === 'de') return obj.de ?? obj.en;
   return obj.en;
 }
 
@@ -53,7 +54,7 @@ function interpolate(str, vitals, discoveries) {
 function LangToggle({ isKhmer, onChange, small }) {
   return (
     <div className="flex items-center gap-1">
-      {[{ value: 'en', label: "EN" }, { value: 'km', label: "ខ្មែរ" }, { value: 'fr', label: "FR" }].map(({ value, label }) => (
+      {[{ value: 'en', label: "EN" }, { value: 'km', label: "ខ្មែរ" }, { value: 'fr', label: "FR" }, { value: 'de', label: "DE" }].map(({ value, label }) => (
         <button
           key={value}
           onClick={() => onChange(value)}

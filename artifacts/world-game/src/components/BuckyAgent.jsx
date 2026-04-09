@@ -59,6 +59,7 @@ function LangToggle({ isKhmer, onChange }) {
         { value: 'en', label: "EN" },
         { value: 'km', label: "ខ្មែរ" },
         { value: 'fr', label: "FR" },
+        { value: 'de', label: "DE" },
       ].map(({ value, label }) => (
         <button
           key={value}
