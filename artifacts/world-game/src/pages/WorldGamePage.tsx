@@ -88,6 +88,7 @@ export default function WorldGamePage() {
   const [usaFocus, setUsaFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [singularityState, setSingularityState] = useState<SingularityState>("none");
   const [showSingularityModal, setShowSingularityModal] = useState(false);
   const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
@@ -731,30 +732,69 @@ export default function WorldGamePage() {
           )}
         </button>
 
-        {/* Language toggle — controls all bilingual section headers */}
-        <div className="ml-auto flex items-center gap-1.5 pl-3" style={{ borderLeft: "1px solid hsl(220,15%,14%)" }}>
-          <span className="font-mono text-[0.48rem] tracking-widest" style={{ color: "hsl(185,20%,30%)" }}>LANG</span>
-          {([
-            { value: 'en' as const, label: "EN" },
-            { value: 'km' as const, label: "ខ្មែរ" },
-            { value: 'fr' as const, label: "FR" },
-            { value: 'de' as const, label: "DE" },
-            { value: 'zh' as const, label: "中文" },
-            { value: 'es' as const, label: "ES" },
-          ]).map(({ value, label }) => (
-            <button
-              key={value}
-              onClick={() => setIsKhmer(value)}
-              className="font-mono text-[0.55rem] px-2 py-0.5 rounded transition-all"
+        {/* Language globe dropdown */}
+        <div className="ml-auto relative pl-3" style={{ borderLeft: "1px solid hsl(220,15%,14%)" }}>
+          {/* Globe trigger button */}
+          <button
+            onClick={() => setLangMenuOpen(v => !v)}
+            title="Change language"
+            className="flex items-center gap-1.5 px-2 py-1 rounded transition-all"
+            style={{
+              background: langMenuOpen ? "hsl(185,60%,10%)" : "transparent",
+              border: `1px solid ${langMenuOpen ? "hsl(185,60%,28%)" : "hsl(220,15%,16%)"}`,
+              color: langMenuOpen ? "hsl(185,90%,65%)" : "hsl(220,10%,40%)",
+            }}
+          >
+            <Globe size={11} strokeWidth={1.5} />
+            <span className="font-mono text-[0.52rem] tracking-widest">
+              {isKhmer.toUpperCase()}
+            </span>
+          </button>
+
+          {/* Transparent backdrop to close on outside-click */}
+          {langMenuOpen && (
+            <div
+              className="fixed inset-0 z-40"
+              onClick={() => setLangMenuOpen(false)}
+            />
+          )}
+
+          {/* Dropdown panel */}
+          {langMenuOpen && (
+            <div
+              className="absolute right-0 z-50 mt-1 py-1 rounded"
               style={{
-                background: isKhmer === value ? "hsl(185,60%,12%)" : "transparent",
-                border: `1px solid ${isKhmer === value ? "hsl(185,60%,32%)" : "hsl(220,15%,18%)"}`,
-                color: isKhmer === value ? "hsl(185,90%,65%)" : "hsl(220,10%,32%)",
+                background: "hsl(220,18%,8%)",
+                border: "1px solid hsl(185,60%,18%)",
+                boxShadow: "0 8px 32px hsl(185,60%,4%,0.8)",
+                minWidth: "5.5rem",
               }}
             >
-              {label}
-            </button>
-          ))}
+              {([
+                { value: 'en' as const, label: "EN", full: "English" },
+                { value: 'km' as const, label: "ខ្មែរ", full: "ភាសាខ្មែរ" },
+                { value: 'fr' as const, label: "FR", full: "Français" },
+                { value: 'de' as const, label: "DE", full: "Deutsch" },
+                { value: 'zh' as const, label: "中文", full: "简体中文" },
+                { value: 'es' as const, label: "ES", full: "Español" },
+              ]).map(({ value, label, full }) => (
+                <button
+                  key={value}
+                  onClick={() => { setIsKhmer(value); setLangMenuOpen(false); }}
+                  className="w-full flex items-center gap-2 px-3 py-1.5 transition-colors text-left"
+                  style={{
+                    background: isKhmer === value ? "hsl(185,60%,10%)" : "transparent",
+                    color: isKhmer === value ? "hsl(185,90%,65%)" : "hsl(220,10%,52%)",
+                  }}
+                >
+                  <span className="font-mono text-[0.5rem] tracking-widest w-6 shrink-0"
+                    style={{ color: isKhmer === value ? "hsl(185,90%,55%)" : "hsl(185,30%,35%)" }}
+                  >{label}</span>
+                  <span className="font-mono text-[0.46rem] truncate">{full}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
