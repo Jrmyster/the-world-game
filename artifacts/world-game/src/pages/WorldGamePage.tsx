@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { ui } from "@/translations";
+import { LanguageContext } from "@/context/LanguageContext";
 import buckyPortrait from "@/assets/buckminster-fuller.webp";
 import MenuOverlay from "@/components/MenuOverlay";
 import { AnimatePresence, motion } from "framer-motion";
@@ -473,6 +474,7 @@ export default function WorldGamePage() {
   }
 
   return (
+    <LanguageContext.Provider value={isKhmer}>
     <div className={`bg-background text-foreground overflow-x-hidden${isSolarpunk ? " solarpunk-mode" : ""}`}>
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
@@ -542,8 +544,8 @@ export default function WorldGamePage() {
           >
             <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(185, 90%, 50%)" }} />
             <span className="hud-text text-[0.6rem]" style={{ color: "hsl(185, 70%, 60%)" }}>
-              NASA POWER LIVE · {Object.keys(climate.regionalClimate).length}/9 REGIONS
-              {climate.regionalClimate[Object.keys(climate.regionalClimate)[0]]?.source === "nasa-power" ? " · API" : " · FALLBACK"}
+              {ui("nasa_live_badge", isKhmer)} · {Object.keys(climate.regionalClimate).length}/9 {ui("regions_of", isKhmer)}
+              {climate.regionalClimate[Object.keys(climate.regionalClimate)[0]]?.source === "nasa-power" ? ` ${ui("api_suffix", isKhmer)}` : ` ${ui("fallback_suffix", isKhmer)}`}
             </span>
           </div>
         )}
@@ -556,7 +558,7 @@ export default function WorldGamePage() {
           >
             <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(140,80%,50%)" }} />
             <span className="hud-text text-[0.6rem]" style={{ color: "hsl(140, 80%, 60%)" }}>
-              REAL-WORLD DATA LOADED: {importedLabel}
+              {ui("data_loaded_badge", isKhmer)}: {importedLabel}
             </span>
             <button
               onClick={() => { setImportedBaseline(null); setImportedLabel(null); }}
@@ -579,7 +581,7 @@ export default function WorldGamePage() {
         >
           <Waves size={11} style={{ color: deepDiveMode ? "hsl(210, 85%, 65%)" : "hsl(185, 40%, 50%)" }} />
           <span className="hud-text text-[0.65rem]" style={{ color: deepDiveMode ? "hsl(210, 85%, 70%)" : "hsl(185, 40%, 55%)" }}>
-            {deepDiveMode ? "MEKONG — EXIT DEEP-DIVE" : "MEKONG DEEP-DIVE"}
+            {deepDiveMode ? ui("mekong_exit", isKhmer) : ui("mekong_deepdive", isKhmer)}
           </span>
           {deepDiveMode && <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(210, 85%, 55%)" }} />}
         </button>
@@ -596,8 +598,8 @@ export default function WorldGamePage() {
           <Microscope size={11} style={{ color: discoveredRevolutions.length > 0 ? "hsl(140, 70%, 60%)" : "hsl(185, 40%, 50%)" }} />
           <span className="hud-text text-[0.65rem]" style={{ color: discoveredRevolutions.length > 0 ? "hsl(140, 70%, 65%)" : "hsl(185, 40%, 55%)" }}>
             {discoveredRevolutions.length > 0
-              ? `RESEARCH LAB · ${discoveredRevolutions.length} DISCOVERED`
-              : "RESEARCH LAB"}
+              ? `${ui("research_lab_badge", isKhmer)} · ${discoveredRevolutions.length} ${ui("discovered_count", isKhmer)}`
+              : ui("research_lab_badge", isKhmer)}
           </span>
           {discoveredRevolutions.length === 0 && (() => {
             const readyNow = REVOLUTION_CATALOG.filter((r) =>
@@ -611,7 +613,7 @@ export default function WorldGamePage() {
             return readyNow > 0 ? (
               <span className="hud-text text-[0.48rem] px-1 rounded animate-pulse"
                 style={{ background: "hsl(140, 70%, 10%)", color: "hsl(140, 80%, 60%)", border: "1px solid hsl(140, 60%, 22%)" }}>
-                {readyNow} READY
+                {readyNow} {ui("ready_badge", isKhmer)}
               </span>
             ) : null;
           })()}
@@ -628,12 +630,12 @@ export default function WorldGamePage() {
         >
           <FlaskConical size={11} style={{ color: activeInvestments.length > 0 ? "hsl(270, 70%, 70%)" : "hsl(185, 40%, 50%)" }} />
           <span className="hud-text text-[0.65rem]" style={{ color: activeInvestments.length > 0 ? "hsl(270, 70%, 75%)" : "hsl(185, 40%, 55%)" }}>
-            {activeInvestments.length > 0 ? `SYNERGY: ${activeInvestments.length} ACTIVE` : "SYNERGY ENGINE"}
+            {activeInvestments.length > 0 ? `${ui("synergy_active", isKhmer)}: ${activeInvestments.length} ${ui("active_suffix", isKhmer)}` : ui("synergy_badge", isKhmer)}
           </span>
           {synergyState.cascadeTriggered && (
             <span className="hud-text text-[0.48rem] px-1 rounded animate-pulse"
               style={{ background: "hsl(185, 90%, 50%, 0.15)", color: "hsl(185, 90%, 60%)", border: "1px solid hsl(185, 90%, 50%, 0.4)" }}>
-              CASCADE
+              {ui("cascade_badge", isKhmer)}
             </span>
           )}
         </button>
@@ -655,7 +657,7 @@ export default function WorldGamePage() {
             className="hud-text text-[0.65rem]"
             style={{ color: scenarioCount > 0 ? "hsl(270, 70%, 75%)" : "hsl(185, 40%, 55%)" }}
           >
-            {scenarioCount > 0 ? `WHAT-IF: ${scenarioCount} ACTIVE` : "WHAT-IF SCENARIOS"}
+            {scenarioCount > 0 ? `${ui("what_if_active", isKhmer)}: ${scenarioCount} ${ui("active_suffix", isKhmer)}` : ui("what_if_badge", isKhmer)}
           </span>
           {scenarioCount > 0 && (
             <div className="flex gap-1">
@@ -1057,5 +1059,6 @@ export default function WorldGamePage() {
       <div className="h-24" />
 
     </div>
+    </LanguageContext.Provider>
   );
 }

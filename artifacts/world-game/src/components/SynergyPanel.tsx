@@ -17,23 +17,17 @@ import {
   INVESTMENT_CATALOG,
   CROSS_SECTOR_COMBOS,
   getRemainingBudget,
-  computeSynergyState,
   type ActiveInvestment,
   type SynergyState,
 } from "@/data/synergyEngine";
+import { useTrans, useLanguage } from "@/context/LanguageContext";
+import { vitalLabel } from "@/translations";
 
-// ── Icon resolver ───────────────────────────────────────────────────────────────
 const ICON_MAP: Record<string, React.ElementType> = {
   BookOpen, Zap, Heart, Wheat, Droplets, Globe,
 };
 
-// ── Vital display names ─────────────────────────────────────────────────────────
-const VITAL_LABELS: Record<string, string> = {
-  energy: "Clean Energy", food: "Food Security", water: "Clean Water",
-  education: "Education", health: "Global Health", biodiversity: "Biodiversity",
-};
-
-// ── Investment Card ─────────────────────────────────────────────────────────────
+// ── Investment Card ──────────────────────────────────────────────────────────────
 function InvestmentCard({
   def, isActive, canAfford, currentYear, onInvest, activeInvestments,
 }: {
@@ -45,6 +39,8 @@ function InvestmentCard({
   activeInvestments: ActiveInvestment[];
 }) {
   const [expanded, setExpanded] = useState(false);
+  const t = useTrans();
+  const lang = useLanguage();
   const IconEl = ICON_MAP[def.icon] ?? Globe;
   const inv = activeInvestments.find((i) => i.definitionId === def.id);
 
@@ -76,7 +72,7 @@ function InvestmentCard({
                 color: isActive ? def.color : "hsl(185, 30%, 50%)",
                 border: `1px solid ${isActive ? def.color + "40" : "hsl(185, 20%, 18%)"}`,
               }}>
-              {def.cost} pts
+              {def.cost} {t("pts_suffix")}
             </span>
           </div>
           <p className="hud-text text-[0.5rem] text-muted-foreground leading-snug line-clamp-2">{def.tagline}</p>
@@ -86,7 +82,7 @@ function InvestmentCard({
             {def.immediateEffects.map((eff) => (
               <span key={eff.vital} className="hud-text text-[0.48rem] px-1 py-0.5 rounded"
                 style={{ background: `${def.color}12`, color: def.color, border: `1px solid ${def.color}30` }}>
-                +{eff.boost} {VITAL_LABELS[eff.vital]}
+                +{eff.boost} {vitalLabel(eff.vital, lang)}
               </span>
             ))}
           </div>
@@ -122,7 +118,7 @@ function InvestmentCard({
                         : <Hourglass size={9} style={{ color: "hsl(38, 95%, 55%)" }} />}
                       <span className="hud-text text-[0.52rem] font-bold"
                         style={{ color: fired ? "hsl(140, 80%, 60%)" : "hsl(38, 80%, 60%)" }}>
-                        {fired ? `FIRED ${triggerYear}` : `FIRES ~${triggerYear}`} · {bundle.label}
+                        {fired ? `${t("fired_label")} ${triggerYear}` : `${t("fires_tilde")}${triggerYear}`} · {bundle.label}
                       </span>
                     </div>
                     <div className="pl-3.5 space-y-0.5">
@@ -146,7 +142,7 @@ function InvestmentCard({
           <div className="flex items-center gap-1.5">
             <CheckCircle size={10} style={{ color: def.color }} />
             <span className="hud-text text-[0.55rem]" style={{ color: def.color }}>
-              ACTIVE · INVESTED {inv?.investedYear}
+              {t("active_invested_lbl")} {inv?.investedYear}
             </span>
           </div>
         ) : (
@@ -161,7 +157,9 @@ function InvestmentCard({
               cursor: canAfford ? "pointer" : "not-allowed",
             }}
           >
-            {canAfford ? `INVEST — ${def.cost} pts` : `INSUFFICIENT BUDGET (${def.cost} pts)`}
+            {canAfford
+              ? `${t("invest_now")} — ${def.cost} ${t("pts_suffix")}`
+              : `${t("insufficient_budget")} (${def.cost} ${t("pts_suffix")})`}
           </button>
         )}
       </div>
@@ -171,6 +169,8 @@ function InvestmentCard({
 
 // ── Pending Effect row ──────────────────────────────────────────────────────────
 function PendingRow({ p, color }: { p: { source: string; vital: string; boost: number; label: string; triggerYear: number; turnsUntil: number }; color?: string }) {
+  const t = useTrans();
+  const lang = useLanguage();
   const c = color ?? "hsl(38, 95%, 55%)";
   return (
     <div className="flex items-center gap-2 py-1" style={{ borderBottom: "1px solid hsl(185, 20%, 10%)" }}>
@@ -180,12 +180,12 @@ function PendingRow({ p, color }: { p: { source: string; vital: string; boost: n
       <div className="flex-1 min-w-0">
         <div className="hud-text text-[0.52rem] truncate" style={{ color: c }}>{p.source}</div>
         <div className="hud-text text-[0.48rem] text-muted-foreground">
-          +{p.boost} {VITAL_LABELS[p.vital] ?? p.vital} · fires {p.triggerYear}
+          +{p.boost} {vitalLabel(p.vital, lang)} · {t("fires_label")} {p.triggerYear}
         </div>
       </div>
       <div className="shrink-0 text-right">
         <div className="hud-text text-[0.6rem] font-bold" style={{ color: c }}>{p.turnsUntil}y</div>
-        <div className="hud-text text-[0.46rem] text-muted-foreground">left</div>
+        <div className="hud-text text-[0.46rem] text-muted-foreground">{t("left_label")}</div>
       </div>
     </div>
   );
@@ -193,7 +193,7 @@ function PendingRow({ p, color }: { p: { source: string; vital: string; boost: n
 
 // ── Cross-Sector Combo card ─────────────────────────────────────────────────────
 function ComboCard({
-  combo, isActive, isPartial, missingIds, currentYear, activeInvestments,
+  combo, isActive, isPartial: _isPartial, missingIds, currentYear, activeInvestments,
 }: {
   combo: typeof CROSS_SECTOR_COMBOS[0];
   isActive: boolean;
@@ -202,6 +202,8 @@ function ComboCard({
   currentYear: number;
   activeInvestments: ActiveInvestment[];
 }) {
+  const t = useTrans();
+  const lang = useLanguage();
   const allActiveInvIds = activeInvestments.map((i) => i.definitionId);
   const latestYear = isActive
     ? Math.max(...combo.requiredIds.map((id) => activeInvestments.find((i) => i.definitionId === id)?.investedYear ?? 0))
@@ -225,7 +227,7 @@ function ComboCard({
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }}
             className="hud-text text-[0.48rem] px-1 py-0.5 rounded"
             style={{ background: `${combo.color}22`, color: combo.color, border: `1px solid ${combo.color}55` }}>
-            ACTIVE
+            {t("active_suffix")}
           </motion.span>
         )}
         {isActive && !fired && firedYear && (
@@ -261,7 +263,7 @@ function ComboCard({
           {combo.effects.map((eff) => (
             <span key={eff.vital} className="hud-text text-[0.48rem] px-1 py-0.5 rounded"
               style={{ background: `${combo.color}12`, color: combo.color, border: `1px solid ${combo.color}30` }}>
-              +{eff.boost} {VITAL_LABELS[eff.vital]}
+              +{eff.boost} {vitalLabel(eff.vital, lang)}
             </span>
           ))}
         </div>
@@ -277,6 +279,7 @@ function ComboCard({
 
 // ── Tipping Point Meter ─────────────────────────────────────────────────────────
 function TippingMeter({ score, triggered }: { score: number; triggered: boolean }) {
+  const t = useTrans();
   const color = score >= 100 ? "hsl(185, 90%, 60%)"
     : score >= 75 ? "hsl(140, 80%, 55%)"
     : score >= 40 ? "hsl(38, 95%, 55%)"
@@ -286,7 +289,7 @@ function TippingMeter({ score, triggered }: { score: number; triggered: boolean 
     <div className="rounded-lg p-2.5"
       style={{ background: triggered ? "hsl(185, 60%, 6%)" : "hsl(220, 20%, 9%)", border: `1px solid ${triggered ? "hsl(185, 90%, 40%)" : "hsl(185, 20%, 14%)"}` }}>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="hud-text text-[0.62rem] font-bold text-cyan">EPHEMERALIZATION TIPPING POINT</span>
+        <span className="hud-text text-[0.62rem] font-bold text-cyan">{t("ephem_tipping_lbl")}</span>
         <span className="hud-text text-sm font-bold" style={{ color }}>{score}/100</span>
       </div>
       <div className="h-3 rounded-full overflow-hidden mb-1.5" style={{ background: "hsl(220, 20%, 14%)" }}>
@@ -298,12 +301,12 @@ function TippingMeter({ score, triggered }: { score: number; triggered: boolean 
           className="text-center p-1.5 rounded"
           style={{ background: "hsl(185, 90%, 50%, 0.1)", border: "1px solid hsl(185, 90%, 50%, 0.4)" }}>
           <span className="hud-text text-[0.62rem] font-bold text-cyan">
-            EPHEMERALIZATION CASCADE ACTIVE — ALL VITALS +8%
+            {t("ephem_cascade_lbl")}
           </span>
         </motion.div>
       ) : (
         <p className="hud-text text-[0.5rem] text-muted-foreground">
-          Invest across sectors to unlock compounding cross-sector bonuses. When score reaches 100, a global civilisational tipping point fires across all vital signs.
+          {t("ephem_desc_lbl")}
         </p>
       )}
     </div>
@@ -319,6 +322,7 @@ interface SynergyPanelProps {
 }
 
 export default function SynergyPanel({ activeInvestments, currentYear, synergyState, onInvest }: SynergyPanelProps) {
+  const t = useTrans();
   const remaining = getRemainingBudget(activeInvestments);
   const activeIds = activeInvestments.map((i) => i.definitionId);
 
@@ -334,16 +338,16 @@ export default function SynergyPanel({ activeInvestments, currentYear, synergySt
         <div className="rounded-lg p-2.5"
           style={{ background: "hsl(220, 20%, 9%)", border: "1px solid hsl(185, 20%, 14%)" }}>
           <div className="flex items-center justify-between mb-1">
-            <span className="hud-text text-[0.6rem] text-cyan">INNOVATION BUDGET</span>
-            <span className="hud-text text-sm font-bold" style={{ color: budgetColor }}>{remaining}/200 pts</span>
+            <span className="hud-text text-[0.6rem] text-cyan">{t("innovation_budget")}</span>
+            <span className="hud-text text-sm font-bold" style={{ color: budgetColor }}>{remaining}/200 {t("pts_suffix")}</span>
           </div>
           <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "hsl(220, 20%, 14%)" }}>
             <motion.div className="h-full rounded-full" style={{ background: budgetColor }}
               animate={{ width: `${(remaining / 200) * 100}%` }} transition={{ duration: 0.5 }} />
           </div>
           <p className="hud-text text-[0.48rem] text-muted-foreground mt-1">
-            {activeInvestments.length}/{INVESTMENT_CATALOG.length} programs active
-            {remaining === 200 ? " — awaiting first investment" : ""}
+            {activeInvestments.length}/{INVESTMENT_CATALOG.length} {t("programs_active_lbl").toLowerCase()}
+            {remaining === 200 ? ` — ${t("awaiting_investment")}` : ""}
           </p>
         </div>
 
@@ -354,7 +358,7 @@ export default function SynergyPanel({ activeInvestments, currentYear, synergySt
             border: `1px solid ${synergyState.cascadeTriggered ? "hsl(185, 90%, 40%)" : "hsl(185, 20%, 14%)"}`,
           }}>
           <div className="flex items-center justify-between mb-1">
-            <span className="hud-text text-[0.6rem] text-cyan">TIPPING POINT</span>
+            <span className="hud-text text-[0.6rem] text-cyan">{t("tipping_point")}</span>
             <span className="hud-text text-sm font-bold"
               style={{ color: synergyState.tippingPoint >= 100 ? "hsl(185, 90%, 60%)" : synergyState.tippingPoint >= 60 ? "hsl(140, 80%, 55%)" : "hsl(38, 95%, 55%)" }}>
               {synergyState.tippingPoint}/100
@@ -367,7 +371,7 @@ export default function SynergyPanel({ activeInvestments, currentYear, synergySt
           </div>
           {synergyState.cascadeTriggered && (
             <p className="hud-text text-[0.52rem] font-bold mt-1" style={{ color: "hsl(185, 90%, 60%)" }}>
-              CASCADE ACTIVE
+              {t("cascade_active_lbl")}
             </p>
           )}
         </div>
@@ -380,7 +384,7 @@ export default function SynergyPanel({ activeInvestments, currentYear, synergySt
         <div className="space-y-2 overflow-y-auto min-h-0 pr-0.5" style={{ scrollbarWidth: "none" }}>
           <h3 className="hud-text text-cyan text-[0.6rem] shrink-0 sticky top-0 pb-1"
             style={{ background: "hsl(220, 20%, 6%)" }}>
-            INVESTMENT CATALOG · {INVESTMENT_CATALOG.length} PROGRAMS
+            {t("investment_catalog")} · {INVESTMENT_CATALOG.length} {t("programs_active_lbl")}
           </h3>
           {INVESTMENT_CATALOG.map((def) => (
             <InvestmentCard
@@ -399,16 +403,15 @@ export default function SynergyPanel({ activeInvestments, currentYear, synergySt
         <div className="flex flex-col gap-2 overflow-y-auto min-h-0" style={{ scrollbarWidth: "none" }}>
           <h3 className="hud-text text-cyan text-[0.6rem] shrink-0 sticky top-0 pb-1"
             style={{ background: "hsl(220, 20%, 6%)" }}>
-            EFFECTS TIMELINE
+            {t("effects_timeline")}
           </h3>
 
-          {/* Unlocked / active */}
           {synergyState.unlocked.length > 0 && (
             <div className="rounded-lg p-2.5 shrink-0"
               style={{ background: "hsl(220, 20%, 9%)", border: "1px solid hsl(140, 40%, 14%)" }}>
               <h4 className="hud-text text-[0.58rem] mb-1.5" style={{ color: "hsl(140, 80%, 55%)" }}>
                 <CheckCircle size={9} className="inline mr-1" />
-                ACTIVE BOOSTS ({synergyState.unlocked.length})
+                {t("active_boosts_lbl")} ({synergyState.unlocked.length})
               </h4>
               {synergyState.unlocked.map((u, i) => (
                 <div key={i} className="flex items-center gap-2 py-0.5" style={{ borderBottom: "1px solid hsl(140, 20%, 10%)" }}>
@@ -416,7 +419,7 @@ export default function SynergyPanel({ activeInvestments, currentYear, synergySt
                   <div className="flex-1 min-w-0">
                     <div className="hud-text text-[0.5rem] truncate" style={{ color: "hsl(140, 60%, 60%)" }}>{u.source}</div>
                     <div className="hud-text text-[0.48rem] text-muted-foreground">
-                      +{u.boost} {VITAL_LABELS[u.vital]}
+                      +{u.boost} {vitalLabel(u.vital)}
                     </div>
                   </div>
                 </div>
@@ -424,13 +427,12 @@ export default function SynergyPanel({ activeInvestments, currentYear, synergySt
             </div>
           )}
 
-          {/* Pending — ordered by trigger year */}
           {synergyState.pending.length > 0 ? (
             <div className="rounded-lg p-2.5 shrink-0"
               style={{ background: "hsl(220, 20%, 9%)", border: "1px solid hsl(38, 60%, 14%)" }}>
               <h4 className="hud-text text-[0.58rem] mb-1.5" style={{ color: "hsl(38, 95%, 55%)" }}>
                 <Hourglass size={9} className="inline mr-1" />
-                QUEUED EFFECTS ({synergyState.pending.length})
+                {t("queued_effects_lbl")} ({synergyState.pending.length})
               </h4>
               {synergyState.pending.map((p, i) => (
                 <PendingRow key={i} p={p} />
@@ -438,13 +440,11 @@ export default function SynergyPanel({ activeInvestments, currentYear, synergySt
             </div>
           ) : activeInvestments.length > 0 ? (
             <div className="rounded-lg p-2.5 text-center" style={{ background: "hsl(220, 20%, 9%)", border: "1px solid hsl(185, 20%, 13%)" }}>
-              <p className="hud-text text-[0.55rem] text-muted-foreground">All delayed effects have fired.</p>
+              <p className="hud-text text-[0.55rem] text-muted-foreground">{t("all_effects_fired")}</p>
             </div>
           ) : (
             <div className="rounded-lg p-2.5 text-center" style={{ background: "hsl(220, 20%, 9%)", border: "1px solid hsl(185, 20%, 13%)" }}>
-              <p className="hud-text text-[0.55rem] text-muted-foreground">
-                Invest in a program to start the queue. Delayed effects fire automatically as the simulation advances.
-              </p>
+              <p className="hud-text text-[0.55rem] text-muted-foreground">{t("invest_to_start")}</p>
             </div>
           )}
         </div>
@@ -453,7 +453,7 @@ export default function SynergyPanel({ activeInvestments, currentYear, synergySt
         <div className="flex flex-col gap-2 overflow-y-auto min-h-0" style={{ scrollbarWidth: "none" }}>
           <h3 className="hud-text text-cyan text-[0.6rem] shrink-0 sticky top-0 pb-1"
             style={{ background: "hsl(220, 20%, 6%)" }}>
-            CROSS-SECTOR COMBOS
+            {t("cross_sector_combos")}
           </h3>
 
           {CROSS_SECTOR_COMBOS.map((combo) => {

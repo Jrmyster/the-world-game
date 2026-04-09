@@ -4,6 +4,8 @@ import { Trophy, AlertTriangle, RotateCcw, Zap, Leaf, Droplets, Sun, Heart, Book
 import type { VitalSigns } from "@/data/worldGameData";
 import type { DiscoveredRevolution } from "@/data/revolutions";
 import { REVOLUTION_CATALOG } from "@/data/revolutions";
+import { useTrans, useLanguage } from "@/context/LanguageContext";
+import { vitalLabel } from "@/translations";
 
 export type GameResult = "victory" | "defeat" | null;
 
@@ -17,13 +19,13 @@ interface GameOverModalProps {
 
 const WIN_THRESHOLD = 95;
 
-const VITAL_META: { key: keyof VitalSigns; label: string; Icon: React.ComponentType<{ size?: number }> }[] = [
-  { key: "energy",       label: "Clean Energy",   Icon: Sun },
-  { key: "food",         label: "Food Security",  Icon: Leaf },
-  { key: "water",        label: "Clean Water",    Icon: Droplets },
-  { key: "education",    label: "Education",      Icon: BookOpen },
-  { key: "health",       label: "Global Health",  Icon: Heart },
-  { key: "biodiversity", label: "Biodiversity",   Icon: Zap },
+const VITAL_ICONS: { key: keyof VitalSigns; Icon: React.ComponentType<{ size?: number }> }[] = [
+  { key: "energy",       Icon: Sun },
+  { key: "food",         Icon: Leaf },
+  { key: "water",        Icon: Droplets },
+  { key: "education",    Icon: BookOpen },
+  { key: "health",       Icon: Heart },
+  { key: "biodiversity", Icon: Zap },
 ];
 
 const BUCKY_VICTORY_QUOTE = {
@@ -46,7 +48,6 @@ const SKEPTIC_DEFEAT_QUOTES: Record<string, string> = {
     "Habitat loss compounds. Every year of delay is a species ledger entry that can never be reversed.",
 };
 
-// ── Starfield canvas for victory ──────────────────────────────────────────────
 function StarCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -83,9 +84,11 @@ function StarCanvas() {
 }
 
 export default function GameOverModal({ result, vitals, discoveredRevolutions, finalYear, onReset }: GameOverModalProps) {
+  const t = useTrans();
+  const lang = useLanguage();
   const isVictory = result === "victory";
 
-  const failingVitals = VITAL_META.filter((v) => vitals[v.key] < WIN_THRESHOLD);
+  const failingVitals = VITAL_ICONS.filter((v) => vitals[v.key] < WIN_THRESHOLD);
   const shortestFailing = failingVitals.sort((a, b) => vitals[a.key] - vitals[b.key]);
   const worstKey = shortestFailing[0]?.key ?? "energy";
   const skepticQuote = SKEPTIC_DEFEAT_QUOTES[worstKey];
@@ -110,9 +113,7 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
           transition={{ duration: 0.5 }}
           className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
           style={{
-            background: isVictory
-              ? "rgba(4, 20, 22, 0.96)"
-              : "rgba(8, 4, 4, 0.97)",
+            background: isVictory ? "rgba(4, 20, 22, 0.96)" : "rgba(8, 4, 4, 0.97)",
           }}
         >
           {isVictory && <StarCanvas />}
@@ -137,7 +138,7 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
               scrollbarWidth: "none",
             }}
           >
-            {/* ── Header band ─────────────────────────────────────── */}
+            {/* ── Header ─────────────────────────────────────────── */}
             <div
               className="px-8 pt-8 pb-6 text-center relative"
               style={{
@@ -162,20 +163,17 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
                 style={{
                   fontSize: "1.55rem",
                   color: isVictory ? "hsl(185, 90%, 68%)" : "hsl(0, 65%, 62%)",
-                  textShadow: isVictory
-                    ? "0 0 28px hsl(185,90%,50%)"
-                    : "0 0 20px hsl(0,70%,40%)",
+                  textShadow: isVictory ? "0 0 28px hsl(185,90%,50%)" : "0 0 20px hsl(0,70%,40%)",
                 }}
               >
-                {isVictory ? "WORLD SUFFICIENCY ACHIEVED" : "INERTIA PREVAILED"}
+                {isVictory ? t("victory_title") : t("defeat_title")}
               </div>
 
               <div className="font-mono text-[0.68rem] tracking-widest mb-3"
                 style={{ color: isVictory ? "hsl(185, 50%, 50%)" : "hsl(0, 30%, 45%)" }}>
-                SIMULATION YEAR {finalYear} — WORLD GAME ENGINE
+                {t("sim_year_engine")} {finalYear} — {t("world_game_engine")}
               </div>
 
-              {/* Average score badge */}
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full"
                 style={{
                   background: isVictory ? "hsl(185, 90%, 50%, 0.1)" : "hsl(0, 70%, 40%, 0.1)",
@@ -183,7 +181,7 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
                 }}>
                 <span className="font-mono text-[0.62rem] tracking-widest"
                   style={{ color: isVictory ? "hsl(185, 50%, 50%)" : "hsl(0, 30%, 45%)" }}>
-                  PLANETARY AVG
+                  {t("planetary_avg")}
                 </span>
                 <span className="font-mono font-bold text-sm"
                   style={{ color: isVictory ? "hsl(185, 90%, 65%)" : "hsl(0, 65%, 58%)" }}>
@@ -192,14 +190,14 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
               </div>
             </div>
 
-            {/* ── Vital signs grid ────────────────────────────────── */}
+            {/* ── Vital signs grid ───────────────────────────────── */}
             <div className="px-8 py-5">
               <div className="font-mono text-[0.58rem] tracking-widest mb-3"
                 style={{ color: isVictory ? "hsl(185, 50%, 42%)" : "hsl(0, 30%, 38%)" }}>
-                FINAL VITAL SIGNS REPORT
+                {t("final_vitals_report")}
               </div>
               <div className="grid grid-cols-3 gap-2.5">
-                {VITAL_META.map(({ key, label, Icon }) => {
+                {VITAL_ICONS.map(({ key, Icon }, idx) => {
                   const val = Math.round(vitals[key]);
                   const passed = val >= WIN_THRESHOLD;
                   return (
@@ -207,30 +205,25 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
                       key={key}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 + VITAL_META.findIndex((v) => v.key === key) * 0.06 }}
+                      transition={{ delay: 0.3 + idx * 0.06 }}
                       className="rounded-lg p-3"
                       style={{
-                        background: passed
-                          ? "hsl(140, 60%, 10%, 0.6)"
-                          : "hsl(0, 50%, 8%, 0.6)",
-                        border: passed
-                          ? "1px solid hsl(140, 60%, 30%, 0.4)"
-                          : "1px solid hsl(0, 55%, 28%, 0.45)",
+                        background: passed ? "hsl(140, 60%, 10%, 0.6)" : "hsl(0, 50%, 8%, 0.6)",
+                        border: passed ? "1px solid hsl(140, 60%, 30%, 0.4)" : "1px solid hsl(0, 55%, 28%, 0.45)",
                       }}
                     >
                       <div className="flex items-center gap-1.5 mb-1.5">
                         <Icon size={11} style={{ color: passed ? "hsl(140, 70%, 55%)" : "hsl(0, 60%, 55%)" }} />
                         <span className="font-mono text-[0.52rem] tracking-wider"
                           style={{ color: passed ? "hsl(140, 50%, 50%)" : "hsl(0, 40%, 48%)" }}>
-                          {label.toUpperCase()}
+                          {vitalLabel(key, lang).toUpperCase()}
                         </span>
                       </div>
                       <div className="font-mono font-bold text-base leading-none mb-2"
                         style={{ color: passed ? "hsl(140, 80%, 65%)" : "hsl(0, 70%, 60%)" }}>
                         {val}%
                       </div>
-                      <div className="relative h-1 rounded-full overflow-hidden"
-                        style={{ background: "hsl(220, 15%, 12%)" }}>
+                      <div className="relative h-1 rounded-full overflow-hidden" style={{ background: "hsl(220, 15%, 12%)" }}>
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${Math.min(100, val)}%` }}
@@ -242,13 +235,14 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
                               : "linear-gradient(90deg, hsl(0, 60%, 30%), hsl(0, 70%, 48%))",
                           }}
                         />
-                        {/* Target line at 95% */}
                         <div className="absolute top-0 bottom-0 w-px"
                           style={{ left: "95%", background: "hsl(38, 95%, 60%, 0.7)" }} />
                       </div>
                       <div className="font-mono text-[0.44rem] mt-1"
                         style={{ color: passed ? "hsl(140, 50%, 38%)" : "hsl(0, 40%, 38%)" }}>
-                        {passed ? `+${val - WIN_THRESHOLD}% ABOVE TARGET` : `${WIN_THRESHOLD - val}% SHORT`}
+                        {passed
+                          ? `+${val - WIN_THRESHOLD}${t("above_target")}`
+                          : `${WIN_THRESHOLD - val}${t("short_of")}`}
                       </div>
                     </motion.div>
                   );
@@ -256,21 +250,18 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
               </div>
             </div>
 
-            {/* ── Victory: discovered revolutions ─────────────────── */}
+            {/* ── Victory: revolutions deployed ──────────────────── */}
             {isVictory && discoveredDetails.length > 0 && (
               <div className="px-8 pb-5">
                 <div className="font-mono text-[0.58rem] tracking-widest mb-3"
                   style={{ color: "hsl(185, 50%, 42%)" }}>
-                  DESIGN SCIENCE REVOLUTIONS DEPLOYED
+                  {t("revolutions_deployed")}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {discoveredDetails.map((rev) => rev && (
                     <div key={rev.id}
                       className="flex items-center gap-2 px-3 py-1.5 rounded-lg"
-                      style={{
-                        background: `${rev.color}12`,
-                        border: `1px solid ${rev.color}40`,
-                      }}>
+                      style={{ background: `${rev.color}12`, border: `1px solid ${rev.color}40` }}>
                       <div className="w-2 h-2 rounded-full" style={{ background: rev.color }} />
                       <span className="font-mono text-[0.58rem]" style={{ color: rev.color }}>
                         {rev.shortName}
@@ -281,7 +272,7 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
               </div>
             )}
 
-            {/* ── Quote ────────────────────────────────────────────── */}
+            {/* ── Quote ──────────────────────────────────────────── */}
             <div className="px-8 pb-5">
               <motion.div
                 initial={{ opacity: 0 }}
@@ -290,9 +281,7 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
                 className="rounded-xl p-5"
                 style={{
                   background: isVictory ? "hsl(185, 25%, 7%)" : "hsl(0, 15%, 7%)",
-                  border: isVictory
-                    ? "1px solid hsl(185, 60%, 20%, 0.5)"
-                    : "1px solid hsl(0, 40%, 18%, 0.5)",
+                  border: isVictory ? "1px solid hsl(185, 60%, 20%, 0.5)" : "1px solid hsl(0, 40%, 18%, 0.5)",
                 }}
               >
                 {isVictory ? (
@@ -310,15 +299,14 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
                   <>
                     <div className="font-mono text-[0.56rem] tracking-widest mb-2"
                       style={{ color: "hsl(0, 40%, 38%)" }}>
-                      THE SKEPTIC'S VERDICT
+                      {t("skeptics_verdict")}
                     </div>
                     <p className="font-mono italic text-[0.78rem] leading-relaxed mb-2"
                       style={{ color: "hsl(0, 35%, 62%)" }}>
                       "{skepticQuote}"
                     </p>
                     {failingVitals.length > 1 && (
-                      <p className="font-mono text-[0.62rem]"
-                        style={{ color: "hsl(0, 25%, 42%)" }}>
+                      <p className="font-mono text-[0.62rem]" style={{ color: "hsl(0, 25%, 42%)" }}>
                         {failingVitals.length - 1} other vital sign{failingVitals.length > 2 ? "s" : ""} also fell short of the {WIN_THRESHOLD}% threshold.
                       </p>
                     )}
@@ -327,7 +315,7 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
               </motion.div>
             </div>
 
-            {/* ── Action buttons ───────────────────────────────────── */}
+            {/* ── Action button ───────────────────────────────────── */}
             <div className="px-8 pb-8 flex items-center justify-center gap-4">
               <motion.button
                 whileHover={{ scale: 1.04 }}
@@ -335,17 +323,13 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
                 onClick={onReset}
                 className="flex items-center gap-2.5 px-8 py-3 rounded-xl font-mono text-[0.75rem] tracking-widest transition-all"
                 style={{
-                  background: isVictory
-                    ? "hsl(185, 90%, 50%, 0.14)"
-                    : "hsl(0, 60%, 40%, 0.14)",
-                  border: isVictory
-                    ? "1px solid hsl(185, 90%, 50%, 0.5)"
-                    : "1px solid hsl(0, 60%, 40%, 0.5)",
+                  background: isVictory ? "hsl(185, 90%, 50%, 0.14)" : "hsl(0, 60%, 40%, 0.14)",
+                  border: isVictory ? "1px solid hsl(185, 90%, 50%, 0.5)" : "1px solid hsl(0, 60%, 40%, 0.5)",
                   color: isVictory ? "hsl(185, 90%, 65%)" : "hsl(0, 60%, 62%)",
                 }}
               >
                 <RotateCcw size={15} />
-                {isVictory ? "PLAY AGAIN — NEW THEORY" : "TRY AGAIN"}
+                {isVictory ? t("play_again") : t("try_again")}
               </motion.button>
             </div>
           </motion.div>

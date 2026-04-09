@@ -10,19 +10,14 @@ import {
   BLANK_CUSTOM_BREAKTHROUGH,
 } from "@/data/scenarios";
 import type { VitalSigns } from "@/data/worldGameData";
+import { useLanguage } from "@/context/LanguageContext";
+import { vitalLabel } from "@/translations";
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; style?: React.CSSProperties }>> = {
   Zap, Sun, Shield, Wheat, Wifi, Droplets, Heart, BookOpen,
 };
 
-const VITAL_LABELS: Record<keyof VitalSigns, string> = {
-  energy: "Clean Energy",
-  food: "Food Security",
-  water: "Clean Water",
-  education: "Education",
-  health: "Global Health",
-  biodiversity: "Biodiversity",
-};
+const VITAL_KEYS: (keyof VitalSigns)[] = ["energy", "food", "water", "education", "health", "biodiversity"];
 
 const CATEGORY_COLORS: Record<string, string> = {
   energy: "hsl(185, 90%, 55%)",
@@ -60,6 +55,7 @@ function BreakthroughCard({
   color: string;
   year: number;
 }) {
+  const lang = useLanguage();
   const isDeployed = year >= bt.year;
   const isPending = year < bt.year;
 
@@ -83,7 +79,7 @@ function BreakthroughCard({
             color: isDeployed ? color : "hsl(185, 30%, 40%)",
           }}
         >
-          {isDeployed ? "DEPLOYED" : "PENDING"}
+          {isDeployed ? "DEPLOYED" : "PENDING"} {/* kept as technical term */}
         </span>
       </div>
       <p className="hud-text text-muted-foreground text-[0.58rem]">{bt.label}</p>
@@ -98,7 +94,7 @@ function BreakthroughCard({
               color: "hsl(185, 60%, 65%)",
             }}
           >
-            {VITAL_LABELS[ef.vital]} +{ef.instantBoost}% ({ef.ongoingBonus > 0 ? `+${ef.ongoingBonus}/yr` : "once"})
+            {vitalLabel(ef.vital, lang)} +{ef.instantBoost}% ({ef.ongoingBonus > 0 ? `+${ef.ongoingBonus}/yr` : "once"})
           </span>
         ))}
       </div>
@@ -168,7 +164,7 @@ function PresetCard({
               color: isActive ? color : "hsl(185, 30%, 50%)",
             }}
           >
-            {isActive ? "ACTIVE ✓" : "+ ADD"}
+            {isActive ? "ACTIVE ✓" : "+ ADD"} {/* technical toggle, left in EN */}
           </button>
         </div>
 
@@ -218,6 +214,7 @@ function CustomBreakthroughEditor({
   bts: CustomBreakthrough[];
   onChange: (bts: CustomBreakthrough[]) => void;
 }) {
+  const lang = useLanguage();
   const addBt = () => {
     const id = Math.random().toString(36).slice(2);
     onChange([...bts, { ...BLANK_CUSTOM_BREAKTHROUGH, id }]);
@@ -313,8 +310,8 @@ function CustomBreakthroughEditor({
                       color: "hsl(185, 80%, 80%)",
                     }}
                   >
-                    {(Object.keys(VITAL_LABELS) as (keyof VitalSigns)[]).map((k) => (
-                      <option key={k} value={k}>{VITAL_LABELS[k]}</option>
+                    {VITAL_KEYS.map((k) => (
+                      <option key={k} value={k}>{vitalLabel(k, lang)}</option>
                     ))}
                   </select>
                 </div>

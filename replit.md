@@ -83,6 +83,13 @@ A modern replica of Buckminster Fuller's "World Game" — a mission-control-styl
   - `ResearchLab.tsx`: discovery cards with criteria progress (green checkmarks), DISCOVER button glows when unlockable, efficiency ledger (cumulative extraction reduction), Fuller quote
   - **Ripple Effect**: on each discovery, `RipplePoint` ({lat, lon, color, triggeredAt}) added to `activeRipples`; WorldMap renders a 3-ring expanding SVG overlay using `projectionRef` (geoNaturalEarth1 projection) with CSS keyframe animations (`dsr-ring-1/2/3`, `dsr-dot`); ripple auto-clears after 6 seconds
 
+**Multilingual i18n System (EN/KM/FR/DE):**
+- `src/translations.js`: Single source of truth — 230+ key dictionary (`uiStrings`); `ui(key, lang)` helper with EN fallback; `vitalLabel(vital, lang)` shortcut for the 6 vital-sign labels
+- `src/context/LanguageContext.tsx`: React Context (`LanguageContext`) provides `Lang` ('en'|'km'|'fr'|'de'); `useLanguage()` returns current lang; `useTrans()` returns `t(key)` helper bound to lang
+- `WorldGamePage.tsx`: holds `isKhmer` state (type `Lang`, default 'en'); wraps its JSX return with `<LanguageContext.Provider value={isKhmer}>`; uses `ui(key, isKhmer)` for inline status-bar badges
+- **Fully localised components**: HUDHeader, GameOverModal, SynergyPanel, ResearchLab, ScenarioBuilder (VITAL_LABELS → `vitalLabel(key, lang)`), WorldGamePage status bar
+- **Advisor components** (AdvisorSidebar, BuckyAgent, SkepticAgent): maintain their own internal language toggle (intentional — users can independently set advisor language)
+
 **Tech stack:**
 - React + Vite + TypeScript
 - Tailwind CSS v4

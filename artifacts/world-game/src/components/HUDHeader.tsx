@@ -1,6 +1,7 @@
 import { Play, Pause, RotateCcw, Globe, Upload, Menu } from "lucide-react";
 import type { OverlayType } from "@/components/WorldMap";
 import type { VitalSigns } from "@/data/worldGameData";
+import { useTrans } from "@/context/LanguageContext";
 
 interface HUDHeaderProps {
   year: number;
@@ -20,16 +21,6 @@ interface HUDHeaderProps {
   onMenuOpen?: () => void;
 }
 
-const OVERLAYS: { key: OverlayType; label: string; live?: boolean }[] = [
-  { key: "none",        label: "TERRAIN" },
-  { key: "population",  label: "POPULATION" },
-  { key: "energy",      label: "ENERGY" },
-  { key: "water",       label: "WATER" },
-  { key: "food",        label: "FOOD" },
-  { key: "temperature", label: "TEMPERATURE", live: true },
-  { key: "airquality",  label: "AIR QUALITY",  live: true },
-];
-
 const BTN_BASE: React.CSSProperties = {
   minHeight: 44,
   minWidth: 44,
@@ -42,6 +33,16 @@ const WIN_THRESHOLD = 95;
 const START_YEAR = 2026;
 const END_YEAR = 2050;
 const TOTAL_YEARS = END_YEAR - START_YEAR;
+
+const OVERLAY_KEYS: { key: OverlayType; labelKey: string; live?: boolean }[] = [
+  { key: "none",        labelKey: "overlay_terrain" },
+  { key: "population",  labelKey: "overlay_population" },
+  { key: "energy",      labelKey: "overlay_energy" },
+  { key: "water",       labelKey: "overlay_water" },
+  { key: "food",        labelKey: "overlay_food" },
+  { key: "temperature", labelKey: "overlay_temperature", live: true },
+  { key: "airquality",  labelKey: "overlay_airquality",  live: true },
+];
 
 export default function HUDHeader({
   year,
@@ -60,15 +61,14 @@ export default function HUDHeader({
   gameOver = false,
   onMenuOpen,
 }: HUDHeaderProps) {
+  const t = useTrans();
   const timeProgress = Math.min(1, (year - START_YEAR) / TOTAL_YEARS);
   const yearsLeft = Math.max(0, END_YEAR - year);
 
-  // Average of all 6 vital signs, normalized 0→1
   const avgVitals = vitals
     ? Object.values(vitals).reduce((s, v) => s + v, 0) / Object.keys(vitals).length / 100
     : 0;
 
-  // "On track" = vital avg progress / time progress  (ratio > 1 means ahead of schedule)
   const onTrackRatio = timeProgress > 0.02 ? avgVitals / (timeProgress * 0.8) : 1;
 
   const timeBarColor =
@@ -89,6 +89,10 @@ export default function HUDHeader({
 
   const vitalsBarPct = Math.round(avgVitals * 100);
 
+  const yearsRemainingText = yearsLeft > 0
+    ? `${yearsLeft} ${yearsLeft === 1 ? t("year_remaining") : t("years_remaining")}`
+    : t("simulation_complete");
+
   return (
     <header className="panel-border rounded-lg p-2 sm:p-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -99,16 +103,16 @@ export default function HUDHeader({
             <Globe size={18} className="text-cyan" />
             <div>
               <h1 className="hud-text text-cyan text-sm sm:text-base font-bold tracking-widest">
-                WORLD GAME
+                {t("world_game_title")}
               </h1>
               <p className="hud-text text-muted-foreground text-[0.5rem] sm:text-[0.55rem] hidden sm:block">
-                BUCKMINSTER FULLER — SPACESHIP EARTH OPERATIONS
+                {t("bucky_subtitle")}
               </p>
             </div>
           </div>
 
           <div className="panel-border rounded px-2 sm:px-3 py-1 text-center">
-            <div className="hud-text text-[0.5rem] text-muted-foreground">SIM YEAR</div>
+            <div className="hud-text text-[0.5rem] text-muted-foreground">{t("sim_year")}</div>
             <div
               className="font-mono text-lg sm:text-xl font-bold text-cyan"
               style={{ textShadow: "0 0 12px hsl(185, 90%, 50%, 0.6)" }}
@@ -121,11 +125,11 @@ export default function HUDHeader({
         {/* Stats */}
         <div className="hidden md:flex items-center gap-4">
           <div className="text-center">
-            <div className="hud-text text-[0.55rem] text-muted-foreground">POPULATION</div>
+            <div className="hud-text text-[0.55rem] text-muted-foreground">{t("population_hud")}</div>
             <div className="hud-text text-amber text-sm font-bold">{population.toFixed(1)}B</div>
           </div>
           <div className="text-center">
-            <div className="hud-text text-[0.55rem] text-muted-foreground">GLOBAL HDI</div>
+            <div className="hud-text text-[0.55rem] text-muted-foreground">{t("global_hdi")}</div>
             <div className="hud-text text-cyan text-sm font-bold">{hdi.toFixed(3)}</div>
           </div>
         </div>
@@ -135,7 +139,7 @@ export default function HUDHeader({
           className="flex items-center gap-1 overflow-x-auto"
           style={{ WebkitOverflowScrolling: "touch", scrollbarWidth: "none" } as React.CSSProperties}
         >
-          {OVERLAYS.map((o) => (
+          {OVERLAY_KEYS.map((o) => (
             <button
               key={o.key}
               onClick={() => onOverlayChange(o.key)}
@@ -158,7 +162,7 @@ export default function HUDHeader({
                   style={{ background: overlay === o.key ? "hsl(185, 90%, 55%)" : "hsl(185, 30%, 35%)" }}
                 />
               )}
-              {o.label}
+              {t(o.labelKey)}
             </button>
           ))}
         </div>
@@ -181,7 +185,7 @@ export default function HUDHeader({
           >
             <Upload size={13} />
             <span className="hud-text text-[0.6rem] hidden sm:inline">
-              {hasImportedData ? "DATA LOADED" : "IMPORT CSV"}
+              {hasImportedData ? t("btn_data_loaded") : t("btn_import_csv")}
             </span>
           </button>
 
@@ -214,7 +218,7 @@ export default function HUDHeader({
             }}
           >
             {isPlaying ? <Pause size={14} /> : <Play size={14} />}
-            <span className="hud-text text-[0.7rem]">{isPlaying ? "PAUSE" : "PLAY"}</span>
+            <span className="hud-text text-[0.7rem]">{isPlaying ? t("btn_pause") : t("btn_play")}</span>
           </button>
 
           <button
@@ -231,10 +235,9 @@ export default function HUDHeader({
             }}
           >
             <RotateCcw size={13} />
-            <span className="hud-text text-[0.65rem] hidden sm:inline">RESET</span>
+            <span className="hud-text text-[0.65rem] hidden sm:inline">{t("btn_reset")}</span>
           </button>
 
-          {/* MENU ghost button */}
           {onMenuOpen && (
             <button
               onClick={onMenuOpen}
@@ -251,7 +254,7 @@ export default function HUDHeader({
               title="Credits & Philosophy"
             >
               <Menu size={13} />
-              <span className="hud-text text-[0.6rem] hidden sm:inline">MENU</span>
+              <span className="hud-text text-[0.6rem] hidden sm:inline">{t("btn_menu")}</span>
             </button>
           )}
         </div>
@@ -264,15 +267,10 @@ export default function HUDHeader({
         <div>
           <div className="flex justify-between items-center mb-0.5">
             <span className="hud-text text-[0.52rem]" style={{ color: "hsl(185, 30%, 40%)" }}>
-              DEADLINE
+              {t("deadline")}
             </span>
-            <span
-              className="hud-text text-[0.52rem] font-bold"
-              style={{ color: timeBarColor }}
-            >
-              {yearsLeft > 0
-                ? `${yearsLeft} ${yearsLeft === 1 ? "YEAR" : "YEARS"} REMAINING`
-                : "SIMULATION COMPLETE"}
+            <span className="hud-text text-[0.52rem] font-bold" style={{ color: timeBarColor }}>
+              {yearsRemainingText}
             </span>
           </div>
           <div className="relative h-1.5 rounded-full overflow-hidden"
@@ -296,19 +294,15 @@ export default function HUDHeader({
         <div>
           <div className="flex justify-between items-center mb-0.5">
             <span className="hud-text text-[0.52rem]" style={{ color: "hsl(185, 30%, 40%)" }}>
-              PLANETARY VITALS AVG
+              {t("planetary_vitals_avg")}
             </span>
-            <span
-              className="hud-text text-[0.52rem] font-bold"
-              style={{ color: vitalsBarColor }}
-            >
+            <span className="hud-text text-[0.52rem] font-bold" style={{ color: vitalsBarColor }}>
               {vitalsBarPct}%
-              <span className="font-normal ml-1" style={{ color: "hsl(185, 20%, 35%)" }}>/ 95% TARGET</span>
+              <span className="font-normal ml-1" style={{ color: "hsl(185, 20%, 35%)" }}>{t("pct_target")}</span>
             </span>
           </div>
           <div className="relative h-1.5 rounded-full overflow-hidden"
             style={{ background: "hsl(220, 18%, 11%)", border: "1px solid hsl(220, 15%, 14%)" }}>
-            {/* Fill */}
             <div
               className="absolute left-0 top-0 h-full rounded-full transition-all duration-500"
               style={{
@@ -317,7 +311,6 @@ export default function HUDHeader({
                 boxShadow: `0 0 6px ${vitalsBarColor}55`,
               }}
             />
-            {/* Target marker at 95% */}
             <div
               className="absolute top-0 bottom-0 w-px"
               style={{
@@ -330,7 +323,7 @@ export default function HUDHeader({
           </div>
           <div className="flex justify-between mt-0.5">
             <span className="hud-text text-[0.48rem]" style={{ color: "hsl(185, 20%, 32%)" }}>0%</span>
-            <span className="hud-text text-[0.48rem]" style={{ color: "hsl(38, 70%, 48%)" }}>▲ 95% WIN</span>
+            <span className="hud-text text-[0.48rem]" style={{ color: "hsl(38, 70%, 48%)" }}>{t("win_marker")}</span>
             <span className="hud-text text-[0.48rem]" style={{ color: "hsl(185, 20%, 32%)" }}>100%</span>
           </div>
         </div>

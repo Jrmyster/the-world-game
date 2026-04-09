@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { ScienceModal } from "./ScienceModal";
 import { contentLibrary } from "../contentLibrary.js";
+import { useTrans } from "@/context/LanguageContext";
 import {
   REVOLUTION_CATALOG,
   checkCriterion,
@@ -39,14 +40,6 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
   food: Wheat,
 };
 
-const VITAL_LABELS: Record<string, string> = {
-  energy: "Clean Energy",
-  food: "Food Security",
-  water: "Clean Water",
-  education: "Education",
-  health: "Global Health",
-  biodiversity: "Biodiversity",
-};
 
 // ── Criterion row ───────────────────────────────────────────────────────────────
 
@@ -81,6 +74,7 @@ function RevolutionCard({
   onLearnMore: (id: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const t = useTrans();
   const IconEl = CATEGORY_ICONS[rev.category] ?? FlaskConical;
   const hasContent = rev.id in contentLibrary;
 
@@ -145,14 +139,14 @@ function RevolutionCard({
                 style={{ background: `${rev.color}1a`, color: rev.color, border: `1px solid ${rev.color}44` }}
               >
                 <Sparkles size={7} />
-                DISCOVERED {discoveredYear}
+                {t("discovered_badge")} {discoveredYear}
               </span>
             ) : canDiscover ? (
               <span
                 className="hud-text text-[0.5rem] px-1.5 py-0.5 rounded shrink-0 animate-pulse"
                 style={{ background: "hsl(140, 70%, 40%, 0.2)", color: "hsl(140, 80%, 60%)", border: "1px solid hsl(140, 70%, 40%, 0.5)" }}
               >
-                READY
+                {t("ready_discover")}
               </span>
             ) : (
               <span
@@ -189,7 +183,7 @@ function RevolutionCard({
               {/* Unlock criteria */}
               <div>
                 <div className="hud-text text-[0.55rem] mb-1" style={{ color: "hsl(185, 20%, 38%)", letterSpacing: "0.1em" }}>
-                  UNLOCK CRITERIA
+                  {t("unlock_criteria")}
                 </div>
                 {criteriaResults.map((r, i) => (
                   <CriterionRow key={i} criterion={r.criterion} met={r.met} />
@@ -199,7 +193,7 @@ function RevolutionCard({
               {/* Vital impacts */}
               <div>
                 <div className="hud-text text-[0.55rem] mb-1.5" style={{ color: "hsl(185, 20%, 38%)", letterSpacing: "0.1em" }}>
-                  GLOBAL IMPACT
+                  {t("global_impact")}
                 </div>
                 <div className="space-y-1">
                   {rev.vitalImpacts.map((impact, i) => (
@@ -223,7 +217,7 @@ function RevolutionCard({
               >
                 <TrendingDown size={10} style={{ color: "hsl(140, 80%, 55%)" }} />
                 <span className="hud-text text-[0.58rem]" style={{ color: "hsl(140, 70%, 65%)" }}>
-                  EFFICIENCY: {rev.efficiencyGain}
+                  {t("efficiency_label")}: {rev.efficiencyGain}
                 </span>
               </div>
 
@@ -238,14 +232,14 @@ function RevolutionCard({
                   }}
                 >
                   {rev.extractionDelta <= 0
-                    ? `EXTRACTION ${rev.extractionDelta}% (EPHEMERALIZATION)`
-                    : `EXTRACTION +${rev.extractionDelta}% (LEGACY TECH — BLOCKED)`}
+                    ? `${t("extraction_label")} ${rev.extractionDelta}% (${t("ephem_badge")})`
+                    : `${t("extraction_label")} +${rev.extractionDelta}% (${t("legacy_blocked")})`}
                 </div>
               </div>
 
               {/* Origin */}
               <div className="hud-text text-[0.55rem]" style={{ color: "hsl(185, 20%, 38%)" }}>
-                ORIGIN: {rev.originLabel.toUpperCase()}
+                {t("origin_label")}: {rev.originLabel.toUpperCase()}
               </div>
 
               {/* Discover button */}
@@ -266,8 +260,8 @@ function RevolutionCard({
                   }}
                 >
                   {canDiscover
-                    ? <><Unlock size={12} /> <span className="hud-text text-[0.65rem] font-bold">DISCOVER NOW</span></>
-                    : <><Lock   size={12} /> <span className="hud-text text-[0.65rem]">CRITERIA NOT MET</span></>
+                    ? <><Unlock size={12} /> <span className="hud-text text-[0.65rem] font-bold">{t("discover_now")}</span></>
+                    : <><Lock   size={12} /> <span className="hud-text text-[0.65rem]">{t("criteria_not_met")}</span></>
                   }
                 </button>
               )}
@@ -286,7 +280,7 @@ function RevolutionCard({
                   }}
                 >
                   <BookOpenCheck size={11} />
-                  <span className="hud-text text-[0.6rem] font-bold">LEARN MORE</span>
+                  <span className="hud-text text-[0.6rem] font-bold">{t("learn_more_btn")}</span>
                 </button>
               )}
             </div>
@@ -314,6 +308,7 @@ export default function ResearchLab({
   discoveredRevolutions,
   onDiscover,
 }: ResearchLabProps) {
+  const t = useTrans();
   const [selectedDiscovery, setSelectedDiscovery] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -348,7 +343,7 @@ export default function ResearchLab({
           <div className="flex items-center gap-2 mb-0.5">
             <FlaskConical size={13} style={{ color: "hsl(185, 90%, 55%)" }} />
             <span className="hud-text text-[0.7rem] font-bold" style={{ color: "hsl(185, 90%, 60%)", letterSpacing: "0.1em" }}>
-              DESIGN SCIENCE RESEARCH LAB
+              {t("research_lab_section")}
             </span>
           </div>
           <p className="hud-text text-[0.58rem] leading-snug" style={{ color: "hsl(185, 20%, 45%)" }}>
@@ -362,14 +357,14 @@ export default function ResearchLab({
               className="hud-text text-[0.55rem] px-2 py-1 rounded animate-pulse"
               style={{ background: "hsl(140, 70%, 10%)", color: "hsl(140, 80%, 60%)", border: "1px solid hsl(140, 60%, 22%)" }}
             >
-              {readyCount} READY TO DISCOVER
+              {readyCount} {t("ready_discover")}
             </div>
           )}
           <div
             className="hud-text text-[0.55rem] px-2 py-1 rounded"
             style={{ background: "hsl(220, 20%, 10%)", color: "hsl(185, 30%, 50%)", border: "1px solid hsl(185, 20%, 14%)" }}
           >
-            {discoveredIds.length}/{REVOLUTION_CATALOG.length} DISCOVERED
+            {discoveredIds.length}/{REVOLUTION_CATALOG.length} {t("discovered_badge")}
           </div>
         </div>
       </div>
@@ -384,7 +379,7 @@ export default function ResearchLab({
             <div className="flex items-center gap-2">
               <TrendingDown size={11} style={{ color: "hsl(140, 80%, 55%)" }} />
               <span className="hud-text text-[0.6rem]" style={{ color: "hsl(140, 70%, 60%)" }}>
-                CUMULATIVE EXTRACTION REDUCTION
+                {t("cumulative_extraction")}
               </span>
             </div>
             <span className="hud-text text-[0.7rem] font-bold" style={{ color: "hsl(140, 90%, 60%)" }}>

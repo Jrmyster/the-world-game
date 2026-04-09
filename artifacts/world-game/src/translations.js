@@ -101,6 +101,133 @@ export const uiStrings = {
   vital_education:   { en: "Education",    km: "ការអប់រំ",  fr: "Éducation",     de: "Bildung" },
   vital_health:      { en: "Health",       km: "សុខភាព",    fr: "Santé",         de: "Gesundheit" },
   vital_biodiversity:{ en: "Biodiversity", km: "ជីវចម្រុះ", fr: "Biodiversité",  de: "Biodiversität" },
+
+  /* ── Vital labels (used by SynergyPanel, ResearchLab, ScenarioBuilder) ── */
+  vital_clean_energy:   { en: "Clean Energy",   km: "ថាមពលស្អាត",       fr: "Énergie propre",       de: "Saubere Energie" },
+  vital_food_security:  { en: "Food Security",  km: "សន្តិសុខស្បៀង",   fr: "Sécurité alimentaire", de: "Ernährungssicherheit" },
+  vital_clean_water:    { en: "Clean Water",    km: "ទឹកស្អាត",          fr: "Eau propre",           de: "Sauberes Wasser" },
+  vital_education_long: { en: "Education",      km: "ការអប់រំ",           fr: "Éducation",            de: "Bildung" },
+  vital_global_health:  { en: "Global Health",  km: "សុខភាពសកល",        fr: "Santé mondiale",       de: "Globale Gesundheit" },
+  vital_biodiversity_l: { en: "Biodiversity",   km: "ជីវចម្រុះ",          fr: "Biodiversité",         de: "Biodiversität" },
+
+  /* ── HUDHeader title + labels ─────────────────────────────────────────── */
+  world_game_title: { en: "WORLD GAME",                                  km: "ល្បែងពិភពលោក",                   fr: "JEU MONDIAL",                                    de: "WELTSPIEL" },
+  bucky_subtitle:   { en: "BUCKMINSTER FULLER — SPACESHIP EARTH OPS.",   km: "ហ្វូឡ័រ — ប្រតិបត្តិការ",         fr: "BUCKMINSTER FULLER — OPS. VAISSEAU TERRE",       de: "BUCKMINSTER FULLER — RAUMSCHIFF ERDE OPS." },
+  sim_year:         { en: "SIM YEAR",                                    km: "ឆ្នាំក្លែងបន្លំ",                  fr: "ANNÉE SIM",                                      de: "SIM-JAHR" },
+  population_hud:   { en: "POPULATION",                                  km: "ប្រជាជន",                         fr: "POPULATION",                                     de: "BEVÖLKERUNG" },
+  global_hdi:       { en: "GLOBAL HDI",                                  km: "HDI សកល",                         fr: "IDH MONDIAL",                                    de: "GLOBALER HDI" },
+
+  /* ── Map overlay labels ───────────────────────────────────────────────── */
+  overlay_terrain:     { en: "TERRAIN",      km: "ភូមិភាគ",       fr: "TERRAIN",         de: "GELÄNDE" },
+  overlay_population:  { en: "POPULATION",   km: "ប្រជាជន",       fr: "POPULATION",      de: "BEVÖLKERUNG" },
+  overlay_energy:      { en: "ENERGY",       km: "ថាមពល",         fr: "ÉNERGIE",         de: "ENERGIE" },
+  overlay_water:       { en: "WATER",        km: "ទឹក",           fr: "EAU",             de: "WASSER" },
+  overlay_food:        { en: "FOOD",         km: "អាហារ",         fr: "ALIMENTATION",    de: "NAHRUNG" },
+  overlay_temperature: { en: "TEMPERATURE",  km: "សីតុណ្ហភាព",   fr: "TEMPÉRATURE",     de: "TEMPERATUR" },
+  overlay_airquality:  { en: "AIR QUALITY",  km: "គុណភាពខ្យល់",  fr: "QUALITÉ DE L'AIR",de: "LUFTQUALITÄT" },
+
+  /* ── Control buttons ─────────────────────────────────────────────────── */
+  btn_play:       { en: "PLAY",       km: "ចាក់",             fr: "DÉMARRER",         de: "STARTEN" },
+  btn_pause:      { en: "PAUSE",      km: "ផ្អាក",            fr: "PAUSE",            de: "PAUSE" },
+  btn_reset:      { en: "RESET",      km: "កំណត់ឡើងវិញ",     fr: "RÉINIT.",          de: "ZURÜCKSETZEN" },
+  btn_menu:       { en: "MENU",       km: "ម៉ឺនុយ",           fr: "MENU",             de: "MENÜ" },
+  btn_import_csv: { en: "IMPORT CSV", km: "នាំចូល CSV",        fr: "IMPORTER CSV",     de: "CSV IMPORTIEREN" },
+  btn_data_loaded:{ en: "DATA LOADED",km: "ទិន្នន័យផ្ទុក",      fr: "DONNÉES CHARGÉES", de: "DATEN GELADEN" },
+
+  /* ── HUD progress bar labels ─────────────────────────────────────────── */
+  deadline:            { en: "DEADLINE",                km: "ថ្ងៃកំណត់",                 fr: "ÉCHÉANCE",                   de: "FRIST" },
+  years_remaining:     { en: "YEARS REMAINING",         km: "ឆ្នាំដែលនៅ",               fr: "ANNÉES RESTANTES",           de: "JAHRE VERBLEIBEND" },
+  year_remaining:      { en: "YEAR REMAINING",          km: "ឆ្នាំដែលនៅ",               fr: "ANNÉE RESTANTE",             de: "JAHR VERBLEIBEND" },
+  simulation_complete: { en: "SIMULATION COMPLETE",     km: "ក្លែងបន្លំបានបញ្ចប់",        fr: "SIMULATION TERMINÉE",        de: "SIMULATION ABGESCHLOSSEN" },
+  planetary_vitals_avg:{ en: "PLANETARY VITALS AVG",    km: "មធ្យមភាគសញ្ញា",             fr: "MOY. VITAUX PLANÉTAIRES",    de: "VITALWERTE Ø" },
+  pct_target:          { en: "/ 95% TARGET",            km: "/ គោលដៅ ៩៥%",              fr: "/ OBJECTIF 95%",             de: "/ ZIEL 95%" },
+  win_marker:          { en: "▲ 95% WIN",               km: "▲ ៩៥% ជ័យ",               fr: "▲ 95% VICTOIRE",             de: "▲ 95% SIEG" },
+
+  /* ── WorldGamePage status bar badges ─────────────────────────────────── */
+  nasa_live_badge:     { en: "NASA POWER LIVE",         km: "NASA ផ្ទាល់",              fr: "NASA POWER LIVE",            de: "NASA POWER LIVE" },
+  api_suffix:          { en: "· API",                   km: "· API",                    fr: "· API",                      de: "· API" },
+  fallback_suffix:     { en: "· FALLBACK",              km: "· ទំនាប",                   fr: "· SUBSTITUT",                de: "· FALLBACK" },
+  regions_of:          { en: "REGIONS",                 km: "តំបន់",                    fr: "RÉGIONS",                    de: "REGIONEN" },
+  data_loaded_badge:   { en: "REAL-WORLD DATA LOADED",  km: "ទិន្នន័យពិតបានផ្ទុក",       fr: "DONNÉES RÉELLES CHARGÉES",   de: "REALDATEN GELADEN" },
+  mekong_deepdive:     { en: "MEKONG DEEP-DIVE",        km: "វិភាគស៊ីជម្រៅ",             fr: "PLONGÉE MÉKONG",             de: "MEKONG-ANALYSE" },
+  mekong_exit:         { en: "MEKONG — EXIT DEEP-DIVE", km: "មេគង្គ — ចេញ",              fr: "MÉKONG — QUITTER",           de: "MEKONG — BEENDEN" },
+  research_lab_badge:  { en: "RESEARCH LAB",            km: "មន្ទីរពិសោធន៍",             fr: "LABORATOIRE",                de: "FORSCHUNGSLABOR" },
+  discovered_count:    { en: "DISCOVERED",              km: "រកឃើញ",                   fr: "DÉCOUVERT",                  de: "ENTDECKT" },
+  ready_badge:         { en: "READY",                   km: "ត្រៀម",                    fr: "PRÊT",                       de: "BEREIT" },
+  synergy_badge:       { en: "SYNERGY ENGINE",          km: "ម៉ាស៊ីនសមកាល",             fr: "MOTEUR DE SYNERGIE",         de: "SYNERGIE-ENGINE" },
+  synergy_active:      { en: "SYNERGY",                 km: "សមកាល",                   fr: "SYNERGIE",                   de: "SYNERGIE" },
+  active_suffix:       { en: "ACTIVE",                  km: "សកម្ម",                   fr: "ACTIF",                      de: "AKTIV" },
+  cascade_badge:       { en: "CASCADE",                 km: "ការជ្រោះ",                 fr: "CASCADE",                    de: "KASKADE" },
+  what_if_badge:       { en: "WHAT-IF SCENARIOS",       km: "សេណារីយ៉ូ",               fr: "SCÉNARIOS SI",               de: "WAS-WÄRE-WENN" },
+  what_if_active:      { en: "WHAT-IF",                 km: "តើ-បើ",                   fr: "SI",                         de: "WAS-WENN" },
+
+  /* ── GameOverModal ────────────────────────────────────────────────────── */
+  victory_title:       { en: "WORLD SUFFICIENCY ACHIEVED",            km: "សម្រេចភាពគ្រប់គ្រាន់",       fr: "SUFFISANCE MONDIALE ATTEINTE",           de: "WELTVERSORGUNG ERREICHT" },
+  defeat_title:        { en: "INERTIA PREVAILED",                     km: "ភាពអសកម្មឈ្នះ",              fr: "L'INERTIE A PRÉVALU",                    de: "TRÄGHEIT HAT GESIEGT" },
+  sim_year_engine:     { en: "SIMULATION YEAR",                       km: "ឆ្នាំក្លែងបន្លំ",             fr: "ANNÉE DE SIMULATION",                    de: "SIMULATIONSJAHR" },
+  world_game_engine:   { en: "WORLD GAME ENGINE",                     km: "ម៉ាស៊ីន",                    fr: "MOTEUR JEU MONDIAL",                     de: "WELTSPIEL-ENGINE" },
+  planetary_avg:       { en: "PLANETARY AVG",                         km: "មធ្យមភាគ",                   fr: "MOYENNE PLANÉTAIRE",                     de: "PLANET. DURCHSCHN." },
+  final_vitals_report: { en: "FINAL VITAL SIGNS REPORT",              km: "របាយការណ៍ចុងក្រោយ",          fr: "RAPPORT FINAL DES SIGNES VITAUX",         de: "ABSCHLUSSBERICHT VITALZEICHEN" },
+  revolutions_deployed:{ en: "DESIGN SCIENCE REVOLUTIONS DEPLOYED",   km: "បដិវត្តដំណើរការ",             fr: "RÉVOLUTIONS SCIENTIFIQUES DÉPLOYÉES",     de: "WISSENSCHAFTSREVOLUTIONEN EINGESETZT" },
+  skeptics_verdict:    { en: "THE SKEPTIC'S VERDICT",                 km: "សាលក្រមអ្នករិះគន់",          fr: "LE VERDICT DU SCEPTIQUE",                de: "URTEIL DES SKEPTIKERS" },
+  play_again:          { en: "PLAY AGAIN — NEW THEORY",               km: "លេងម្ដងទៀត",                fr: "REJOUER — NOUVELLE THÉORIE",              de: "NOCHMAL — NEUE THEORIE" },
+  try_again:           { en: "TRY AGAIN",                             km: "ព្យាយាមម្ដងទៀត",            fr: "RÉESSAYER",                              de: "NOCHMAL VERSUCHEN" },
+  above_target:        { en: "% ABOVE TARGET",                        km: "% លើសគោលដៅ",               fr: "% AU-DESSUS OBJECTIF",                   de: "% ÜBER ZIEL" },
+  short_of:            { en: "% SHORT",                               km: "% ខ្វះ",                    fr: "% EN DESSOUS",                           de: "% UNTER ZIEL" },
+
+  /* ── SynergyPanel ────────────────────────────────────────────────────── */
+  investment_catalog:  { en: "INVESTMENT CATALOG",        km: "បញ្ជីការវិនិយោគ",          fr: "CATALOGUE D'INVESTISSEMENT",       de: "INVESTITIONSKATALOG" },
+  programs_active_lbl: { en: "PROGRAMS ACTIVE",           km: "កម្មវិធីសកម្ម",            fr: "PROGRAMMES ACTIFS",               de: "PROGRAMME AKTIV" },
+  innovation_budget:   { en: "INNOVATION BUDGET",         km: "ថវិកាច្នៃប្រតិដ្ឋ",         fr: "BUDGET D'INNOVATION",             de: "INNOVATIONSBUDGET" },
+  tipping_point:       { en: "TIPPING POINT",             km: "ចំណុចផ្លាស់ប្ដូរ",          fr: "POINT DE BASCULEMENT",            de: "KIPPPUNKT" },
+  cascade_active_lbl:  { en: "CASCADE ACTIVE",            km: "ការជ្រោះសកម្ម",            fr: "CASCADE ACTIVE",                  de: "KASKADE AKTIV" },
+  effects_timeline:    { en: "EFFECTS TIMELINE",           km: "ពេលវេលាផលប៉ះពាល់",         fr: "CALENDRIER DES EFFETS",           de: "EFFEKTZEITLINIE" },
+  cross_sector_combos: { en: "CROSS-SECTOR COMBOS",       km: "ការរួមផ្សំអន្តរវិស័យ",       fr: "COMBINAISONS INTERSECTORIELLES",  de: "SEKTOR-KOMBOS" },
+  active_boosts_lbl:   { en: "ACTIVE BOOSTS",             km: "ការជំរុញសកម្ម",            fr: "AMPLIFICATIONS ACTIVES",          de: "AKTIVE VERSTÄRKUNGEN" },
+  queued_effects_lbl:  { en: "QUEUED EFFECTS",            km: "ផលប៉ះពាល់រង់ចាំ",           fr: "EFFETS EN ATTENTE",               de: "WARTENDE EFFEKTE" },
+  invest_now:          { en: "INVEST",                    km: "វិនិយោគ",                  fr: "INVESTIR",                        de: "INVESTIEREN" },
+  insufficient_budget: { en: "INSUFFICIENT BUDGET",       km: "ថវិកាមិនគ្រប់",             fr: "BUDGET INSUFFISANT",              de: "BUDGET UNZUREICHEND" },
+  awaiting_investment: { en: "awaiting first investment", km: "រង់ចាំការវិនិយោគ",          fr: "en attente d'investissement",     de: "auf Investition wartend" },
+  all_effects_fired:   { en: "All delayed effects have fired.", km: "ផលប៉ះពាល់ទាំងអស់បានដំណើរការ", fr: "Tous les effets différés déclenchés.", de: "Alle verzögerten Effekte ausgelöst." },
+  invest_to_start:     { en: "Invest in a program to start the queue. Delayed effects fire as simulation advances.", km: "វិនិយោគដើម្បីចាប់ផ្ដើម", fr: "Investissez pour démarrer la file.", de: "In ein Programm investieren, um zu starten." },
+  active_invested_lbl: { en: "ACTIVE · INVESTED",         km: "សកម្ម · បានវិនិយោគ",       fr: "ACTIF · INVESTI",                 de: "AKTIV · INVESTIERT" },
+  ephem_tipping_lbl:   { en: "EPHEMERALIZATION TIPPING POINT", km: "ចំណុចផ្លាស់ប្ដូរ",   fr: "POINT DE BASCULEMENT ÉPHÉMÉRALISATION", de: "EPHEMERALISIERUNGS-KIPPPUNKT" },
+  ephem_cascade_lbl:   { en: "EPHEMERALIZATION CASCADE ACTIVE — ALL VITALS +8%", km: "ការជ្រោះ — សញ្ញាទាំងអស់ +8%", fr: "CASCADE ACTIVE — TOUS VITAUX +8%", de: "KASKADE AKTIV — ALLE VITALWERTE +8%" },
+  ephem_desc_lbl:      { en: "Invest across sectors to unlock compounding cross-sector bonuses. When score reaches 100, a global tipping point fires.", km: "វិនិយោគដើម្បីបើកការរួមផ្សំ", fr: "Investissez dans tous les secteurs pour débloquer des bonus croisés.", de: "Sektorübergreifend investieren, um Boni freizuschalten." },
+  pts_suffix:          { en: "pts",                       km: "ពិន្ទុ",                   fr: "pts",                             de: "Pkt" },
+  left_label:          { en: "left",                      km: "នៅ",                       fr: "restant",                         de: "übrig" },
+  fires_label:         { en: "fires",                     km: "ចេញ",                      fr: "déclenche",                      de: "löst aus" },
+  fired_label:         { en: "FIRED",                     km: "ដំណើរការ",                 fr: "DÉCLENCHÉ",                      de: "AUSGELÖST" },
+  fires_tilde:         { en: "FIRES ~",                   km: "ចេញ~",                     fr: "DÉCLENCHE ~",                    de: "LÖST AUS ~" },
+
+  /* ── ResearchLab ─────────────────────────────────────────────────────── */
+  unlock_criteria:     { en: "UNLOCK CRITERIA",           km: "លក្ខណៈបើក",               fr: "CRITÈRES DE DÉVERROUILLAGE",     de: "FREISCHALTKRITER." },
+  global_impact:       { en: "GLOBAL IMPACT",             km: "ផលប៉ះពាល់សកល",            fr: "IMPACT MONDIAL",                 de: "GLOBALE AUSWIRKUNG" },
+  efficiency_label:    { en: "EFFICIENCY",                km: "ប្រសិទ្ធភាព",              fr: "EFFICACITÉ",                     de: "EFFIZIENZ" },
+  extraction_label:    { en: "EXTRACTION",                km: "ការទាញ",                  fr: "EXTRACTION",                     de: "EXTRAKTION" },
+  ephem_badge:         { en: "EPHEMERALIZATION",          km: "ប្រើប្រាស់ល្អ",            fr: "ÉPHÉMÉRALISATION",               de: "EPHEMERALISIERUNG" },
+  legacy_blocked:      { en: "LEGACY TECH — BLOCKED",     km: "បច្ចេកវិទ្យាចាស់ — ទប់ស្កាត់", fr: "TECH HÉRITÉE — BLOQUÉ",        de: "ALTTECHNOLOGIE — GESPERRT" },
+  origin_label:        { en: "ORIGIN",                    km: "ប្រភព",                   fr: "ORIGINE",                        de: "URSPRUNG" },
+  discover_now:        { en: "DISCOVER NOW",              km: "រកឃើញឥឡូវ",              fr: "DÉCOUVRIR MAINTENANT",           de: "JETZT ENTDECKEN" },
+  criteria_not_met:    { en: "CRITERIA NOT MET",          km: "លក្ខណៈមិនបំពេញ",           fr: "CRITÈRES NON ATTEINTS",          de: "KRITERIEN NICHT ERFÜLLT" },
+  learn_more_btn:      { en: "LEARN MORE",                km: "ស្វែងយល់ទៀត",             fr: "EN SAVOIR PLUS",                 de: "MEHR ERFAHREN" },
+  discovered_badge:    { en: "DISCOVERED",               km: "រកឃើញ",                   fr: "DÉCOUVERT",                      de: "ENTDECKT" },
+  ready_discover:      { en: "READY",                     km: "ត្រៀម",                    fr: "PRÊT",                           de: "BEREIT" },
+
+  /* ── ScenarioBuilder ────────────────────────────────────────────────────*/
+  deployed_label:      { en: "DEPLOYED",  km: "ដំណើរការ",  fr: "DÉPLOYÉ",  de: "EINGESETZT" },
+  pending_label:       { en: "PENDING",   km: "រង់ចាំ",    fr: "EN ATTENTE", de: "AUSSTEHEND" },
+  add_btn:             { en: "+ ADD",     km: "+ បន្ថែម",   fr: "+ AJOUTER",  de: "+ HINZUFÜGEN" },
+  scenario_active_btn: { en: "ACTIVE ✓", km: "សកម្ម ✓",   fr: "ACTIF ✓",   de: "AKTIV ✓" },
+  hide_details:        { en: "HIDE DETAILS",          km: "លាក់",         fr: "MASQUER",                de: "AUSBLENDEN" },
+  view_breakthroughs:  { en: "VIEW BREAKTHROUGHS",    km: "មើលដំណឹង",    fr: "VOIR LES PERCÉES",       de: "DURCHBRÜCHE ANZEIGEN" },
+  custom_theory_lbl:   { en: "CUSTOM THEORY",         km: "ទ្រឹស្ដីផ្ទាល់", fr: "THÉORIE PERSONNALISÉE", de: "EIGENE THEORIE" },
+  add_breakthrough:    { en: "ADD BREAKTHROUGH",      km: "បន្ថែមការរកឃើញ", fr: "AJOUTER PERCÉE",      de: "DURCHBRUCH HINZUFÜGEN" },
+  no_custom_bts:          { en: "No custom breakthroughs yet. Add one to build your theory.", km: "គ្មានការរកឃើញផ្ទាល់ខ្លួន", fr: "Aucune percée personnalisée. Ajoutez-en une.", de: "Keine eigenen Durchbrüche. Einen hinzufügen." },
+
+  /* ── ResearchLab main panel ──────────────────────────────────────────────*/
+  research_lab_section:   { en: "DESIGN SCIENCE RESEARCH LAB", km: "មន្ទីរពិសោធន៍", fr: "LABORATOIRE DES SCIENCES DE CONCEPTION", de: "DESIGNWISSENSCHAFTSLABOR" },
+  cumulative_extraction:  { en: "CUMULATIVE EXTRACTION REDUCTION", km: "ការកាត់បន្ថយការទាញ", fr: "RÉDUCTION CUMULATIVE D'EXTRACTION", de: "KUMULAT. EXTRAKTIONSREDUZIERUNG" },
 };
 
 /**
@@ -114,4 +241,22 @@ export function ui(key, lang = "en") {
   const entry = uiStrings[key];
   if (!entry) return key;
   return entry[lang] ?? entry.en ?? key;
+}
+
+/**
+ * Returns the localised label for a vital sign key
+ * (energy | food | water | education | health | biodiversity).
+ */
+const VITAL_KEY_MAP = {
+  energy:      "vital_clean_energy",
+  food:        "vital_food_security",
+  water:       "vital_clean_water",
+  education:   "vital_education_long",
+  health:      "vital_global_health",
+  biodiversity:"vital_biodiversity_l",
+};
+export function vitalLabel(vital, lang = "en") {
+  const key = VITAL_KEY_MAP[vital];
+  if (!key) return vital;
+  return ui(key, lang);
 }
