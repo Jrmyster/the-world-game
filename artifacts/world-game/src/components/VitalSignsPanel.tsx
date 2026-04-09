@@ -1,17 +1,21 @@
 import { type VitalSigns } from "@/data/worldGameData";
 import { Zap, Wheat, Droplets, BookOpen, Heart, Leaf } from "lucide-react";
+import { ui } from "@/translations";
+
+type Lang = 'en' | 'km' | 'fr' | 'de';
 
 interface VitalSignsPanelProps {
   vitals: VitalSigns;
   baseline: VitalSigns;
   year: number;
+  language?: Lang;
 }
 
 const VITALS_CONFIG = [
   {
     key: "energy" as keyof VitalSigns,
-    label: "Clean Energy",
-    unit: "% of needs",
+    labelKey: "clean_energy",
+    unitKey: "of_needs",
     icon: Zap,
     color: "cyan",
     description: "Renewable energy as % of global energy demand",
@@ -20,8 +24,8 @@ const VITALS_CONFIG = [
   },
   {
     key: "food" as keyof VitalSigns,
-    label: "Food Security",
-    unit: "% pop. fed",
+    labelKey: "food_security",
+    unitKey: "pop_fed",
     icon: Wheat,
     color: "amber",
     description: "Population with access to adequate caloric nutrition",
@@ -30,8 +34,8 @@ const VITALS_CONFIG = [
   },
   {
     key: "water" as keyof VitalSigns,
-    label: "Clean Water",
-    unit: "% access",
+    labelKey: "clean_water",
+    unitKey: "pct_access",
     icon: Droplets,
     color: "cyan",
     description: "Population with access to safe drinking water",
@@ -40,8 +44,8 @@ const VITALS_CONFIG = [
   },
   {
     key: "education" as keyof VitalSigns,
-    label: "Education",
-    unit: "% literate",
+    labelKey: "education",
+    unitKey: "pct_literate",
     icon: BookOpen,
     color: "amber",
     description: "Global literacy and basic education index",
@@ -50,8 +54,8 @@ const VITALS_CONFIG = [
   },
   {
     key: "health" as keyof VitalSigns,
-    label: "Global Health",
-    unit: "HDI health",
+    labelKey: "global_health",
+    unitKey: "hdi_health",
     icon: Heart,
     color: "cyan",
     description: "Composite health and life expectancy index",
@@ -60,8 +64,8 @@ const VITALS_CONFIG = [
   },
   {
     key: "biodiversity" as keyof VitalSigns,
-    label: "Biodiversity",
-    unit: "ecosystem",
+    labelKey: "biodiversity",
+    unitKey: "ecosystem",
     icon: Leaf,
     color: "amber",
     description: "Planetary ecosystem health and species diversity index",
@@ -118,11 +122,10 @@ function VitalBar({ value, baseline, critical, good, color }: {
   );
 }
 
-export default function VitalSignsPanel({ vitals, baseline, year }: VitalSignsPanelProps) {
+export default function VitalSignsPanel({ vitals, baseline, year, language = 'en' }: VitalSignsPanelProps) {
   const overallScore = Math.round(
     Object.values(vitals).reduce((sum, v) => sum + v, 0) / Object.values(vitals).length
   );
-
   const overallBaseline = Math.round(
     Object.values(baseline).reduce((sum, v) => sum + v, 0) / Object.values(baseline).length
   );
@@ -131,8 +134,10 @@ export default function VitalSignsPanel({ vitals, baseline, year }: VitalSignsPa
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="hud-text text-cyan text-sm">GLOBAL VITAL SIGNS</h2>
-          <p className="hud-text text-muted-foreground text-[0.6rem]">SPACESHIP EARTH — YEAR {year}</p>
+          <h2 className="hud-text text-cyan text-sm">{ui("global_vital_signs", language)}</h2>
+          <p className="hud-text text-muted-foreground text-[0.6rem]">
+            {ui("spaceship_earth", language)} — {ui("year_label", language)} {year}
+          </p>
         </div>
         <div className="text-right">
           <div
@@ -142,7 +147,7 @@ export default function VitalSignsPanel({ vitals, baseline, year }: VitalSignsPa
             {overallScore}
           </div>
           <div className="hud-text text-muted-foreground text-[0.6rem]">
-            OVERALL / {overallBaseline} BASE
+            {ui("overall", language)} / {overallBaseline} {ui("base", language)}
           </div>
         </div>
       </div>
@@ -158,8 +163,12 @@ export default function VitalSignsPanel({ vitals, baseline, year }: VitalSignsPa
             <div key={cfg.key} className="space-y-1">
               <div className="flex items-center gap-2">
                 <Icon size={12} style={{ color }} />
-                <span className="hud-text" style={{ color }}>{cfg.label}</span>
-                <span className="hud-text text-muted-foreground ml-auto">{cfg.unit}</span>
+                <span className="hud-text" style={{ color, fontSize: language === 'km' ? "0.65rem" : undefined }}>
+                  {ui(cfg.labelKey, language)}
+                </span>
+                <span className="hud-text text-muted-foreground ml-auto text-[0.58rem]">
+                  {ui(cfg.unitKey, language)}
+                </span>
               </div>
               <VitalBar
                 value={val}
@@ -176,13 +185,13 @@ export default function VitalSignsPanel({ vitals, baseline, year }: VitalSignsPa
       <div className="mt-3 pt-3 border-t border-border">
         <div className="grid grid-cols-2 gap-2">
           <div className="panel-border rounded p-2 text-center">
-            <div className="hud-text text-muted-foreground text-[0.6rem]">POPULATION MET</div>
+            <div className="hud-text text-muted-foreground text-[0.6rem]">{ui("population_met", language)}</div>
             <div className="hud-text text-cyan text-sm mt-0.5">
               {Math.round(vitals.food * 82).toLocaleString()}M
             </div>
           </div>
           <div className="panel-border rounded p-2 text-center">
-            <div className="hud-text text-muted-foreground text-[0.6rem]">UNMET NEEDS</div>
+            <div className="hud-text text-muted-foreground text-[0.6rem]">{ui("unmet_needs", language)}</div>
             <div className="hud-text text-amber text-sm mt-0.5">
               {Math.round((100 - vitals.food) * 82).toLocaleString()}M
             </div>

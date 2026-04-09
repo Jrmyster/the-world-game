@@ -401,7 +401,10 @@ export default function WorldGamePage() {
   const isSolarpunk = singularityState === "great_transition";
 
   // ── Mission-Control Section Header ────────────────────────────────────────
-  function SectionHeader({ num, code, en, km }: { num: string; code: string; en: string; km: string }) {
+  function SectionHeader({ num, code, en, km, fr: frText }: { num: string; code: string; en: string; km: string; fr?: string }) {
+    const isNonLatin = isKhmer === 'km';
+    const primary   = isKhmer === 'km' ? km : isKhmer === 'fr' ? (frText ?? en) : en;
+    const secondary = isKhmer === 'km' ? en : isKhmer === 'fr' ? km : km;
     return (
       <div className="mb-10">
         {/* Top rule — full-bleed (ignores parent px-8 padding) */}
@@ -428,26 +431,26 @@ export default function WorldGamePage() {
           </div>
           {/* Primary title */}
           <div
-            className="font-mono font-black tracking-[0.12em] leading-none"
+            className="font-mono font-black leading-none"
             style={{
-              fontSize: isKhmer === 'km' ? "1.4rem" : "1.75rem",
-              color: isKhmer === 'km' ? "hsl(185,40%,42%)" : "hsl(185,90%,60%)",
-              letterSpacing: isKhmer === 'km' ? "0.05em" : "0.12em",
-              textShadow: isKhmer === 'km' ? "none" : "0 0 40px hsl(185,90%,50%,0.25)",
+              fontSize: isNonLatin ? "1.4rem" : "1.75rem",
+              color: isNonLatin ? "hsl(185,40%,42%)" : "hsl(185,90%,60%)",
+              letterSpacing: isNonLatin ? "0.05em" : "0.12em",
+              textShadow: isNonLatin ? "none" : "0 0 40px hsl(185,90%,50%,0.25)",
             }}
           >
-            {isKhmer === 'km' ? km : en}
+            {primary}
           </div>
           {/* Secondary title */}
           <div
             className="font-mono tracking-wide mt-1"
             style={{
-              fontSize: isKhmer === 'km' ? "1rem" : "0.9rem",
-              color: isKhmer === 'km' ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
-              letterSpacing: isKhmer === 'km' ? "0.08em" : "0.1em",
+              fontSize: isNonLatin ? "1rem" : "0.9rem",
+              color: isNonLatin ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
+              letterSpacing: isNonLatin ? "0.08em" : "0.1em",
             }}
           >
-            {isKhmer === 'km' ? en : km}
+            {secondary}
           </div>
         </div>
         {/* Bottom rule */}
@@ -689,9 +692,10 @@ export default function WorldGamePage() {
           code="METRIC-V"
           en="PLANETARY VITAL SIGNS"
           km="សញ្ញាសំខាន់ៗរបស់ភព"
+          fr="SIGNES VITAUX PLANÉTAIRES"
         />
         <div className="px-4 sm:px-8">
-          <VitalGaugesRow vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} />
+          <VitalGaugesRow vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} language={isKhmer} />
         </div>
       </section>
 
@@ -704,6 +708,7 @@ export default function WorldGamePage() {
           code="MAP-D"
           en="DYMAXION PROJECTION"
           km="ការព្យាករណ៍ផែនទី"
+          fr="PROJECTION DYMAXION"
         />
         <div className="px-4 sm:px-8">
         <AnimatePresence mode="wait">
@@ -820,6 +825,7 @@ export default function WorldGamePage() {
           code="RES-A"
           en="RESOURCE ALLOCATION ENGINE"
           km="ម៉ាស៊ីនបែងចែកធនធាន"
+          fr="MOTEUR D'ALLOCATION DES RESSOURCES"
         />
         <div className="px-4 sm:px-8">
           <div
@@ -943,6 +949,7 @@ export default function WorldGamePage() {
           code="ADV-C"
           en="ADVISORY COUNCIL DEBATE"
           km="ក្រុមប្រឹក្សាផ្តល់យោបល់"
+          fr="DÉBAT DU CONSEIL CONSULTATIF"
         />
         <div className="px-4 sm:px-8">
         <AdvisorSidebar

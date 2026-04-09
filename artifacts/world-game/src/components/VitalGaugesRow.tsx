@@ -1,26 +1,30 @@
 /**
  * VitalGaugesRow.tsx
  * Large horizontal "Power Gauge" cards for all 6 Spaceship Earth vital signs.
- * Designed for the new long-scroll layout — full-width, visually prominent.
+ * Fully localised — responds to EN / KM / FR / DE language prop.
  */
 import { motion } from "framer-motion";
 import { Zap, Wheat, Droplets, BookOpen, Heart, Leaf } from "lucide-react";
 import type { VitalSigns } from "@/data/worldGameData";
+import { ui } from "@/translations";
+
+type Lang = 'en' | 'km' | 'fr' | 'de';
 
 interface Props {
   vitals: VitalSigns;
   baseline: VitalSigns;
   year: number;
+  language?: Lang;
 }
 
 const VITALS_CONFIG = [
-  { key: "energy"       as keyof VitalSigns, label: "Clean Energy",   unit: "% of needs",   Icon: Zap,      hue: 185, critical: 30, good: 70  },
-  { key: "food"         as keyof VitalSigns, label: "Food Security",  unit: "% pop. fed",   Icon: Wheat,    hue: 38,  critical: 60, good: 90  },
-  { key: "water"        as keyof VitalSigns, label: "Clean Water",    unit: "% access",     Icon: Droplets, hue: 200, critical: 65, good: 90  },
-  { key: "education"    as keyof VitalSigns, label: "Education",      unit: "% literate",   Icon: BookOpen, hue: 260, critical: 75, good: 95  },
-  { key: "health"       as keyof VitalSigns, label: "Global Health",  unit: "HDI health",   Icon: Heart,    hue: 350, critical: 55, good: 85  },
-  { key: "biodiversity" as keyof VitalSigns, label: "Biodiversity",   unit: "ecosystem",    Icon: Leaf,     hue: 140, critical: 40, good: 75  },
-];
+  { key: "energy"       as keyof VitalSigns, labelKey: "clean_energy",  unitKey: "of_needs",    Icon: Zap,      hue: 185, critical: 30, good: 70  },
+  { key: "food"         as keyof VitalSigns, labelKey: "food_security", unitKey: "pop_fed",     Icon: Wheat,    hue: 38,  critical: 60, good: 90  },
+  { key: "water"        as keyof VitalSigns, labelKey: "clean_water",   unitKey: "pct_access",  Icon: Droplets, hue: 200, critical: 65, good: 90  },
+  { key: "education"    as keyof VitalSigns, labelKey: "education",     unitKey: "pct_literate",Icon: BookOpen, hue: 260, critical: 75, good: 95  },
+  { key: "health"       as keyof VitalSigns, labelKey: "global_health", unitKey: "hdi_health",  Icon: Heart,    hue: 350, critical: 55, good: 85  },
+  { key: "biodiversity" as keyof VitalSigns, labelKey: "biodiversity",  unitKey: "ecosystem",   Icon: Leaf,     hue: 140, critical: 40, good: 75  },
+] as const;
 
 function valueColor(value: number, critical: number, good: number): string {
   if (value < critical) return "hsl(0, 80%, 58%)";
@@ -29,12 +33,13 @@ function valueColor(value: number, critical: number, good: number): string {
 }
 
 function GaugeCard({
-  cfg, value, delta, idx,
+  cfg, value, delta, idx, lang,
 }: {
   cfg: typeof VITALS_CONFIG[number];
   value: number;
   delta: number;
   idx: number;
+  lang: Lang;
 }) {
   const color = valueColor(value, cfg.critical, cfg.good);
   const trackBg = "hsl(220, 22%, 13%)";
@@ -43,6 +48,10 @@ function GaugeCard({
     : value < cfg.good
     ? `linear-gradient(90deg, hsl(38,70%,30%), hsl(38,95%,58%))`
     : `linear-gradient(90deg, hsl(${cfg.hue},60%,28%), hsl(${cfg.hue},75%,52%))`;
+
+  const label = ui(cfg.labelKey, lang);
+  const unit  = ui(cfg.unitKey,  lang);
+  const pts   = ui("pts",        lang);
 
   return (
     <motion.div
@@ -62,11 +71,24 @@ function GaugeCard({
           <cfg.Icon size={22} style={{ color }} />
         </div>
         <div>
-          <div className="font-mono font-bold tracking-wider text-base" style={{ color }}>
-            {cfg.label.toUpperCase()}
+          <div
+            className="font-mono font-bold tracking-wider"
+            style={{
+              color,
+              fontSize: lang === 'km' ? "0.88rem" : "1rem",
+              lineHeight: 1.2,
+            }}
+          >
+            {label}
           </div>
-          <div className="font-mono text-xs tracking-widest" style={{ color: "hsl(185,20%,38%)" }}>
-            {cfg.unit.toUpperCase()}
+          <div
+            className="font-mono tracking-widest"
+            style={{
+              color: "hsl(185,20%,38%)",
+              fontSize: lang === 'km' ? "0.6rem" : "0.7rem",
+            }}
+          >
+            {unit}
           </div>
         </div>
       </div>
@@ -91,12 +113,10 @@ function GaugeCard({
           animate={{ width: `${Math.min(100, value)}%` }}
           transition={{ duration: 0.8, delay: idx * 0.06 + 0.2, ease: "easeOut" }}
         />
-        {/* Critical threshold marker */}
         <div
           className="absolute inset-y-0 w-px opacity-40"
           style={{ left: `${cfg.critical}%`, background: "hsl(0,70%,55%)" }}
         />
-        {/* Good threshold marker */}
         <div
           className="absolute inset-y-0 w-px opacity-40"
           style={{ left: `${cfg.good}%`, background: "hsl(140,70%,50%)" }}
@@ -119,14 +139,14 @@ function GaugeCard({
         >
           {delta >= 0 ? "▲" : "▼"}{" "}
           {Math.abs(delta).toFixed(1)}
-          <span className="text-xs opacity-70">pts</span>
+          <span className="text-xs opacity-70">{pts}</span>
         </div>
       </div>
     </motion.div>
   );
 }
 
-export default function VitalGaugesRow({ vitals, baseline }: Props) {
+export default function VitalGaugesRow({ vitals, baseline, language = 'en' }: Props) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
       {VITALS_CONFIG.map((cfg, idx) => (
@@ -136,6 +156,7 @@ export default function VitalGaugesRow({ vitals, baseline }: Props) {
           value={vitals[cfg.key]}
           delta={vitals[cfg.key] - baseline[cfg.key]}
           idx={idx}
+          lang={language}
         />
       ))}
     </div>
