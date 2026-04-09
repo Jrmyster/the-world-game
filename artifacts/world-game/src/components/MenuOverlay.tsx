@@ -1,8 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Globe, FlaskConical } from "lucide-react";
+import { X, Globe, FlaskConical, FileText } from "lucide-react";
 import buckyPortrait from "@/assets/buckminster-fuller.webp";
 import { useTrans } from "@/context/LanguageContext";
+import type { VitalSigns } from "@/data/worldGameData";
+import type { DiscoveredRevolution } from "@/data/revolutions";
+import ReportCardTemplate from "@/components/ReportCardTemplate";
+import { generatePDF } from "@/utils/generatePDF";
 
 type Lang = 'en' | 'km' | 'fr' | 'de';
 
@@ -13,6 +17,10 @@ interface MenuOverlayProps {
   onGoMap: () => void;
   language?: Lang;
   onLanguageChange?: (l: Lang) => void;
+  vitals?: VitalSigns;
+  finalYear?: number;
+  discoveredRevolutions?: DiscoveredRevolution[];
+  gameResult?: "victory" | "defeat" | null;
 }
 
 const PHILOSOPHY_EN =
@@ -37,8 +45,26 @@ const LINEAGE_THINKERS = [
   { name: "Alfred North Whitehead",  role: "Process Philosophy",      href: "https://en.wikipedia.org/wiki/Alfred_North_Whitehead" },
 ];
 
-export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, language = 'en', onLanguageChange }: MenuOverlayProps) {
+export default function MenuOverlay({
+  open, onClose, onGoResearchLab, onGoMap,
+  language = 'en', onLanguageChange,
+  vitals, finalYear = 2026, discoveredRevolutions = [], gameResult = null,
+}: MenuOverlayProps) {
   const t = useTrans();
+  const [commanderName, setCommanderName] = useState("");
+  const [exporting, setExporting] = useState(false);
+
+  async function handleExport() {
+    setExporting(true);
+    try {
+      await generatePDF("report-card-template-menu", "Spaceship_Earth_Debrief.pdf");
+    } catch (e) {
+      console.error("PDF export failed:", e);
+    } finally {
+      setExporting(false);
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -480,6 +506,69 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, l
                 </button>
               </div>
 
+              {/* ── Export Report Card ─────────────────────────────── */}
+              <div style={{ marginTop: "1.5rem", borderTop: "1px solid hsl(220, 20%, 12%)", paddingTop: "1.25rem" }}>
+                <p className="font-mono tracking-widest" style={{ fontSize: "0.52rem", color: "hsl(185, 40%, 35%)", marginBottom: "0.6rem" }}>
+                  {t("commander_name_label")}
+                </p>
+                <input
+                  type="text"
+                  value={commanderName}
+                  onChange={(e) => setCommanderName(e.target.value)}
+                  placeholder={t("commander_placeholder")}
+                  maxLength={48}
+                  style={{
+                    width: "100%",
+                    background: "hsl(185, 20%, 7%)",
+                    border: "1px solid hsl(185, 40%, 16%)",
+                    borderRadius: 6,
+                    padding: "8px 12px",
+                    color: "hsl(185, 70%, 65%)",
+                    fontFamily: "monospace",
+                    fontSize: "0.72rem",
+                    letterSpacing: "0.06em",
+                    outline: "none",
+                    marginBottom: "0.75rem",
+                    boxSizing: "border-box",
+                  }}
+                />
+                <button
+                  onClick={handleExport}
+                  disabled={exporting || !vitals}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    padding: "11px 16px",
+                    background: "hsl(50, 80%, 50%, 0.1)",
+                    border: "1px solid hsl(50, 70%, 40%, 0.5)",
+                    borderRadius: 8,
+                    color: (exporting || !vitals) ? "hsl(50, 40%, 36%)" : "hsl(50, 90%, 65%)",
+                    cursor: (exporting || !vitals) ? "not-allowed" : "pointer",
+                    fontFamily: "monospace",
+                    fontSize: "0.65rem",
+                    letterSpacing: "0.12em",
+                    transition: "all 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!exporting && vitals) {
+                      (e.currentTarget as HTMLButtonElement).style.background = "hsl(50, 80%, 50%, 0.18)";
+                      (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(50, 80%, 55%)";
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background = "hsl(50, 80%, 50%, 0.1)";
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(50, 70%, 40%, 0.5)";
+                  }}
+                >
+                  <FileText size={13} />
+                  {exporting ? t("generating_pdf") : t("export_report")}
+                  {!vitals && <span style={{ fontSize: "0.52rem", color: "hsl(50, 30%, 40%)", marginLeft: 4 }}>· {language === 'km' ? "ត្រូវការលទ្ធផល" : "play first"}</span>}
+                </button>
+              </div>
+
               {/* Version label */}
               <div style={{ textAlign: "center", marginTop: "1.5rem" }}>
                 <p
@@ -492,6 +581,19 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, l
             </div>
           </motion.div>
         </>
+      )}
+
+      {/* Off-screen PDF template — rendered when vitals are available */}
+      {vitals && (
+        <ReportCardTemplate
+          vitals={vitals}
+          finalYear={finalYear}
+          result={gameResult}
+          discoveredRevolutions={discoveredRevolutions}
+          commanderName={commanderName}
+          lang={language}
+          idOverride="report-card-template-menu"
+        />
       )}
     </AnimatePresence>
   );

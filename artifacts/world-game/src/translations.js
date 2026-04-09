@@ -264,6 +264,13 @@ export const uiStrings = {
   example_cities:           { en: "EXAMPLE CITIES (DEMO)",   km: "ទីក្រុងគំរូ (ការធ្វើតាម)",        fr: "VILLES EXEMPLES (DÉMO)",                de: "BEISPIELSTÄDTE (DEMO)" },
   search_placeholder_live:  { en: "Search any city...",       km: "ស្វែងរកទីក្រុង...",               fr: "Rechercher une ville...",               de: "Stadt suchen..." },
   search_placeholder_demo:  { en: "Search city (e.g. Kampong Chhnang)", km: "ស្វែងរក (ឧ. កំពង់ឆ្នាំង)", fr: "Chercher ville (ex: Phnom Penh)", de: "Stadt suchen (z.B. Phnom Penh)" },
+
+  /* ── PDF Export ────────────────────────────────────────────────────────── */
+  export_report:            { en: "EXPORT REPORT CARD",     km: "ទាញយករបាយការណ៍",              fr: "EXPORTER LE RAPPORT",           de: "BERICHT EXPORTIEREN" },
+  export_report_short:      { en: "EXPORT PDF",             km: "ទាញយក PDF",                   fr: "EXPORT PDF",                    de: "PDF EXPORTIEREN" },
+  generating_pdf:           { en: "GENERATING…",            km: "កំពុងបង្កើត…",                fr: "GÉNÉRATION…",                   de: "WIRD ERSTELLT…" },
+  commander_name_label:     { en: "YOUR NAME (OPTIONAL)",   km: "ឈ្មោះរបស់អ្នក (ជាជម្រើស)",    fr: "VOTRE NOM (FACULTATIF)",        de: "IHR NAME (OPTIONAL)" },
+  commander_placeholder:    { en: "Commander name…",        km: "ឈ្មោះអ្នកបញ្ជា…",             fr: "Nom du commandant…",            de: "Kommandant Name…" },
 };
 
 /**

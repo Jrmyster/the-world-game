@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, AlertTriangle, RotateCcw, Zap, Leaf, Droplets, Sun, Heart, BookOpen } from "lucide-react";
+import { Trophy, AlertTriangle, RotateCcw, Zap, Leaf, Droplets, Sun, Heart, BookOpen, FileText } from "lucide-react";
 import type { VitalSigns } from "@/data/worldGameData";
 import type { DiscoveredRevolution } from "@/data/revolutions";
 import { REVOLUTION_CATALOG } from "@/data/revolutions";
 import { useTrans, useLanguage } from "@/context/LanguageContext";
 import { vitalLabel } from "@/translations";
+import ReportCardTemplate from "@/components/ReportCardTemplate";
+import { generatePDF } from "@/utils/generatePDF";
 
 export type GameResult = "victory" | "defeat" | null;
 
@@ -87,6 +89,19 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
   const t = useTrans();
   const lang = useLanguage();
   const isVictory = result === "victory";
+  const [commanderName, setCommanderName] = useState("");
+  const [exporting, setExporting] = useState(false);
+
+  async function handleExport() {
+    setExporting(true);
+    try {
+      await generatePDF("report-card-template", "Spaceship_Earth_Debrief.pdf");
+    } catch (e) {
+      console.error("PDF export failed:", e);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const failingVitals = VITAL_ICONS.filter((v) => vitals[v.key] < WIN_THRESHOLD);
   const shortestFailing = failingVitals.sort((a, b) => vitals[a.key] - vitals[b.key]);
@@ -315,25 +330,75 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
               </motion.div>
             </div>
 
-            {/* ── Action button ───────────────────────────────────── */}
-            <div className="px-8 pb-8 flex items-center justify-center gap-4">
+            {/* ── Commander name input ─────────────────────────── */}
+            <div className="px-8 pb-4">
+              <div className="font-mono text-[0.58rem] tracking-widest mb-2" style={{ color: "hsl(185, 40%, 38%)" }}>
+                {t("commander_name_label")}
+              </div>
+              <input
+                type="text"
+                value={commanderName}
+                onChange={(e) => setCommanderName(e.target.value)}
+                placeholder={t("commander_placeholder")}
+                maxLength={48}
+                className="w-full font-mono text-[0.75rem] px-3 py-2 rounded-lg outline-none"
+                style={{
+                  background: "hsl(185, 20%, 8%)",
+                  border: "1px solid hsl(185, 40%, 18%)",
+                  color: "hsl(185, 70%, 70%)",
+                  letterSpacing: "0.06em",
+                }}
+              />
+            </div>
+
+            {/* ── Action buttons ───────────────────────────────────── */}
+            <div className="px-8 pb-8 flex items-center justify-center gap-3 flex-wrap">
               <motion.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={onReset}
-                className="flex items-center gap-2.5 px-8 py-3 rounded-xl font-mono text-[0.75rem] tracking-widest transition-all"
+                className="flex items-center gap-2.5 px-6 py-3 rounded-xl font-mono text-[0.72rem] tracking-widest transition-all"
                 style={{
                   background: isVictory ? "hsl(185, 90%, 50%, 0.14)" : "hsl(0, 60%, 40%, 0.14)",
                   border: isVictory ? "1px solid hsl(185, 90%, 50%, 0.5)" : "1px solid hsl(0, 60%, 40%, 0.5)",
                   color: isVictory ? "hsl(185, 90%, 65%)" : "hsl(0, 60%, 62%)",
                 }}
               >
-                <RotateCcw size={15} />
+                <RotateCcw size={14} />
                 {isVictory ? t("play_again") : t("try_again")}
+              </motion.button>
+
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={handleExport}
+                disabled={exporting}
+                className="flex items-center gap-2.5 px-6 py-3 rounded-xl font-mono text-[0.72rem] tracking-widest transition-all"
+                style={{
+                  background: "hsl(50, 90%, 50%, 0.12)",
+                  border: "1px solid hsl(50, 80%, 50%, 0.45)",
+                  color: exporting ? "hsl(50, 60%, 40%)" : "hsl(50, 90%, 68%)",
+                  cursor: exporting ? "wait" : "pointer",
+                }}
+              >
+                <FileText size={14} />
+                {exporting ? t("generating_pdf") : t("export_report")}
               </motion.button>
             </div>
           </motion.div>
         </motion.div>
+      )}
+
+      {/* Off-screen PDF template — always in DOM so html2canvas can capture it */}
+      {result && (
+        <ReportCardTemplate
+          vitals={vitals}
+          finalYear={finalYear}
+          result={result}
+          discoveredRevolutions={discoveredRevolutions}
+          commanderName={commanderName}
+          lang={lang as "en" | "km" | "fr" | "de"}
+        />
       )}
     </AnimatePresence>
   );

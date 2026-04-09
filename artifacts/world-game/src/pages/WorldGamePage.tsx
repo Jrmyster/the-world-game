@@ -1016,6 +1016,10 @@ export default function WorldGamePage() {
             document.getElementById("section-analysis")?.scrollIntoView({ behavior: "smooth", block: "start" });
           }, 80);
         }}
+        vitals={singularityBoostedVitals}
+        finalYear={currentYear}
+        discoveredRevolutions={discoveredRevolutions}
+        gameResult={gameResult}
       />
 
       {/* Credits Footer */}
