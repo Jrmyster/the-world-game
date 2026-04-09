@@ -71,6 +71,7 @@ export default function WorldGamePage() {
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
+  const [isKhmer, setIsKhmer] = useState(false);
   const [localFocus, setLocalFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
   const [singularityState, setSingularityState] = useState<SingularityState>("none");
@@ -388,6 +389,65 @@ export default function WorldGamePage() {
 
   const isSolarpunk = singularityState === "great_transition";
 
+  // ── Mission-Control Section Header ────────────────────────────────────────
+  function SectionHeader({ num, code, en, km }: { num: string; code: string; en: string; km: string }) {
+    return (
+      <div className="mb-10">
+        {/* Top rule — full-bleed (ignores parent px-8 padding) */}
+        <div
+          className="w-full h-px mb-6"
+          style={{ background: "linear-gradient(to right, hsl(185,90%,50%,0.35) 0%, hsl(185,90%,50%,0.08) 60%, transparent 100%)" }}
+        />
+        {/* Content — padded */}
+        <div className="px-4 sm:px-8">
+          {/* Section code badge */}
+          <div className="flex items-center gap-3 mb-2">
+            <span
+              className="font-mono text-[0.55rem] tracking-[0.22em] px-2 py-0.5 rounded"
+              style={{ color: "hsl(185,50%,38%)", background: "hsl(185,90%,50%,0.06)", border: "1px solid hsl(185,90%,50%,0.15)" }}
+            >
+              SECTION {num}
+            </span>
+            <span
+              className="font-mono text-[0.62rem] tracking-[0.18em] font-bold"
+              style={{ color: "hsl(185,70%,45%)" }}
+            >
+              [{code}]
+            </span>
+          </div>
+          {/* Primary title */}
+          <div
+            className="font-mono font-black tracking-[0.12em] leading-none"
+            style={{
+              fontSize: isKhmer ? "1.4rem" : "1.75rem",
+              color: isKhmer ? "hsl(185,40%,42%)" : "hsl(185,90%,60%)",
+              letterSpacing: isKhmer ? "0.05em" : "0.12em",
+              textShadow: isKhmer ? "none" : "0 0 40px hsl(185,90%,50%,0.25)",
+            }}
+          >
+            {isKhmer ? km : en}
+          </div>
+          {/* Secondary title */}
+          <div
+            className="font-mono tracking-wide mt-1"
+            style={{
+              fontSize: isKhmer ? "1rem" : "0.9rem",
+              color: isKhmer ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
+              letterSpacing: isKhmer ? "0.08em" : "0.1em",
+            }}
+          >
+            {isKhmer ? en : km}
+          </div>
+        </div>
+        {/* Bottom rule */}
+        <div
+          className="w-full h-px mt-6"
+          style={{ background: "linear-gradient(to right, hsl(185,90%,50%,0.12) 0%, transparent 80%)" }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={`bg-background text-foreground overflow-x-hidden${isSolarpunk ? " solarpunk-mode" : ""}`}>
       {/* Scan line overlay */}
@@ -584,26 +644,52 @@ export default function WorldGamePage() {
           )}
         </button>
 
+        {/* Language toggle — controls all bilingual section headers */}
+        <div className="ml-auto flex items-center gap-1.5 pl-3" style={{ borderLeft: "1px solid hsl(220,15%,14%)" }}>
+          <span className="font-mono text-[0.48rem] tracking-widest" style={{ color: "hsl(185,20%,30%)" }}>LANG</span>
+          {[{ value: false, label: "EN" }, { value: true, label: "ខ្មែរ" }].map(({ value, label }) => (
+            <button
+              key={label}
+              onClick={() => setIsKhmer(value)}
+              className="font-mono text-[0.55rem] px-2 py-0.5 rounded transition-all"
+              style={{
+                background: isKhmer === value ? "hsl(185,60%,12%)" : "transparent",
+                border: `1px solid ${isKhmer === value ? "hsl(185,60%,32%)" : "hsl(220,15%,18%)"}`,
+                color: isKhmer === value ? "hsl(185,90%,65%)" : "hsl(220,10%,32%)",
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════ */}
       {/* SECTION 1 — Spaceship Earth Vital Signs                         */}
       {/* ══════════════════════════════════════════════════════════════════ */}
-      <section className="px-4 sm:px-8 py-16">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
-          <span className="font-mono text-xs tracking-widest" style={{ color: "hsl(185,50%,35%)" }}>
-            SPACESHIP EARTH — GLOBAL VITAL SIGNS · {currentYear}
-          </span>
-          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
+      <section className="pt-20 pb-4">
+        <SectionHeader
+          num="01"
+          code="METRIC-V"
+          en="PLANETARY VITAL SIGNS"
+          km="សញ្ញាសំខាន់ៗរបស់ភព"
+        />
+        <div className="px-4 sm:px-8">
+          <VitalGaugesRow vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} />
         </div>
-        <VitalGaugesRow vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} />
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════ */}
       {/* SECTION 2 — Dymaxion World Map Centerpiece                      */}
       {/* ══════════════════════════════════════════════════════════════════ */}
-      <section className="px-4 sm:px-8 pb-16">
+      <section className="pb-16 pt-20">
+        <SectionHeader
+          num="02"
+          code="MAP-D"
+          en="DYMAXION PROJECTION"
+          km="ការព្យាករណ៍ផែនទី"
+        />
+        <div className="px-4 sm:px-8">
         <AnimatePresence mode="wait">
           {deepDiveMode ? (
             <motion.div
@@ -680,29 +766,31 @@ export default function WorldGamePage() {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>{/* end px-8 wrapper */}
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════ */}
-      {/* SECTION 3 — Resource Allocation (2-column grid)                  */}
+      {/* SECTION 3 — Resource Allocation                                  */}
       {/* ══════════════════════════════════════════════════════════════════ */}
-      <section className="px-4 sm:px-8 pb-16">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
-          <span className="font-mono text-xs tracking-widest" style={{ color: "hsl(185,50%,35%)" }}>
-            RESOURCE ALLOCATION — DESIGN SCIENCE ENGINE
-          </span>
-          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
-        </div>
-        <div
-          className="rounded-2xl p-6 sm:p-8"
-          style={{ background: "hsl(220,22%,7%)", border: "1px solid hsl(185,40%,14%)", boxShadow: "0 4px 32px hsl(185 90% 45% / 0.04)" }}
-        >
-          <ResourceAllocator
-            allocation={allocation}
-            onChange={handleAllocationChange}
-            locked={isPlaying || gameResult !== null}
-            wide
-          />
+      <section className="pb-16 pt-20">
+        <SectionHeader
+          num="03"
+          code="RES-A"
+          en="RESOURCE ALLOCATION ENGINE"
+          km="ម៉ាស៊ីនបែងចែកធនធាន"
+        />
+        <div className="px-4 sm:px-8">
+          <div
+            className="rounded-2xl p-6 sm:p-8"
+            style={{ background: "hsl(220,22%,7%)", border: "1px solid hsl(185,40%,14%)", boxShadow: "0 4px 32px hsl(185 90% 45% / 0.04)" }}
+          >
+            <ResourceAllocator
+              allocation={allocation}
+              onChange={handleAllocationChange}
+              locked={isPlaying || gameResult !== null}
+              wide
+            />
+          </div>
         </div>
       </section>
 
@@ -805,21 +893,23 @@ export default function WorldGamePage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════ */}
-      {/* SECTION 6 — Advisor Tri-Panel (Bucky · Cohesion · Skeptic)       */}
+      {/* SECTION 4 (ADV-C) — Advisory Council Tri-Panel                   */}
       {/* ══════════════════════════════════════════════════════════════════ */}
-      <section className="px-4 sm:px-8 pb-20">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
-          <span className="font-mono text-xs tracking-widest" style={{ color: "hsl(185,50%,35%)" }}>
-            ADVISOR COUNCIL — BUCKY · THE STUDENT · THE SKEPTIC
-          </span>
-          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
-        </div>
+      <section className="pb-20 pt-20">
+        <SectionHeader
+          num="04"
+          code="ADV-C"
+          en="ADVISORY COUNCIL DEBATE"
+          km="ក្រុមប្រឹក្សាផ្តល់យោបល់"
+        />
+        <div className="px-4 sm:px-8">
         <AdvisorSidebar
           vitals={singularityBoostedVitals}
           discoveredRevolutions={discoveredRevolutions}
           activeInvestments={activeInvestments}
           allocation={allocation}
+          isKhmer={isKhmer}
+          onKhmerChange={setIsKhmer}
           mobileOpen={sidebarOpen}
           onMobileClose={() => setSidebarOpen(false)}
           localFocus={localFocus}
@@ -827,6 +917,7 @@ export default function WorldGamePage() {
           singularityState={singularityState}
           horizontal
         />
+        </div>{/* end px-8 wrapper */}
       </section>
 
       {/* Debate Modal — intercepts DISCOVER NOW */}

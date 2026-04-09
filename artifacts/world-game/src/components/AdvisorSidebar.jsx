@@ -697,8 +697,12 @@ export default function AdvisorSidebar({
   cohesion = 0,
   singularityState = "none",
   horizontal = false,
+  isKhmer: isKhmerProp = undefined,
+  onKhmerChange = undefined,
 }) {
-  const [isKhmer, setIsKhmer] = useState(false);
+  const [isKhmerInternal, setIsKhmerInternal] = useState(false);
+  const isKhmer = isKhmerProp !== undefined ? isKhmerProp : isKhmerInternal;
+  const setIsKhmer = onKhmerChange !== undefined ? onKhmerChange : setIsKhmerInternal;
   const [buckyInsightDismissed, setBuckyInsightDismissed] = useState(null);
   const [skepticChallengeDismissed, setSkepticChallengeDismissed] = useState(null);
   const [lastRevCount, setLastRevCount] = useState(0);
