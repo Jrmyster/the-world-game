@@ -33,9 +33,10 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 A modern replica of Buckminster Fuller's "World Game" — a mission-control-style web application for managing global resources to meet the needs of 100% of humanity.
 
 **Features:**
+- **Long-scroll layout** (post-overhaul): Sticky HUD header → status badges → 6-vital Power Gauges row → full-width Dymaxion map (62vh) → 2-column resource sliders → analysis tabs → Fuller/Climate panels → 3-column Advisor tri-panel (Bucky | Cohesion | Skeptic) → footer
 - Interactive world map (D3.js + Natural Earth projection) with heatmap overlays: Population, Energy, Water, Food, Temperature, Air Quality
-- Global Vital Signs dashboard: Clean Energy, Food Security, Clean Water, Education, Health, Biodiversity
-- Resource Allocation Engine: 7 sliders (Renewable Energy, Food Distribution, Water Infrastructure, Education, Healthcare, Disarmament Fund, R&D/Ephemeralization)
+- Global Vital Signs: 6 large "Power Gauge" cards (3×2 grid) with 56px numbers, gradient progress bars, threshold markers, and baseline delta
+- Resource Allocation Engine: 7 sliders in 2-column grid (Renewable Energy, Food Distribution, Water Infrastructure, Education, Healthcare, Disarmament Fund, R&D/Ephemeralization)
 - Trends Engine: Recharts line charts showing 2026–2050 simulation projections
 - Fuller Principles panel: Spaceship Earth, Ephemeralization, Synergy, Design Science — each with a live score
 - Simulation: Play/Pause/Reset with configurable speed (0.5×–4×)

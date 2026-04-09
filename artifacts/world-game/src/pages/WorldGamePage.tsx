@@ -1,11 +1,9 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { GitBranch, Waves, FlaskConical, Microscope, PanelRight, MapPin, Globe } from "lucide-react";
+import { GitBranch, Waves, FlaskConical, Microscope, MapPin, Globe } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
 import MekongDeepDive from "@/components/MekongDeepDive";
 import WorldMap, { type OverlayType, type RipplePoint } from "@/components/WorldMap";
-import VitalSignsPanel from "@/components/VitalSignsPanel";
 import ResourceAllocator from "@/components/ResourceAllocator";
 import TrendsEngine from "@/components/TrendsEngine";
 import FullerPrinciplesPanel from "@/components/FullerPrinciplesPanel";
@@ -17,6 +15,7 @@ import EnergyEconomicsPanel from "@/components/EnergyEconomicsPanel";
 import SynergyPanel from "@/components/SynergyPanel";
 import ResearchLab from "@/components/ResearchLab";
 import AdvisorSidebar from "@/components/AdvisorSidebar";
+import VitalGaugesRow from "@/components/VitalGaugesRow";
 import DebateModal from "@/components/DebateModal";
 import GameOverModal, { type GameResult, WIN_THRESHOLD } from "@/components/GameOverModal";
 import SingularityModal from "@/components/SingularityModal";
@@ -428,13 +427,8 @@ export default function WorldGamePage() {
         />
       )}
 
-      {/* ── Dashboard row: fixed viewport height, internal scroll only ── */}
-      <div className="h-screen overflow-hidden flex">
-
-      {/* Main content column */}
-      <div className="flex-1 min-w-0 flex flex-col p-2 sm:p-3 gap-2 sm:gap-3 overflow-hidden">
-
-      {/* HUD Header */}
+      {/* ── Sticky HUD Header ── */}
+      <div className="sticky top-0 z-30" style={{ backdropFilter: "blur(12px)", background: "hsl(220,22%,5%,0.96)", borderBottom: "1px solid hsl(220,15%,11%)" }}>
       <HUDHeader
         year={currentYear}
         isPlaying={isPlaying}
@@ -451,9 +445,10 @@ export default function WorldGamePage() {
         vitals={singularityBoostedVitals}
         gameOver={gameResult !== null}
       />
+      </div>{/* end sticky header */}
 
-      {/* Status badges row */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* ── Status badges & mode buttons ── */}
+      <div className="px-4 sm:px-8 py-3 flex flex-wrap items-center gap-2" style={{ borderBottom: "1px solid hsl(220,20%,9%)" }}>
         {/* NASA POWER live data badge */}
         {nasaDataLoaded && (
           <div
@@ -589,265 +584,252 @@ export default function WorldGamePage() {
           )}
         </button>
 
-        {/* Mobile sidebar toggle — only visible on small screens */}
-        <button
-          onClick={() => setSidebarOpen(true)}
-          className="lg:hidden flex items-center gap-2 px-3 py-1.5 rounded-lg ml-auto transition-all"
-          style={{
-            background: "hsl(185, 60%, 8%)",
-            border: "1px solid hsl(185, 60%, 28%)",
-          }}
-        >
-          <PanelRight size={11} style={{ color: "hsl(185, 90%, 60%)" }} />
-          <span className="hud-text text-[0.65rem]" style={{ color: "hsl(185, 70%, 60%)" }}>ADVISORS</span>
-        </button>
       </div>
 
-      {/* Main content — global or deep-dive */}
-      <AnimatePresence mode="wait">
-      {deepDiveMode ? (
-        <div className="flex-1 flex flex-col min-h-0" key="deepdive">
-          <MekongDeepDive currentYear={currentYear} onBack={() => { setDeepDiveMode(false); setLocalFocus(false); }} />
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      {/* SECTION 1 — Spaceship Earth Vital Signs                         */}
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      <section className="px-4 sm:px-8 py-16">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
+          <span className="font-mono text-xs tracking-widest" style={{ color: "hsl(185,50%,35%)" }}>
+            SPACESHIP EARTH — GLOBAL VITAL SIGNS · {currentYear}
+          </span>
+          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
         </div>
-      ) : (
-      <motion.div
-        key="global"
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 1.01 }}
-        transition={{ duration: 0.35, ease: "easeInOut" }}
-        className="flex-1 grid grid-cols-1 lg:grid-cols-[280px_1fr_280px] gap-2 sm:gap-3 min-h-0"
-      >
+        <VitalGaugesRow vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} />
+      </section>
 
-        {/* ── Left column ─────────────────────────────────────────────────── */}
-        <div className="flex flex-col gap-2 sm:gap-3 lg:min-h-0 lg:overflow-y-auto" style={{ scrollbarWidth: "none" }}>
-          {/* Mobile tabs */}
-          <div className="lg:hidden">
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="w-full bg-secondary border border-border" style={{ fontFamily: "monospace" }}>
-                <TabsTrigger value="vitals"     className="flex-1 text-xs uppercase tracking-wider">Vitals</TabsTrigger>
-                <TabsTrigger value="allocate"   className="flex-1 text-xs uppercase tracking-wider">Alloc</TabsTrigger>
-                <TabsTrigger value="trends"     className="flex-1 text-xs uppercase tracking-wider">Trends</TabsTrigger>
-                <TabsTrigger value="economics"  className="flex-1 text-xs uppercase tracking-wider">Econ</TabsTrigger>
-                <TabsTrigger value="synergy"    className="flex-1 text-xs uppercase tracking-wider">Synergy</TabsTrigger>
-                <TabsTrigger value="lab"        className="flex-1 text-xs uppercase tracking-wider">Lab</TabsTrigger>
-                <TabsTrigger value="climate"    className="flex-1 text-xs uppercase tracking-wider">Climate</TabsTrigger>
-                <TabsTrigger value="principles" className="flex-1 text-xs uppercase tracking-wider">Fuller</TabsTrigger>
-              </TabsList>
-              <TabsContent value="vitals" className="panel-border rounded-lg p-3 mt-2">
-                <VitalSignsPanel vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} />
-              </TabsContent>
-              <TabsContent value="allocate" className="panel-border rounded-lg p-3 mt-2">
-                <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying || gameResult !== null} />
-              </TabsContent>
-              <TabsContent value="trends" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
-                {trendsSection}
-              </TabsContent>
-              <TabsContent value="economics" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
-                <EnergyEconomicsPanel energyState={energyPrices} />
-              </TabsContent>
-              <TabsContent value="synergy" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
-                <SynergyPanel
-                  activeInvestments={activeInvestments}
-                  currentYear={currentYear}
-                  synergyState={synergyState}
-                  onInvest={handleInvest}
-                />
-              </TabsContent>
-              <TabsContent value="lab" className="panel-border rounded-lg p-3 mt-2" style={{ minHeight: 320 }}>
-                <ResearchLab
-                  vitals={singularityBoostedVitals}
-                  activeInvestments={activeInvestments}
-                  currentYear={currentYear}
-                  discoveredRevolutions={discoveredRevolutions}
-                  onDiscover={handleDiscover}
-                />
-              </TabsContent>
-              <TabsContent value="climate" className="panel-border rounded-lg p-3 mt-2 space-y-4">
-                <LocationSearch climate={climate} />
-                <div style={{ borderTop: "1px solid hsl(185, 40%, 12%)", paddingTop: 12 }}>
-                  <ClimateDataPanel climate={climate} />
-                </div>
-              </TabsContent>
-              <TabsContent value="principles" className="panel-border rounded-lg p-3 mt-2">
-                <FullerPrinciplesPanel principles={FULLER_PRINCIPLES} currentData={currentSimData} />
-              </TabsContent>
-            </Tabs>
-          </div>
-
-          {/* Desktop: Vital Signs */}
-          <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col" style={{ minHeight: 330 }}>
-            <VitalSignsPanel vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} />
-          </div>
-
-          {/* Desktop: Tabbed bottom panel (Principles / Climate / Search) */}
-          <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col flex-1 min-h-0">
-            <div className="flex gap-0.5 mb-3 shrink-0" style={{ borderBottom: "1px solid hsl(185, 40%, 12%)", paddingBottom: 8 }}>
-              {[
-                { id: "principles", label: "FULLER" },
-                { id: "climate",    label: "CLIMATE" },
-                { id: "search",     label: "LOCATION" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setLeftPanelTab(tab.id)}
-                  className="hud-text text-[0.58rem] px-2.5 py-1 rounded transition-all"
-                  style={{
-                    background: leftPanelTab === tab.id ? "hsl(185, 90%, 50%, 0.12)" : "transparent",
-                    border: leftPanelTab === tab.id ? "1px solid hsl(185, 90%, 50%, 0.35)" : "1px solid transparent",
-                    color: leftPanelTab === tab.id ? "hsl(185, 90%, 65%)" : "hsl(185, 20%, 45%)",
-                    letterSpacing: "0.08em",
-                  }}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex-1 overflow-y-auto min-h-0" style={{ scrollbarWidth: "none" }}>
-              {leftPanelTab === "principles" && (
-                <FullerPrinciplesPanel principles={FULLER_PRINCIPLES} currentData={currentSimData} />
-              )}
-              {leftPanelTab === "climate" && (
-                <ClimateDataPanel climate={climate} />
-              )}
-              {leftPanelTab === "search" && (
-                <div className="space-y-4">
-                  <LocationSearch climate={climate} />
-                  {climate.selectedLocation && (
-                    <div style={{ borderTop: "1px solid hsl(185, 40%, 12%)", paddingTop: 12 }}>
-                      <ClimateDataPanel climate={climate} />
-                    </div>
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      {/* SECTION 2 — Dymaxion World Map Centerpiece                      */}
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      <section className="px-4 sm:px-8 pb-16">
+        <AnimatePresence mode="wait">
+          {deepDiveMode ? (
+            <motion.div
+              key="deepdive"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.3 }}
+              className="rounded-2xl overflow-hidden"
+              style={{ border: "1px solid hsl(185,40%,16%)", boxShadow: "0 8px 48px hsl(185 90% 45% / 0.08)" }}
+            >
+              <MekongDeepDive currentYear={currentYear} onBack={() => { setDeepDiveMode(false); setLocalFocus(false); }} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="worldmap"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.3 }}
+              className="rounded-2xl overflow-hidden"
+              style={{ border: "1px solid hsl(185,40%,16%)", boxShadow: "0 8px 48px hsl(185 90% 45% / 0.08)" }}
+            >
+              {/* Map header */}
+              <div
+                className="px-5 py-3 flex items-center justify-between flex-wrap gap-3"
+                style={{ background: "hsl(220,22%,7%)", borderBottom: "1px solid hsl(185,40%,12%)" }}
+              >
+                <span className="font-mono text-xs tracking-wider" style={{ color: "hsl(185,70%,55%)" }}>
+                  DYMAXION PROJECTION — EARTH SYSTEMS MAP
+                </span>
+                <div className="flex items-center gap-3 flex-wrap">
+                  {(overlay === "temperature" || overlay === "airquality") && (
+                    <span
+                      className="font-mono text-[0.55rem] px-2 py-0.5 rounded animate-pulse"
+                      style={{ background: "hsl(185,90%,50%,0.1)", border: "1px solid hsl(185,90%,50%,0.3)", color: "hsl(185,90%,65%)" }}
+                    >
+                      LIVE NASA DATA
+                    </span>
                   )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ── Center column ────────────────────────────────────────────────── */}
-        <div className="hidden lg:flex flex-col gap-2 sm:gap-3 min-h-0">
-          {/* World Map */}
-          <div className="panel-border rounded-lg overflow-hidden flex-[5] min-h-0" style={{ minHeight: 300 }}>
-            <div className="p-2 border-b border-border flex items-center justify-between gap-2 flex-wrap">
-              <span className="hud-text text-cyan text-xs">DYMAXION PROJECTION — EARTH SYSTEMS MAP</span>
-              <div className="flex items-center gap-2 flex-wrap">
-                {(overlay === "temperature" || overlay === "airquality") && (
-                  <span
-                    className="hud-text text-[0.55rem] px-1.5 py-0.5 rounded animate-pulse"
-                    style={{ background: "hsl(185, 90%, 50%, 0.1)", border: "1px solid hsl(185, 90%, 50%, 0.3)", color: "hsl(185, 90%, 65%)" }}
+                  <button
+                    onClick={() => setLocalFocus((f) => !f)}
+                    className="font-mono text-xs px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all duration-300"
+                    style={{
+                      background: localFocus ? "hsl(210,85%,50%,0.18)" : "hsl(220,20%,10%)",
+                      border: `1px solid ${localFocus ? "hsl(210,85%,55%,0.55)" : "hsl(185,40%,18%)"}`,
+                      color: localFocus ? "hsl(210,90%,72%)" : "hsl(185,40%,55%)",
+                    }}
                   >
-                    LIVE NASA DATA
+                    {localFocus
+                      ? <><Globe size={12} /><span>BACK TO GLOBAL</span></>
+                      : <><MapPin size={12} /><span>LOCAL FOCUS — KAMPONG CHHNANG</span></>}
+                    {localFocus && <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: "hsl(210,85%,60%)" }} />}
+                  </button>
+                  <span className="font-mono text-xs" style={{ color: "hsl(185,20%,38%)" }}>
+                    OVERLAY: {overlay.toUpperCase()}
+                  </span>
+                </div>
+              </div>
+              {/* Map body — tall centrepiece */}
+              <div style={{ height: "62vh", minHeight: 380 }}>
+                <WorldMap
+                  overlay={overlay}
+                  simulationProgress={simulationProgress}
+                  vitalsImprovement={overallImprovement}
+                  onMapClick={handleMapClick}
+                  regionalClimate={climate.regionalClimate}
+                  regionalAir={climate.regionalAir}
+                  ripples={activeRipples}
+                  localFocus={localFocus}
+                  onLocalFocusChange={setLocalFocus}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      {/* SECTION 3 — Resource Allocation (2-column grid)                  */}
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      <section className="px-4 sm:px-8 pb-16">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
+          <span className="font-mono text-xs tracking-widest" style={{ color: "hsl(185,50%,35%)" }}>
+            RESOURCE ALLOCATION — DESIGN SCIENCE ENGINE
+          </span>
+          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
+        </div>
+        <div
+          className="rounded-2xl p-6 sm:p-8"
+          style={{ background: "hsl(220,22%,7%)", border: "1px solid hsl(185,40%,14%)", boxShadow: "0 4px 32px hsl(185 90% 45% / 0.04)" }}
+        >
+          <ResourceAllocator
+            allocation={allocation}
+            onChange={handleAllocationChange}
+            locked={isPlaying || gameResult !== null}
+            wide
+          />
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      {/* SECTION 4 — Analysis: Trends / Economics / Synergy / Research    */}
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      <section className="px-4 sm:px-8 pb-16">
+        <div
+          className="rounded-2xl overflow-hidden"
+          style={{ border: "1px solid hsl(185,40%,14%)" }}
+        >
+          {/* Tab bar */}
+          <div
+            className="flex items-center gap-1 px-4 pt-3 flex-wrap"
+            style={{ background: "hsl(220,22%,7%)", borderBottom: "1px solid hsl(220,20%,11%)" }}
+          >
+            {([
+              { id: "trends",    label: "VITAL TRENDS",     accent: "hsl(38,95%,55%)" },
+              { id: "economics", label: "ENERGY ECONOMICS", accent: "hsl(38,95%,55%)" },
+              { id: "synergy",   label: "SYNERGY ENGINE",   accent: "hsl(270,70%,65%)" },
+              { id: "lab",       label: "RESEARCH LAB",     accent: "hsl(140,75%,50%)" },
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setCenterBottomTab(tab.id)}
+                className="font-mono text-[0.65rem] px-3 py-2 rounded-t flex items-center gap-2 transition-all tracking-widest"
+                style={{
+                  background: centerBottomTab === tab.id ? `${tab.accent}18` : "transparent",
+                  borderBottom: centerBottomTab === tab.id ? `2px solid ${tab.accent}` : "2px solid transparent",
+                  color: centerBottomTab === tab.id ? tab.accent : "hsl(185,20%,38%)",
+                  letterSpacing: "0.08em",
+                }}
+              >
+                {tab.id === "synergy" && activeInvestments.length > 0 && (
+                  <span className="w-1.5 h-1.5 rounded-full animate-pulse inline-block" style={{ background: "hsl(270,70%,65%)" }} />
+                )}
+                {tab.label}
+                {tab.id === "lab" && discoveredRevolutions.length > 0 && (
+                  <span className="font-mono text-[0.48rem] px-1.5 rounded-full" style={{ background: "hsl(140,70%,10%)", color: "hsl(140,80%,60%)", border: "1px solid hsl(140,60%,22%)" }}>
+                    {discoveredRevolutions.length}
                   </span>
                 )}
-                {/* Local Focus toggle */}
-                <button
-                  onClick={() => setLocalFocus((f) => !f)}
-                  className="hud-text text-[0.58rem] px-2 py-1 rounded flex items-center gap-1.5 transition-all duration-300"
-                  style={{
-                    background: localFocus ? "hsl(210, 85%, 50%, 0.18)" : "hsl(220, 20%, 10%)",
-                    border: `1px solid ${localFocus ? "hsl(210, 85%, 55%, 0.55)" : "hsl(185, 40%, 18%)"}`,
-                    color: localFocus ? "hsl(210, 90%, 72%)" : "hsl(185, 40%, 55%)",
-                  }}
-                >
-                  {localFocus
-                    ? <><Globe size={10} /><span>BACK TO GLOBAL</span></>
-                    : <><MapPin size={10} /><span>LOCAL FOCUS — KAMPONG CHHNANG</span></>}
-                  {localFocus && <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(210, 85%, 60%)" }} />}
-                </button>
-                <span className="hud-text text-muted-foreground text-[0.6rem]">OVERLAY: {overlay.toUpperCase()}</span>
-              </div>
-            </div>
-            <div className="h-[calc(100%-44px)]">
-              <WorldMap
-                overlay={overlay}
-                simulationProgress={simulationProgress}
-                vitalsImprovement={overallImprovement}
-                onMapClick={handleMapClick}
-                regionalClimate={climate.regionalClimate}
-                regionalAir={climate.regionalAir}
-                ripples={activeRipples}
-                localFocus={localFocus}
-                onLocalFocusChange={setLocalFocus}
+                {tab.id === "synergy" && synergyState.cascadeTriggered && (
+                  <span className="font-mono text-[0.48rem] px-1 rounded" style={{ background: "hsl(185,90%,50%,0.15)", color: "hsl(185,90%,60%)", border: "1px solid hsl(185,90%,50%,0.4)" }}>
+                    CASCADE
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          {/* Tab content */}
+          <div className="p-6 sm:p-8" style={{ background: "hsl(220,20%,6%)", minHeight: 280 }}>
+            {centerBottomTab === "trends" && trendsSection}
+            {centerBottomTab === "economics" && <EnergyEconomicsPanel energyState={energyPrices} />}
+            {centerBottomTab === "synergy" && (
+              <SynergyPanel
+                activeInvestments={activeInvestments}
+                currentYear={currentYear}
+                synergyState={synergyState}
+                onInvest={handleInvest}
               />
-            </div>
-          </div>
-
-          {/* Trends / Economics / Synergy — tabbed panel */}
-          <div className="panel-border rounded-lg flex flex-col flex-[2] min-h-0" style={{ minHeight: 180 }}>
-            {/* Tab row */}
-            <div className="flex items-center gap-0.5 px-3 pt-2 pb-1 border-b border-border shrink-0">
-              {([
-                { id: "trends",    label: "VITAL TRENDS",      accent: "hsl(38, 95%, 55%)" },
-                { id: "economics", label: "ENERGY ECONOMICS",  accent: "hsl(38, 95%, 55%)" },
-                { id: "synergy",   label: "SYNERGY ENGINE",    accent: "hsl(270, 70%, 65%)" },
-                { id: "lab",       label: "RESEARCH LAB",      accent: "hsl(140, 75%, 50%)" },
-              ] as const).map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setCenterBottomTab(tab.id)}
-                  className="hud-text text-[0.6rem] px-2.5 py-1.5 rounded transition-all flex items-center gap-1.5"
-                  style={{
-                    background: centerBottomTab === tab.id ? `${tab.accent}1a` : "transparent",
-                    border: centerBottomTab === tab.id ? `1px solid ${tab.accent}55` : "1px solid transparent",
-                    color: centerBottomTab === tab.id ? tab.accent : "hsl(185, 20%, 40%)",
-                    letterSpacing: "0.08em",
-                  }}
-                >
-                  {tab.id === "economics" && energyPrices.carbonTaxEnabled && (
-                    <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: "hsl(140, 80%, 50%)" }} />
-                  )}
-                  {tab.id === "synergy" && activeInvestments.length > 0 && (
-                    <span className="inline-block w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "hsl(270, 70%, 65%)" }} />
-                  )}
-                  {tab.label}
-                  {tab.id === "synergy" && synergyState.cascadeTriggered && (
-                    <span className="hud-text text-[0.46rem] px-1 rounded" style={{ background: "hsl(185, 90%, 50%, 0.15)", color: "hsl(185, 90%, 60%)", border: "1px solid hsl(185, 90%, 50%, 0.4)" }}>
-                      CASCADE
-                    </span>
-                  )}
-                  {tab.id === "lab" && discoveredRevolutions.length > 0 && (
-                    <span className="hud-text text-[0.46rem] px-1 rounded" style={{ background: "hsl(140, 70%, 10%)", color: "hsl(140, 80%, 60%)", border: "1px solid hsl(140, 60%, 22%)" }}>
-                      {discoveredRevolutions.length}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-            {/* Content */}
-            <div className="flex-1 p-3 min-h-0 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
-              {centerBottomTab === "trends" && trendsSection}
-              {centerBottomTab === "economics" && <EnergyEconomicsPanel energyState={energyPrices} />}
-              {centerBottomTab === "synergy" && (
-                <SynergyPanel
-                  activeInvestments={activeInvestments}
-                  currentYear={currentYear}
-                  synergyState={synergyState}
-                  onInvest={handleInvest}
-                />
-              )}
-              {centerBottomTab === "lab" && (
-                <ResearchLab
-                  vitals={singularityBoostedVitals}
-                  activeInvestments={activeInvestments}
-                  currentYear={currentYear}
-                  discoveredRevolutions={discoveredRevolutions}
-                  onDiscover={handleDiscover}
-                />
-              )}
-            </div>
+            )}
+            {centerBottomTab === "lab" && (
+              <ResearchLab
+                vitals={singularityBoostedVitals}
+                activeInvestments={activeInvestments}
+                currentYear={currentYear}
+                discoveredRevolutions={discoveredRevolutions}
+                onDiscover={handleDiscover}
+              />
+            )}
           </div>
         </div>
+      </section>
 
-        {/* ── Right column — Resource Allocator ───────────────────────────── */}
-        <div className="hidden lg:flex panel-border rounded-lg p-3 flex-col min-h-0 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
-          <ResourceAllocator allocation={allocation} onChange={handleAllocationChange} locked={isPlaying || gameResult !== null} />
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      {/* SECTION 5 — Fuller Principles & Climate Data                     */}
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      <section className="px-4 sm:px-8 pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div
+            className="rounded-2xl p-6"
+            style={{ background: "hsl(220,22%,7%)", border: "1px solid hsl(185,40%,14%)" }}
+          >
+            <FullerPrinciplesPanel principles={FULLER_PRINCIPLES} currentData={currentSimData} />
+          </div>
+          <div
+            className="rounded-2xl p-6 space-y-4"
+            style={{ background: "hsl(220,22%,7%)", border: "1px solid hsl(185,40%,14%)" }}
+          >
+            <LocationSearch climate={climate} />
+            {climate.selectedLocation && (
+              <div style={{ borderTop: "1px solid hsl(185,40%,12%)", paddingTop: 16 }}>
+                <ClimateDataPanel climate={climate} />
+              </div>
+            )}
+            {!climate.selectedLocation && <ClimateDataPanel climate={climate} />}
+          </div>
         </div>
-      </motion.div>
-      )}
-      </AnimatePresence>
+      </section>
 
-      {/* Debate Modal — intercepts DISCOVER NOW to present both voices */}
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      {/* SECTION 6 — Advisor Tri-Panel (Bucky · Cohesion · Skeptic)       */}
+      {/* ══════════════════════════════════════════════════════════════════ */}
+      <section className="px-4 sm:px-8 pb-20">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
+          <span className="font-mono text-xs tracking-widest" style={{ color: "hsl(185,50%,35%)" }}>
+            ADVISOR COUNCIL — BUCKY · THE STUDENT · THE SKEPTIC
+          </span>
+          <div className="h-px flex-1" style={{ background: "hsl(185,90%,50%,0.12)" }} />
+        </div>
+        <AdvisorSidebar
+          vitals={singularityBoostedVitals}
+          discoveredRevolutions={discoveredRevolutions}
+          activeInvestments={activeInvestments}
+          allocation={allocation}
+          mobileOpen={sidebarOpen}
+          onMobileClose={() => setSidebarOpen(false)}
+          localFocus={localFocus}
+          cohesion={politicalCohesion}
+          singularityState={singularityState}
+          horizontal
+        />
+      </section>
+
+      {/* Debate Modal — intercepts DISCOVER NOW */}
       {pendingDiscovery && (
         <DebateModal
           revolutionId={pendingDiscovery}
@@ -856,32 +838,16 @@ export default function WorldGamePage() {
         />
       )}
 
-      </div>{/* end main content column */}
-
-      {/* Advisor Sidebar — persistent on desktop, drawer on mobile */}
-      <AdvisorSidebar
-        vitals={singularityBoostedVitals}
-        discoveredRevolutions={discoveredRevolutions}
-        activeInvestments={activeInvestments}
-        allocation={allocation}
-        mobileOpen={sidebarOpen}
-        onMobileClose={() => setSidebarOpen(false)}
-        localFocus={localFocus}
-        cohesion={politicalCohesion}
-        singularityState={singularityState}
-      />
-
-      </div>{/* end dashboard row */}
-
-      {/* Footer — below the dashboard, scroll down to reach */}
-      <footer className="text-center py-16 px-4">
-        <p className="hud-text text-muted-foreground text-[0.55rem]">
-          WORLD GAME — INSPIRED BY R. BUCKMINSTER FULLER (1895–1983) — "MAKING THE WORLD WORK FOR 100% OF HUMANITY"
+      {/* Footer */}
+      <footer className="text-center py-16 px-4" style={{ borderTop: "1px solid hsl(220,20%,9%)" }}>
+        <p className="font-mono text-[0.55rem] tracking-widest" style={{ color: "hsl(185,20%,28%)" }}>
+          WORLD GAME — INSPIRED BY R. BUCKMINSTER FULLER (1895–1983)
+        </p>
+        <p className="font-mono text-[0.5rem] mt-2 tracking-widest" style={{ color: "hsl(185,15%,22%)" }}>
+          "MAKING THE WORLD WORK FOR 100% OF HUMANITY, WITHOUT ECOLOGICAL OFFENSE OR THE DISADVANTAGE OF ANYONE"
         </p>
       </footer>
-
-      {/* Bottom buffer */}
-      <div className="h-64" />
+      <div className="h-24" />
 
     </div>
   );

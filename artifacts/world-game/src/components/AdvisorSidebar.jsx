@@ -307,6 +307,7 @@ function SidebarContent({
   localFocus,
   cohesion = 0,
   singularityState = "none",
+  horizontal = false,
 }) {
   const [buckyQuote, setBuckyQuote] = useState(() => getQuote("design_science"));
   const [quoteThemeIdx, setQuoteThemeIdx] = useState(0);
@@ -347,10 +348,15 @@ function SidebarContent({
   const skepticQuote = INERTIA_QUOTES[skepticQuoteIdx];
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
+    <div className={horizontal
+      ? "grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-border min-h-full"
+      : "flex flex-col h-full overflow-hidden"}>
 
       {/* ── Bucky Section ── */}
-      <div className="flex-[3] min-h-0 overflow-y-auto flex flex-col gap-2.5 p-3 pb-2" style={{ scrollbarWidth: "none" }}>
+      <div className={horizontal
+        ? "flex flex-col gap-3 p-6 overflow-y-auto"
+        : "flex-[3] min-h-0 overflow-y-auto flex flex-col gap-2.5 p-3 pb-2"}
+        style={{ scrollbarWidth: "none" }}>
         {/* Section header */}
         <div className="flex items-center gap-2 shrink-0">
           <Atom size={12} style={{ color: "hsl(185,90%,55%)" }} />
@@ -496,8 +502,8 @@ function SidebarContent({
 
       {/* ── Political Cohesion Meter ── */}
       <div
-        className="shrink-0 px-3 py-2.5"
-        style={{
+        className={horizontal ? "flex flex-col gap-3 p-6 justify-center" : "shrink-0 px-3 py-2.5"}
+        style={horizontal ? { background: "hsl(220,20%,5.5%)" } : {
           borderTop: "1px solid hsl(220,15%,13%)",
           background: "hsl(220,20%,5.5%)",
         }}
@@ -561,18 +567,20 @@ function SidebarContent({
         )}
       </div>
 
-      {/* Divider with label */}
-      <div className="shrink-0 flex items-center gap-2 px-3 py-1.5" style={{ borderTop: "1px solid hsl(220,15%,13%)", borderBottom: "1px solid hsl(220,15%,13%)", background: "hsl(220,18%,6%)" }}>
+      {/* Divider with label — hidden in horizontal mode (divider is the column border) */}
+      {!horizontal && <div className="shrink-0 flex items-center gap-2 px-3 py-1.5" style={{ borderTop: "1px solid hsl(220,15%,13%)", borderBottom: "1px solid hsl(220,15%,13%)", background: "hsl(220,18%,6%)" }}>
         <div className="h-px flex-1" style={{ background: "hsl(220,15%,14%)" }} />
         <span className="font-mono text-[0.44rem] uppercase tracking-widest" style={{ color: "hsl(220,10%,28%)" }}>
           {isKhmer ? "ការផ្ទៀងផ្ទាត់ប្រចាំថ្ងៃ" : "Reality Check"}
         </span>
         <div className="h-px flex-1" style={{ background: "hsl(220,15%,14%)" }} />
-      </div>
+      </div>}
 
       {/* ── Skeptic Section ── */}
       <div
-        className="flex-[2] min-h-0 overflow-y-auto flex flex-col gap-2.5 p-3 pt-2"
+        className={horizontal
+          ? "flex flex-col gap-3 p-6 overflow-y-auto"
+          : "flex-[2] min-h-0 overflow-y-auto flex flex-col gap-2.5 p-3 pt-2"}
         style={{ scrollbarWidth: "none", background: "hsl(210,15%,5%)" }}
       >
         {/* Section header */}
@@ -688,6 +696,7 @@ export default function AdvisorSidebar({
   localFocus = false,
   cohesion = 0,
   singularityState = "none",
+  horizontal = false,
 }) {
   const [isKhmer, setIsKhmer] = useState(false);
   const [buckyInsightDismissed, setBuckyInsightDismissed] = useState(null);
@@ -720,6 +729,7 @@ export default function AdvisorSidebar({
     localFocus,
     cohesion,
     singularityState,
+    horizontal,
   };
 
   const sidebarInner = (
@@ -756,6 +766,35 @@ export default function AdvisorSidebar({
       <SidebarContent {...sharedProps} />
     </div>
   );
+
+  /* ── Horizontal tri-panel mode ─────────────────────────────────────────── */
+  if (horizontal) {
+    return (
+      <div
+        className="rounded-2xl overflow-hidden"
+        style={{
+          background: "hsl(220,20%,6%)",
+          border: "1px solid hsl(220,15%,13%)",
+          boxShadow: "0 4px 32px hsl(185 90% 45% / 0.06)",
+        }}
+      >
+        {/* Panel header */}
+        <div
+          className="flex items-center justify-between px-6 py-3"
+          style={{ borderBottom: "1px solid hsl(220,15%,13%)", background: "hsl(220,20%,5%)" }}
+        >
+          <div className="flex items-center gap-3">
+            <Atom size={13} style={{ color: "hsl(185,90%,55%)" }} />
+            <span className="font-mono text-[0.55rem] uppercase tracking-widest" style={{ color: "hsl(185,40%,40%)" }}>
+              Advisor Council — Buckminster Fuller · The Student · The Skeptic
+            </span>
+          </div>
+          <LangToggle isKhmer={isKhmer} onChange={setIsKhmer} small />
+        </div>
+        <SidebarContent {...sharedProps} />
+      </div>
+    );
+  }
 
   return (
     <>

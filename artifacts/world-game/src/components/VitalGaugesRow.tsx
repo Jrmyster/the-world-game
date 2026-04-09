@@ -1,0 +1,143 @@
+/**
+ * VitalGaugesRow.tsx
+ * Large horizontal "Power Gauge" cards for all 6 Spaceship Earth vital signs.
+ * Designed for the new long-scroll layout — full-width, visually prominent.
+ */
+import { motion } from "framer-motion";
+import { Zap, Wheat, Droplets, BookOpen, Heart, Leaf } from "lucide-react";
+import type { VitalSigns } from "@/data/worldGameData";
+
+interface Props {
+  vitals: VitalSigns;
+  baseline: VitalSigns;
+  year: number;
+}
+
+const VITALS_CONFIG = [
+  { key: "energy"       as keyof VitalSigns, label: "Clean Energy",   unit: "% of needs",   Icon: Zap,      hue: 185, critical: 30, good: 70  },
+  { key: "food"         as keyof VitalSigns, label: "Food Security",  unit: "% pop. fed",   Icon: Wheat,    hue: 38,  critical: 60, good: 90  },
+  { key: "water"        as keyof VitalSigns, label: "Clean Water",    unit: "% access",     Icon: Droplets, hue: 200, critical: 65, good: 90  },
+  { key: "education"    as keyof VitalSigns, label: "Education",      unit: "% literate",   Icon: BookOpen, hue: 260, critical: 75, good: 95  },
+  { key: "health"       as keyof VitalSigns, label: "Global Health",  unit: "HDI health",   Icon: Heart,    hue: 350, critical: 55, good: 85  },
+  { key: "biodiversity" as keyof VitalSigns, label: "Biodiversity",   unit: "ecosystem",    Icon: Leaf,     hue: 140, critical: 40, good: 75  },
+];
+
+function valueColor(value: number, critical: number, good: number): string {
+  if (value < critical) return "hsl(0, 80%, 58%)";
+  if (value < good)     return "hsl(38, 95%, 58%)";
+  return "hsl(140, 80%, 52%)";
+}
+
+function GaugeCard({
+  cfg, value, delta, idx,
+}: {
+  cfg: typeof VITALS_CONFIG[number];
+  value: number;
+  delta: number;
+  idx: number;
+}) {
+  const color = valueColor(value, cfg.critical, cfg.good);
+  const trackBg = "hsl(220, 22%, 13%)";
+  const fillGrad = value < cfg.critical
+    ? `linear-gradient(90deg, hsl(0,65%,30%), hsl(0,80%,55%))`
+    : value < cfg.good
+    ? `linear-gradient(90deg, hsl(38,70%,30%), hsl(38,95%,58%))`
+    : `linear-gradient(90deg, hsl(${cfg.hue},60%,28%), hsl(${cfg.hue},75%,52%))`;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: idx * 0.06, ease: "easeOut" }}
+      className="rounded-2xl p-6 flex flex-col gap-4"
+      style={{
+        background: "hsl(220, 22%, 8%)",
+        border: `1px solid ${color}40`,
+        boxShadow: `0 2px 20px ${color}14, 0 0 0 0 transparent`,
+      }}
+    >
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <div className="p-2 rounded-lg" style={{ background: `${color}18` }}>
+          <cfg.Icon size={22} style={{ color }} />
+        </div>
+        <div>
+          <div className="font-mono font-bold tracking-wider text-base" style={{ color }}>
+            {cfg.label.toUpperCase()}
+          </div>
+          <div className="font-mono text-xs tracking-widest" style={{ color: "hsl(185,20%,38%)" }}>
+            {cfg.unit.toUpperCase()}
+          </div>
+        </div>
+      </div>
+
+      {/* Big number */}
+      <div className="flex items-end gap-1">
+        <span
+          className="font-mono font-black tabular-nums leading-none"
+          style={{ fontSize: "3.5rem", color, textShadow: `0 0 32px ${color}55` }}
+        >
+          {value.toFixed(1)}
+        </span>
+        <span className="font-mono font-bold text-2xl pb-1" style={{ color: `${color}aa` }}>%</span>
+      </div>
+
+      {/* Progress bar */}
+      <div className="relative h-3 rounded-full overflow-hidden" style={{ background: trackBg }}>
+        <motion.div
+          className="absolute inset-y-0 left-0 rounded-full"
+          style={{ background: fillGrad }}
+          initial={{ width: 0 }}
+          animate={{ width: `${Math.min(100, value)}%` }}
+          transition={{ duration: 0.8, delay: idx * 0.06 + 0.2, ease: "easeOut" }}
+        />
+        {/* Critical threshold marker */}
+        <div
+          className="absolute inset-y-0 w-px opacity-40"
+          style={{ left: `${cfg.critical}%`, background: "hsl(0,70%,55%)" }}
+        />
+        {/* Good threshold marker */}
+        <div
+          className="absolute inset-y-0 w-px opacity-40"
+          style={{ left: `${cfg.good}%`, background: "hsl(140,70%,50%)" }}
+        />
+      </div>
+
+      {/* Threshold labels + delta */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[0.52rem] tracking-widest" style={{ color: "hsl(0,60%,42%)" }}>
+            ⚠ {cfg.critical}%
+          </span>
+          <span className="font-mono text-[0.52rem] tracking-widest" style={{ color: "hsl(140,55%,40%)" }}>
+            ✓ {cfg.good}%
+          </span>
+        </div>
+        <div
+          className="font-mono text-sm font-bold flex items-center gap-1"
+          style={{ color: delta >= 0 ? "hsl(140,75%,50%)" : "hsl(0,75%,55%)" }}
+        >
+          {delta >= 0 ? "▲" : "▼"}{" "}
+          {Math.abs(delta).toFixed(1)}
+          <span className="text-xs opacity-70">pts</span>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+export default function VitalGaugesRow({ vitals, baseline }: Props) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+      {VITALS_CONFIG.map((cfg, idx) => (
+        <GaugeCard
+          key={cfg.key}
+          cfg={cfg}
+          value={vitals[cfg.key]}
+          delta={vitals[cfg.key] - baseline[cfg.key]}
+          idx={idx}
+        />
+      ))}
+    </div>
+  );
+}

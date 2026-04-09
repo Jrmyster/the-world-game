@@ -5,6 +5,7 @@ interface ResourceAllocatorProps {
   allocation: ResourceAllocation;
   onChange: (key: keyof ResourceAllocation, value: number) => void;
   locked: boolean;
+  wide?: boolean;
 }
 
 const SLIDERS = [
@@ -134,7 +135,7 @@ function AllocationSlider({
   );
 }
 
-export default function ResourceAllocator({ allocation, onChange, locked }: ResourceAllocatorProps) {
+export default function ResourceAllocator({ allocation, onChange, locked, wide = false }: ResourceAllocatorProps) {
   const total = Object.values(allocation).reduce((sum, v) => sum + v, 0);
   const maxBudget = 350;
   const isOverBudget = total > maxBudget;
@@ -177,10 +178,11 @@ export default function ResourceAllocator({ allocation, onChange, locked }: Reso
         </div>
       )}
 
-      {/* Scrollable slider list — touch-action: pan-y lets vertical scrolling work,
-          while each slider-wrapper/input captures horizontal swipes */}
+      {/* Slider list — 1-col or 2-col grid */}
       <div
-        className="flex-1 space-y-4 overflow-y-auto scrollbar-thin pr-1"
+        className={wide
+          ? "grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5"
+          : "flex-1 space-y-4 overflow-y-auto scrollbar-thin pr-1"}
         style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" } as React.CSSProperties}
       >
         {SLIDERS.map((cfg) => (
