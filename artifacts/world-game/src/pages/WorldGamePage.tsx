@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import buckyPortrait from "@/assets/buckminster-fuller.webp";
 import { AnimatePresence, motion } from "framer-motion";
 import { GitBranch, Waves, FlaskConical, Microscope, MapPin, Globe } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
@@ -963,13 +964,44 @@ export default function WorldGamePage() {
         />
       )}
 
-      {/* Footer */}
-      <footer className="text-center py-16 px-4" style={{ borderTop: "1px solid hsl(220,20%,9%)" }}>
-        <p className="font-mono text-[0.55rem] tracking-widest" style={{ color: "hsl(185,20%,28%)" }}>
-          WORLD GAME — INSPIRED BY R. BUCKMINSTER FULLER (1895–1983)
+      {/* Credits Footer */}
+      <footer className="text-center py-20 px-4" style={{ borderTop: "1px solid hsl(220,20%,12%)", background: "hsl(220,25%,4%)" }}>
+        {/* Portrait */}
+        <div className="flex flex-col items-center gap-4 mb-10">
+          <img
+            src={buckyPortrait}
+            alt="R. Buckminster Fuller"
+            style={{
+              width: 320,
+              aspectRatio: "1 / 1",
+              objectFit: "cover",
+              objectPosition: "center top",
+              borderRadius: "50%",
+              filter: "grayscale(100%) contrast(1.1)",
+              boxShadow: "0 0 0 2px hsl(185,80%,40%), 0 0 24px 6px hsl(185,90%,30%), 0 0 60px 10px hsl(185,70%,15%)",
+              display: "block",
+            }}
+          />
+          {/* Bilingual caption */}
+          <div className="font-mono tracking-wider" style={{ color: "hsl(185,70%,55%)" }}>
+            <span style={{ fontSize: "0.75rem" }}>R. BUCKMINSTER FULLER</span>
+            <span style={{ color: "hsl(185,30%,40%)", margin: "0 8px" }}>/</span>
+            <span style={{ fontSize: "0.7rem", letterSpacing: "0.05em" }}>រ. បាក់មិនស្ទឺ ហ្វុលល័រ</span>
+            <span style={{ display: "block", fontSize: "0.6rem", color: "hsl(185,25%,38%)", marginTop: 4 }}>(1895–1983)</span>
+          </div>
+        </div>
+
+        {/* Game title */}
+        <p className="font-mono tracking-[0.25em] mb-3" style={{ fontSize: "0.8rem", color: "hsl(185,60%,50%)" }}>
+          SPACESHIP EARTH: THE WORLD GAME
         </p>
-        <p className="font-mono text-[0.5rem] mt-2 tracking-widest" style={{ color: "hsl(185,15%,22%)" }}>
-          "MAKING THE WORLD WORK FOR 100% OF HUMANITY, WITHOUT ECOLOGICAL OFFENSE OR THE DISADVANTAGE OF ANYONE"
+
+        <p className="font-mono text-[0.55rem] tracking-widest mb-3" style={{ color: "hsl(185,20%,28%)" }}>
+          INSPIRED BY R. BUCKMINSTER FULLER — DESIGN SCIENCE REVOLUTION
+        </p>
+        <p className="font-mono text-[0.5rem] tracking-widest max-w-xl mx-auto leading-relaxed" style={{ color: "hsl(185,15%,22%)" }}>
+          "MAKING THE WORLD WORK FOR 100% OF HUMANITY,<br />
+          WITHOUT ECOLOGICAL OFFENSE OR THE DISADVANTAGE OF ANYONE"
         </p>
       </footer>
       <div className="h-24" />
