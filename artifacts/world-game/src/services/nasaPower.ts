@@ -1,42 +1,33 @@
 /**
  * NASA POWER API — Surface meteorology & solar energy
  * https://power.larc.nasa.gov/
- * No API key required. Designed for Design Science / Renewable Energy community.
+ * No API key required.
  *
- * Parameters used:
- *   T2M           — Temperature at 2 Meters (°C)
- *   PRECTOTCORR   — Precipitation Corrected (mm/day)
- *   ALLSKY_SFC_SW_DWN — Solar insolation (kWh/m²/day) — the Global Energy Grid metric
+ * Uses the /climatology endpoint which returns long-term annual averages
+ * and has broader CORS support than the point-in-time endpoints.
  */
 
-const POWER_BASE = "https://power.larc.nasa.gov/api/temporal/annual/point";
+const POWER_BASE = "https://power.larc.nasa.gov/api/temporal/climatology/point";
 
 export interface RegionalClimate {
   regionId: string;
   lat: number;
   lon: number;
-  temperature: number;       // Annual mean T2M °C
-  tempAnomaly: number;       // Deviation from pre-industrial baseline
-  solarInsolation: number;   // ALLSKY_SFC_SW_DWN kWh/m²/day
-  precipitation: number;     // PRECTOTCORR mm/day
+  temperature: number;      // Annual mean T2M °C
+  tempAnomaly: number;      // Deviation from pre-industrial baseline
+  solarInsolation: number;  // ALLSKY_SFC_SW_DWN kWh/m²/day
+  precipitation: number;    // PRECTOTCORR mm/day
   year: number;
   source: "nasa-power" | "fallback";
 }
 
 // Pre-industrial temperature baselines per region (°C, ~1850-1900 mean)
 const REGION_BASELINES: Record<string, number> = {
-  na: 7.8,
-  sa: 20.5,
-  eu: 8.5,
-  af: 22.8,
-  me: 21.5,
-  sa2: 23.5,
-  ea: 11.8,
-  sea: 26.0,
-  oc: 17.5,
+  na: 7.8, sa: 20.5, eu: 8.5, af: 22.8, me: 21.5,
+  sa2: 23.5, ea: 11.8, sea: 26.0, oc: 17.5,
 };
 
-// Fallback values derived from ERA5 climatology
+// ERA5-derived fallbacks
 const REGION_FALLBACKS: Record<string, Omit<RegionalClimate, "regionId" | "lat" | "lon" | "tempAnomaly" | "source">> = {
   na:  { temperature: 9.6,  solarInsolation: 4.3, precipitation: 2.1, year: 2023 },
   sa:  { temperature: 22.1, solarInsolation: 5.1, precipitation: 4.8, year: 2023 },
@@ -49,9 +40,8 @@ const REGION_FALLBACKS: Record<string, Omit<RegionalClimate, "regionId" | "lat" 
   oc:  { temperature: 20.1, solarInsolation: 5.8, precipitation: 1.3, year: 2023 },
 };
 
-// ── Cache helpers ──────────────────────────────────────────────────────────────
-const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
-
+// Cache helpers (24-hour TTL)
+const CACHE_TTL = 24 * 60 * 60 * 1000;
 function getCached<T>(key: string): T | null {
   try {
     const raw = localStorage.getItem(key);
@@ -61,102 +51,95 @@ function getCached<T>(key: string): T | null {
     return data as T;
   } catch { return null; }
 }
-
 function setCached<T>(key: string, data: T): void {
-  try {
-    localStorage.setItem(key, JSON.stringify({ data, ts: Date.now() }));
-  } catch { /* storage quota — ignore */ }
+  try { localStorage.setItem(key, JSON.stringify({ data, ts: Date.now() })); } catch {}
 }
 
-// ── Core fetch ─────────────────────────────────────────────────────────────────
+// Shared fetch using the climatology endpoint (returns ANN = annual average)
+async function fetchClimatology(lat: number, lon: number): Promise<{
+  temperature: number; precipitation: number; solarInsolation: number;
+} | null> {
+  const url = new URL(POWER_BASE);
+  url.searchParams.set("parameters", "T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN");
+  url.searchParams.set("community", "RE");
+  url.searchParams.set("longitude", String(parseFloat(lon.toFixed(3))));
+  url.searchParams.set("latitude",  String(parseFloat(lat.toFixed(3))));
+  url.searchParams.set("format", "JSON");
+
+  const res = await fetch(url.toString(), { signal: AbortSignal.timeout(12000) });
+  if (!res.ok) throw new Error(`NASA POWER ${res.status}`);
+
+  const json = await res.json();
+  const params = json?.properties?.parameter;
+  if (!params) throw new Error("Unexpected NASA POWER shape");
+
+  return {
+    temperature:     params.T2M?.ANN               ?? params.T2M?.["2023"]               ?? null,
+    precipitation:   params.PRECTOTCORR?.ANN        ?? params.PRECTOTCORR?.["2023"]        ?? null,
+    solarInsolation: params.ALLSKY_SFC_SW_DWN?.ANN  ?? params.ALLSKY_SFC_SW_DWN?.["2023"] ?? null,
+  };
+}
+
 export async function fetchRegionalClimate(
   regionId: string,
   lat: number,
   lon: number,
-  year = 2023,
 ): Promise<RegionalClimate> {
-  const cacheKey = `nasa_power_${regionId}_${year}`;
+  const cacheKey = `nasa_clim_${regionId}`;
   const cached = getCached<RegionalClimate>(cacheKey);
   if (cached) return cached;
 
   const baseline = REGION_BASELINES[regionId] ?? 14.0;
 
   try {
-    const url = new URL(POWER_BASE);
-    url.searchParams.set("parameters", "T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN");
-    url.searchParams.set("community", "RE");
-    url.searchParams.set("longitude", String(lon));
-    url.searchParams.set("latitude", String(lat));
-    url.searchParams.set("format", "JSON");
-    url.searchParams.set("start", String(year));
-    url.searchParams.set("end", String(year));
-
-    const res = await fetch(url.toString(), { signal: AbortSignal.timeout(12000) });
-    if (!res.ok) throw new Error(`NASA POWER ${res.status}`);
-
-    const json = await res.json();
-    const params = json?.properties?.parameter;
-    if (!params) throw new Error("Unexpected NASA POWER shape");
-
-    const temperature      = params.T2M?.[year]          ?? params.T2M?.ANN ?? baseline + 1.4;
-    const precipitation    = params.PRECTOTCORR?.[year]   ?? params.PRECTOTCORR?.ANN ?? 2.5;
-    const solarInsolation  = params.ALLSKY_SFC_SW_DWN?.[year] ?? params.ALLSKY_SFC_SW_DWN?.ANN ?? 4.5;
+    const data = await fetchClimatology(lat, lon);
+    if (!data || data.temperature == null) throw new Error("Missing data");
 
     const result: RegionalClimate = {
-      regionId, lat, lon, year, source: "nasa-power",
-      temperature, precipitation, solarInsolation,
-      tempAnomaly: parseFloat((temperature - baseline).toFixed(2)),
+      regionId, lat, lon,
+      year: 2023,
+      source: "nasa-power",
+      temperature:     parseFloat(data.temperature.toFixed(1)),
+      precipitation:   parseFloat(data.precipitation.toFixed(2)),
+      solarInsolation: parseFloat(data.solarInsolation.toFixed(2)),
+      tempAnomaly:     parseFloat((data.temperature - baseline).toFixed(2)),
     };
     setCached(cacheKey, result);
     return result;
   } catch {
-    // Return ERA5-derived fallback on network error
     const fb = REGION_FALLBACKS[regionId];
     const result: RegionalClimate = {
       regionId, lat, lon,
-      year: fb?.year ?? year,
+      year: fb?.year ?? 2023,
       source: "fallback",
-      temperature: fb?.temperature ?? baseline + 1.4,
+      temperature:     fb?.temperature     ?? baseline + 1.4,
       solarInsolation: fb?.solarInsolation ?? 4.5,
-      precipitation: fb?.precipitation ?? 2.5,
-      tempAnomaly: parseFloat(((fb?.temperature ?? baseline + 1.4) - baseline).toFixed(2)),
+      precipitation:   fb?.precipitation   ?? 2.5,
+      tempAnomaly:     parseFloat(((fb?.temperature ?? baseline + 1.4) - baseline).toFixed(2)),
     };
     setCached(cacheKey, result);
     return result;
   }
 }
 
-// Fetch a single lat/lon point (for location search)
-export async function fetchPointClimate(lat: number, lon: number, year = 2023) {
-  const cacheKey = `nasa_power_pt_${lat.toFixed(2)}_${lon.toFixed(2)}_${year}`;
+export async function fetchPointClimate(lat: number, lon: number): Promise<RegionalClimate | null> {
+  const cacheKey = `nasa_pt_${lat.toFixed(2)}_${lon.toFixed(2)}`;
   const cached = getCached<RegionalClimate>(cacheKey);
   if (cached) return cached;
 
   try {
-    const url = new URL(POWER_BASE);
-    url.searchParams.set("parameters", "T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN");
-    url.searchParams.set("community", "RE");
-    url.searchParams.set("longitude", String(parseFloat(lon.toFixed(3))));
-    url.searchParams.set("latitude", String(parseFloat(lat.toFixed(3))));
-    url.searchParams.set("format", "JSON");
-    url.searchParams.set("start", String(year));
-    url.searchParams.set("end", String(year));
+    const data = await fetchClimatology(lat, lon);
+    if (!data || data.temperature == null) throw new Error("Missing data");
 
-    const res = await fetch(url.toString(), { signal: AbortSignal.timeout(12000) });
-    if (!res.ok) throw new Error(`NASA POWER ${res.status}`);
-
-    const json = await res.json();
-    const params = json?.properties?.parameter;
-    if (!params) throw new Error("Unexpected NASA POWER shape");
-
-    const temperature     = params.T2M?.[year]          ?? params.T2M?.ANN          ?? 15.0;
-    const precipitation   = params.PRECTOTCORR?.[year]   ?? params.PRECTOTCORR?.ANN  ?? 2.5;
-    const solarInsolation = params.ALLSKY_SFC_SW_DWN?.[year] ?? params.ALLSKY_SFC_SW_DWN?.ANN ?? 4.5;
-
+    const baseline = 14.0;
     const result: RegionalClimate = {
-      regionId: "point", lat, lon, year, source: "nasa-power",
-      temperature, precipitation, solarInsolation,
-      tempAnomaly: parseFloat((temperature - 14.0).toFixed(2)),
+      regionId: "point", lat, lon,
+      year: 2023,
+      source: "nasa-power",
+      temperature:     parseFloat(data.temperature.toFixed(1)),
+      precipitation:   parseFloat(data.precipitation.toFixed(2)),
+      solarInsolation: parseFloat(data.solarInsolation.toFixed(2)),
+      tempAnomaly:     parseFloat((data.temperature - baseline).toFixed(2)),
     };
     setCached(cacheKey, result);
     return result;

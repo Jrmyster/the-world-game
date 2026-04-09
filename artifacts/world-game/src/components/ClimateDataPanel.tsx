@@ -1,11 +1,11 @@
 /**
- * ClimateDataPanel — Real-world climate vitals sourced from NASA POWER.
- * Shows global averages and, when a location is selected, location-specific data.
- * Styled to match the HUD mission-control aesthetic.
+ * ClimateDataPanel — Live climate vitals from NASA POWER + Open-Meteo AQI.
+ * No API key required.
  */
 
-import { Thermometer, Sun, CloudRain, Wind, Loader2, AlertTriangle, X } from "lucide-react";
+import { Thermometer, Sun, CloudRain, Wind, Gauge, Loader2, AlertTriangle, X } from "lucide-react";
 import type { ClimateState } from "@/hooks/useClimateData";
+import { useTrans } from "@/context/LanguageContext";
 
 const AQI_LABELS = ["", "Good", "Fair", "Moderate", "Poor", "Very Poor"];
 const AQI_COLORS = ["", "hsl(140,80%,50%)", "hsl(80,80%,50%)", "hsl(38,95%,55%)", "hsl(15,90%,55%)", "hsl(0,80%,50%)"];
@@ -68,30 +68,19 @@ function AQIBar({ label, value, max, unit, color }: { label: string; value: numb
 }
 
 export default function ClimateDataPanel({ climate }: Props) {
-  const { globalAverages, selectedLocation, loading, error, hasLiveAir, clearLocation } = climate;
+  const t = useTrans();
+  const { globalAverages, selectedLocation, loading, error, clearLocation } = climate;
 
   return (
     <div className="flex flex-col gap-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="hud-text text-cyan text-xs">LIVE CLIMATE DATA</h3>
+          <h3 className="hud-text text-cyan text-xs">{t("live_climate_data")}</h3>
           <p className="hud-text text-muted-foreground text-[0.58rem]">
-            NASA POWER · 2023 ANNUAL · {hasLiveAir ? "OWM AQI LIVE" : "AQI ESTIMATED"}
+            NASA POWER · {t("open_meteo_aqi")}
           </p>
         </div>
-        {!hasLiveAir && (
-          <div
-            className="hud-text text-[0.55rem] px-1.5 py-0.5 rounded"
-            style={{
-              background: "hsl(38, 95%, 50%, 0.1)",
-              border: "1px solid hsl(38, 95%, 50%, 0.3)",
-              color: "hsl(38, 95%, 65%)",
-            }}
-          >
-            DEMO MODE
-          </div>
-        )}
       </div>
 
       {/* Error */}
@@ -109,49 +98,49 @@ export default function ClimateDataPanel({ climate }: Props) {
       {loading && !globalAverages && (
         <div className="flex items-center gap-2 p-3 rounded" style={{ border: "1px solid hsl(185, 40%, 14%)" }}>
           <Loader2 size={12} className="text-cyan animate-spin" />
-          <span className="hud-text text-muted-foreground text-[0.65rem]">FETCHING NASA POWER DATA...</span>
+          <span className="hud-text text-muted-foreground text-[0.65rem]">{t("fetching_nasa")}</span>
         </div>
       )}
 
       {/* Global averages */}
       {globalAverages && !selectedLocation && (
         <>
-          <p className="hud-text text-[0.58rem] text-muted-foreground">GLOBAL AVERAGES (9 REGIONS)</p>
+          <p className="hud-text text-[0.58rem] text-muted-foreground">{t("global_averages_label")}</p>
           <div className="grid grid-cols-2 gap-1.5">
             <Metric
               icon={Thermometer}
-              label="MEAN TEMPERATURE"
+              label={t("mean_temperature")}
               value={globalAverages.temperature}
               unit="°C"
-              sub={`+${globalAverages.tempAnomaly.toFixed(2)}°C ANOMALY`}
+              sub={`+${globalAverages.tempAnomaly.toFixed(2)}°C ${t("anomaly_label")}`}
               color={globalAverages.tempAnomaly > 1.5 ? "hsl(0, 80%, 55%)" : "hsl(38, 95%, 55%)"}
             />
             <Metric
               icon={Sun}
-              label="SOLAR INSOLATION"
+              label={t("solar_insolation")}
               value={globalAverages.solarInsolation}
               unit="kWh/m²/d"
-              sub="GLOBAL ENERGY GRID POTENTIAL"
+              sub={t("solar_sub")}
               color="hsl(38, 95%, 60%)"
             />
             <Metric
               icon={CloudRain}
-              label="PRECIPITATION"
+              label={t("precipitation")}
               value={globalAverages.precipitation}
               unit="mm/day"
               color="hsl(210, 90%, 65%)"
             />
             <Metric
               icon={Thermometer}
-              label="TEMP ANOMALY"
+              label={t("temp_anomaly")}
               value={`+${globalAverages.tempAnomaly.toFixed(2)}`}
               unit="°C vs 1850"
-              sub={globalAverages.tempAnomaly > 1.5 ? "EXCEEDS PARIS TARGET" : "WITHIN 1.5°C TARGET"}
+              sub={globalAverages.tempAnomaly > 1.5 ? t("exceeds_paris") : t("within_paris")}
               color={globalAverages.tempAnomaly > 1.5 ? "hsl(0, 80%, 55%)" : "hsl(140, 80%, 50%)"}
             />
           </div>
           <p className="hud-text text-muted-foreground text-[0.55rem] leading-relaxed">
-            Click any point on the map or search a city for location-specific NASA POWER and air quality data.
+            {t("click_map_prompt")}
           </p>
         </>
       )}
@@ -181,60 +170,76 @@ export default function ClimateDataPanel({ climate }: Props) {
           {selectedLocation.loading ? (
             <div className="flex items-center gap-2 p-2">
               <Loader2 size={12} className="text-cyan animate-spin" />
-              <span className="hud-text text-muted-foreground text-[0.65rem]">FETCHING CLIMATE DATA...</span>
+              <span className="hud-text text-muted-foreground text-[0.65rem]">{t("fetching_climate")}</span>
             </div>
           ) : (
             <>
               {/* Climate metrics */}
               {selectedLocation.climate && (
                 <>
-                  <p className="hud-text text-[0.58rem] text-muted-foreground">NASA POWER — SURFACE CONDITIONS</p>
+                  <p className="hud-text text-[0.58rem] text-muted-foreground">
+                    NASA POWER — {t("surface_conditions")}
+                    {selectedLocation.climate.source === "fallback" && (
+                      <span className="ml-1 px-1 rounded" style={{ background: "hsl(38,95%,8%)", color: "hsl(38,95%,65%)", border: "1px solid hsl(38,95%,20%)" }}>
+                        {t("fallback_label")}
+                      </span>
+                    )}
+                  </p>
                   <div className="grid grid-cols-2 gap-1.5">
                     <Metric
                       icon={Thermometer}
-                      label="TEMPERATURE"
+                      label={t("mean_temperature")}
                       value={selectedLocation.climate.temperature}
                       unit="°C"
-                      sub={`+${selectedLocation.climate.tempAnomaly.toFixed(2)}°C ANOMALY`}
+                      sub={`+${selectedLocation.climate.tempAnomaly.toFixed(2)}°C ${t("anomaly_label")}`}
                       color={selectedLocation.climate.tempAnomaly > 2 ? "hsl(0, 80%, 55%)" : "hsl(38, 95%, 55%)"}
                     />
                     <Metric
                       icon={Sun}
-                      label="SOLAR INSOLATION"
+                      label={t("solar_insolation")}
                       value={selectedLocation.climate.solarInsolation}
                       unit="kWh/m²/d"
-                      sub={selectedLocation.climate.solarInsolation > 5 ? "HIGH SOLAR POTENTIAL" : "MODERATE POTENTIAL"}
+                      sub={selectedLocation.climate.solarInsolation > 5 ? t("high_solar") : t("moderate_solar")}
                       color="hsl(38, 95%, 60%)"
                     />
                     <Metric
                       icon={CloudRain}
-                      label="PRECIPITATION"
+                      label={t("precipitation")}
                       value={selectedLocation.climate.precipitation}
                       unit="mm/day"
                       color="hsl(210, 90%, 65%)"
                     />
-                    <div
-                      className="rounded p-2"
-                      style={{ background: "hsl(220, 20%, 9%)", border: "1px solid hsl(185, 40%, 14%)" }}
-                    >
-                      <div className="hud-text text-[0.58rem] text-muted-foreground mb-0.5">DATA SOURCE</div>
-                      <div className="hud-text text-[0.6rem] text-cyan">NASA POWER</div>
-                      <div className="hud-text text-[0.55rem] text-muted-foreground">{selectedLocation.climate.source === "nasa-power" ? "LIVE API" : "FALLBACK"} · {selectedLocation.climate.year}</div>
-                    </div>
+                    {/* US AQI card — replaces Temp Anomaly for selected location */}
+                    {selectedLocation.air ? (
+                      <Metric
+                        icon={Gauge}
+                        label={t("us_aqi_label")}
+                        value={selectedLocation.air.usAqi ?? selectedLocation.air.aqi * 40}
+                        unit="US EPA"
+                        sub={selectedLocation.air.aqiLabel}
+                        color={selectedLocation.air.aqiColor}
+                      />
+                    ) : (
+                      <Metric
+                        icon={Thermometer}
+                        label={t("temp_anomaly")}
+                        value={`+${selectedLocation.climate.tempAnomaly.toFixed(2)}`}
+                        unit="°C vs 1850"
+                        color="hsl(38, 95%, 55%)"
+                      />
+                    )}
                   </div>
                 </>
               )}
 
-              {/* AQI */}
+              {/* AQI section */}
               {selectedLocation.air && (
                 <>
                   <div className="flex items-center justify-between mt-1">
-                    <p className="hud-text text-[0.58rem] text-muted-foreground">AIR QUALITY INDEX</p>
-                    {selectedLocation.air.isMock && (
-                      <span className="hud-text text-[0.55rem] px-1 rounded" style={{ background: "hsl(38, 95%, 8%)", color: "hsl(38, 95%, 65%)", border: "1px solid hsl(38, 95%, 25%)" }}>
-                        ESTIMATED
-                      </span>
-                    )}
+                    <p className="hud-text text-[0.58rem] text-muted-foreground">{t("air_quality_index")}</p>
+                    <span className="hud-text text-[0.55rem]" style={{ color: "hsl(185, 40%, 35%)" }}>
+                      Open-Meteo
+                    </span>
                   </div>
 
                   {/* AQI score */}
@@ -257,19 +262,26 @@ export default function ClimateDataPanel({ climate }: Props) {
                       <div className="hud-text text-xs font-bold" style={{ color: AQI_COLORS[selectedLocation.air.aqi] }}>
                         {AQI_LABELS[selectedLocation.air.aqi]}
                       </div>
-                      <div className="hud-text text-[0.58rem] text-muted-foreground">WHO AQI Scale 1–5</div>
+                      <div className="hud-text text-[0.58rem] text-muted-foreground">
+                        {t("us_aqi_label")}: {selectedLocation.air.usAqi ?? "—"}
+                      </div>
                     </div>
                     <Wind size={14} style={{ color: AQI_COLORS[selectedLocation.air.aqi], marginLeft: "auto" }} />
                   </div>
 
-                  {/* Pollutant bars */}
-                  <div className="space-y-1.5">
-                    <AQIBar label="PM2.5" value={selectedLocation.air.pm25} max={75}  unit="µg/m³" color={AQI_COLORS[selectedLocation.air.aqi]} />
-                    <AQIBar label="PM10"  value={selectedLocation.air.pm10}  max={150} unit="µg/m³" color="hsl(38, 95%, 55%)" />
-                    <AQIBar label="NO₂"   value={selectedLocation.air.no2}   max={200} unit="µg/m³" color="hsl(270, 70%, 65%)" />
-                    <AQIBar label="O₃"    value={selectedLocation.air.o3}    max={180} unit="µg/m³" color="hsl(100, 70%, 55%)" />
-                    <AQIBar label="CO"    value={selectedLocation.air.co / 1000} max={10} unit="mg/m³" color="hsl(185, 60%, 55%)" />
-                  </div>
+                  {/* Pollutant bars — only show if we have non-zero values */}
+                  {selectedLocation.air.pm25 > 0 && (
+                    <div className="space-y-1.5">
+                      <AQIBar label="PM2.5" value={selectedLocation.air.pm25} max={75}  unit="µg/m³" color={AQI_COLORS[selectedLocation.air.aqi]} />
+                      <AQIBar label="PM10"  value={selectedLocation.air.pm10}  max={150} unit="µg/m³" color="hsl(38, 95%, 55%)" />
+                      {selectedLocation.air.no2 > 0 && (
+                        <AQIBar label="NO₂"  value={selectedLocation.air.no2}  max={200} unit="µg/m³" color="hsl(270, 70%, 65%)" />
+                      )}
+                      {selectedLocation.air.o3 > 0 && (
+                        <AQIBar label="O₃"   value={selectedLocation.air.o3}   max={180} unit="µg/m³" color="hsl(100, 70%, 55%)" />
+                      )}
+                    </div>
+                  )}
                 </>
               )}
             </>
