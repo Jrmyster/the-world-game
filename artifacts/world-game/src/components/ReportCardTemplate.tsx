@@ -9,7 +9,7 @@ import type { DiscoveredRevolution } from "@/data/revolutions";
 import { REVOLUTION_CATALOG } from "@/data/revolutions";
 import { ui, vitalLabel } from "@/translations";
 
-type Lang = "en" | "km" | "fr" | "de";
+type Lang = "en" | "km" | "fr" | "de" | "zh";
 
 interface Props {
   vitals: VitalSigns;

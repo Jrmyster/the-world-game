@@ -75,10 +75,10 @@ export default function WorldGamePage() {
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
-  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'|'de'>(() => {
+  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'|'de'|'zh'>(() => {
     try {
-      const saved = localStorage.getItem('wg_lang') as 'en'|'km'|'fr'|'de';
-      return (['en','km','fr','de'] as const).includes(saved) ? saved : 'en';
+      const saved = localStorage.getItem('wg_lang') as 'en'|'km'|'fr'|'de'|'zh';
+      return (['en','km','fr','de','zh'] as const).includes(saved) ? saved : 'en';
     } catch { return 'en'; }
   });
   const [workshopMode, setWorkshopMode] = useState(() => {
@@ -464,11 +464,11 @@ export default function WorldGamePage() {
   const isSolarpunk = singularityState === "great_transition";
 
   // ── Mission-Control Section Header ────────────────────────────────────────
-  function SectionHeader({ num, code, en, km, fr: frText, de: deText }: { num: string; code: string; en: string; km: string; fr?: string; de?: string }) {
-    const isNonLatin = isKhmer === 'km';
+  function SectionHeader({ num, code, en, km, fr: frText, de: deText, zh: zhText }: { num: string; code: string; en: string; km: string; fr?: string; de?: string; zh?: string }) {
+    const isNonLatin = isKhmer === 'km' || isKhmer === 'zh';
     const isDE       = isKhmer === 'de';
-    const primary   = isKhmer === 'km' ? km : isKhmer === 'fr' ? (frText ?? en) : isDE ? (deText ?? en) : en;
-    const secondary = isKhmer === 'km' ? en : isKhmer === 'fr' ? en : isDE ? en : km;
+    const primary   = isKhmer === 'km' ? km : isKhmer === 'fr' ? (frText ?? en) : isDE ? (deText ?? en) : isKhmer === 'zh' ? (zhText ?? en) : en;
+    const secondary = isKhmer === 'km' ? en : isKhmer === 'fr' ? en : isDE ? en : isKhmer === 'zh' ? en : km;
     return (
       <div className="mb-10">
         {/* Top rule — full-bleed (ignores parent px-8 padding) */}
@@ -735,6 +735,7 @@ export default function WorldGamePage() {
             { value: 'km' as const, label: "ខ្មែរ" },
             { value: 'fr' as const, label: "FR" },
             { value: 'de' as const, label: "DE" },
+            { value: 'zh' as const, label: "中文" },
           ]).map(({ value, label }) => (
             <button
               key={value}

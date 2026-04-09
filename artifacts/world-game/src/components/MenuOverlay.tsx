@@ -8,7 +8,7 @@ import type { DiscoveredRevolution } from "@/data/revolutions";
 import ReportCardTemplate from "@/components/ReportCardTemplate";
 import { generatePDF } from "@/utils/generatePDF";
 
-type Lang = 'en' | 'km' | 'fr' | 'de';
+type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh';
 
 interface MenuOverlayProps {
   open: boolean;
@@ -249,6 +249,7 @@ export default function MenuOverlay({
                     { value: 'km' as const, label: "ខ្មែរ" },
                     { value: 'fr' as const, label: "FR" },
                     { value: 'de' as const, label: "DE" },
+                    { value: 'zh' as const, label: "中文" },
                   ] as const).map(({ value, label }) => (
                     <button
                       key={value}

@@ -403,3 +403,33 @@ html[data-lang="de"] label {
   word-break: break-word;
   hyphens: auto;
 }
+
+/* ── Simplified Chinese (zh) — use system CJK fonts, reset tight tracking
+   that makes Chinese characters blend together at small sizes. ────────── */
+html[data-lang="zh"] {
+  font-size: 104%;
+}
+
+html[data-lang="zh"] p,
+html[data-lang="zh"] span,
+html[data-lang="zh"] div,
+html[data-lang="zh"] button,
+html[data-lang="zh"] blockquote,
+html[data-lang="zh"] li,
+html[data-lang="zh"] h1,
+html[data-lang="zh"] h2,
+html[data-lang="zh"] h3,
+html[data-lang="zh"] h4,
+html[data-lang="zh"] label {
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'WenQuanYi Micro Hei', sans-serif;
+  letter-spacing: 0.02em;
+  line-height: 1.75;
+  word-break: break-all;
+}
+
+/* HUD monospace labels stay readable — relax tracking only */
+html[data-lang="zh"] .font-mono,
+html[data-lang="zh"] .hud-text {
+  font-family: 'Noto Sans SC', 'Microsoft YaHei', 'Courier New', monospace;
+  letter-spacing: 0.04em;
+}
