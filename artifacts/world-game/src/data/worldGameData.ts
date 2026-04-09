@@ -173,25 +173,33 @@ export const FULLER_PRINCIPLES = [
   {
     id: "spaceship-earth",
     title: "Spaceship Earth",
+    titleKey: "fp_spaceship_title",
     description: "Earth is a closed system. Every resource used is finite. Design with the whole system in mind.",
+    descKey: "fp_spaceship_desc",
     icon: "Globe",
   },
   {
     id: "ephemeralization",
     title: "Ephemeralization",
+    titleKey: "fp_ephem_title",
     description: "Do more and more with less and less until eventually doing everything with nothing.",
+    descKey: "fp_ephem_desc",
     icon: "Zap",
   },
   {
     id: "synergy",
     title: "Synergy",
+    titleKey: "fp_synergy_title",
     description: "The behavior of a whole system unpredicted by any of its parts. Improving education improves health, food security, and energy efficiency.",
+    descKey: "fp_synergy_desc",
     icon: "Network",
   },
   {
     id: "design-science",
     title: "Design Science",
+    titleKey: "fp_design_title",
     description: "Use design thinking and technology — not politics — to solve global problems. Make the world work for 100% of humanity.",
+    descKey: "fp_design_desc",
     icon: "Compass",
   },
 ];

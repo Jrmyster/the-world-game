@@ -1,12 +1,15 @@
 import { Globe, Zap, Network, Compass } from "lucide-react";
 import type { SimulationYear } from "@/data/worldGameData";
+import { useTrans } from "@/context/LanguageContext";
 
 const ICONS = { Globe, Zap, Network, Compass };
 
 interface FullerPrinciple {
   id: string;
   title: string;
+  titleKey?: string;
   description: string;
+  descKey?: string;
   icon: string;
 }
 
@@ -16,6 +19,8 @@ interface FullerPrinciplesPanelProps {
 }
 
 export default function FullerPrinciplesPanel({ principles, currentData }: FullerPrinciplesPanelProps) {
+  const t = useTrans();
+
   const overallVitals = Object.values(currentData.vitals).reduce((s, v) => s + v, 0) / 6;
   const ephemeralScore = currentData.ephemeralScore * 100;
   const synergyScore = Math.min(100, overallVitals * 1.1);
@@ -31,8 +36,8 @@ export default function FullerPrinciplesPanel({ principles, currentData }: Fulle
   return (
     <div className="flex flex-col h-full space-y-3">
       <div>
-        <h2 className="hud-text text-cyan text-sm">FULLER PRINCIPLES</h2>
-        <p className="hud-text text-muted-foreground text-[0.6rem]">DESIGN SCIENCE DOCTRINE</p>
+        <h2 className="hud-text text-cyan text-sm">{t("fuller_principles")}</h2>
+        <p className="hud-text text-muted-foreground text-[0.6rem]">{t("design_science_doctrine")}</p>
       </div>
 
       <div className="flex-1 space-y-3">
@@ -43,12 +48,15 @@ export default function FullerPrinciplesPanel({ principles, currentData }: Fulle
             : score < 70 ? "hsl(38, 95%, 55%)"
             : "hsl(140, 80%, 50%)";
 
+          const displayTitle = p.titleKey ? t(p.titleKey) : p.title.toUpperCase();
+          const displayDesc  = p.descKey  ? t(p.descKey)  : p.description;
+
           return (
             <div key={p.id} className="panel-border rounded p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <IconComponent size={13} style={{ color: "hsl(185, 90%, 50%)" }} />
-                  <span className="hud-text text-cyan text-xs">{p.title.toUpperCase()}</span>
+                  <span className="hud-text text-cyan text-xs">{displayTitle}</span>
                 </div>
                 <span className="hud-text font-bold text-sm" style={{ color: scoreColor }}>
                   {score.toFixed(0)}
@@ -65,7 +73,7 @@ export default function FullerPrinciplesPanel({ principles, currentData }: Fulle
                 />
               </div>
               <p className="hud-text text-muted-foreground text-[0.6rem] leading-relaxed">
-                {p.description}
+                {displayDesc}
               </p>
             </div>
           );
@@ -76,7 +84,7 @@ export default function FullerPrinciplesPanel({ principles, currentData }: Fulle
       {synergyScore > 80 && (
         <div className="panel-border-amber rounded p-2">
           <div className="hud-text text-amber text-[0.65rem]">
-            SYNERGY THRESHOLD REACHED — Education improvements are cascading across health, food, and energy efficiency sectors.
+            {t("synergy_threshold")}
           </div>
         </div>
       )}
@@ -84,15 +92,15 @@ export default function FullerPrinciplesPanel({ principles, currentData }: Fulle
       {ephemeralScore > 70 && (
         <div className="panel-border rounded p-2">
           <div className="hud-text text-cyan text-[0.65rem]">
-            EPHEMERALIZATION ACTIVE — Technology multiplier is accelerating all resource allocation efficiency by {((ephemeralScore / 100 - 0.3) * 50).toFixed(0)}%.
+            {t("ephem_active_prefix")} {((ephemeralScore / 100 - 0.3) * 50).toFixed(0)}%.
           </div>
         </div>
       )}
 
       <div className="panel-border rounded p-2 text-center">
-        <div className="hud-text text-[0.6rem] text-muted-foreground">DESIGN SCIENCE MANIFESTO</div>
+        <div className="hud-text text-[0.6rem] text-muted-foreground">{t("design_science_manifesto")}</div>
         <p className="hud-text text-cyan text-[0.65rem] leading-relaxed mt-1">
-          "Whether it is to be Utopia or Oblivion will be a touch-and-go relay race right up to the final moment."
+          {t("utopia_oblivion")}
         </p>
         <p className="hud-text text-muted-foreground text-[0.55rem] mt-1">— Buckminster Fuller, 1981</p>
       </div>

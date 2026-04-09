@@ -8,6 +8,7 @@ import { useState, useRef, useCallback } from "react";
 import { Search, Loader2, MapPin, X } from "lucide-react";
 import type { ClimateState } from "@/hooks/useClimateData";
 import { HAS_LIVE_AIR } from "@/services/openWeatherAir";
+import { useTrans } from "@/context/LanguageContext";
 
 const DEMO_HINTS = [
   "London", "Delhi", "Lagos", "Kampong Chhnang", "São Paulo",
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export default function LocationSearch({ climate }: Props) {
+  const t = useTrans();
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -62,10 +64,10 @@ export default function LocationSearch({ climate }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="hud-text text-cyan text-xs">LOCATION SEARCH</h3>
+          <h3 className="hud-text text-cyan text-xs">{t("location_search")}</h3>
           <p className="hud-text text-muted-foreground text-[0.58rem]">
-            LOOK UP ANY CITY'S CLIMATE VITAL SIGNS
-            {!HAS_LIVE_AIR && " · DEMO MODE"}
+            {t("look_up_city")}
+            {!HAS_LIVE_AIR && ` ${t("demo_mode_suffix")}`}
           </p>
         </div>
         {!HAS_LIVE_AIR && (
@@ -77,7 +79,7 @@ export default function LocationSearch({ climate }: Props) {
               color: "hsl(38, 95%, 65%)",
             }}
           >
-            NO API KEY
+            {t("no_api_key")}
           </div>
         )}
       </div>
@@ -96,7 +98,7 @@ export default function LocationSearch({ climate }: Props) {
             value={query}
             onChange={(e) => { setQuery(e.target.value); setNotFound(false); }}
             onKeyDown={handleKey}
-            placeholder={HAS_LIVE_AIR ? "Search any city..." : "Search city (e.g. Kampong Chhnang)"}
+            placeholder={HAS_LIVE_AIR ? t("search_placeholder_live") : t("search_placeholder_demo")}
             className="w-full hud-text text-[0.65rem] rounded pl-7 pr-7 py-2"
             style={{
               background: "hsl(220, 20%, 10%)",
@@ -134,21 +136,22 @@ export default function LocationSearch({ climate }: Props) {
           ) : (
             <Search size={12} />
           )}
-          <span className="hud-text text-[0.6rem] hidden sm:inline">GO</span>
+          <span className="hud-text text-[0.6rem] hidden sm:inline">{t("go_btn")}</span>
         </button>
       </div>
 
       {/* Not found */}
       {notFound && (
         <div className="hud-text text-[0.62rem] px-2 py-1 rounded" style={{ background: "hsl(0, 80%, 8%)", border: "1px solid hsl(0, 80%, 25%)", color: "hsl(0, 80%, 65%)" }}>
-          City not found.{!HAS_LIVE_AIR ? " Without an API key, try one of the examples below." : " Check spelling or try a nearby city."}
+          {t("city_not_found")}{" "}
+          {!HAS_LIVE_AIR ? t("city_not_found_demo") : t("city_not_found_live")}
         </div>
       )}
 
       {/* Demo hint chips */}
       {!HAS_LIVE_AIR && !climate.selectedLocation && (
         <div className="space-y-1">
-          <p className="hud-text text-muted-foreground text-[0.55rem]">EXAMPLE CITIES (DEMO)</p>
+          <p className="hud-text text-muted-foreground text-[0.55rem]">{t("example_cities")}</p>
           <div className="flex flex-wrap gap-1">
             {DEMO_HINTS.map((city) => (
               <button
