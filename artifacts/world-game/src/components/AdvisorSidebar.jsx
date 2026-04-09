@@ -54,7 +54,7 @@ function interpolate(str, vitals, discoveries) {
 function LangToggle({ isKhmer, onChange, small }) {
   return (
     <div className="flex items-center gap-1">
-      {[{ value: 'en', label: "EN" }, { value: 'km', label: "ខ្មែរ" }, { value: 'fr', label: "FR" }, { value: 'de', label: "DE" }, { value: 'zh', label: "中文" }].map(({ value, label }) => (
+      {[{ value: 'en', label: "EN" }, { value: 'km', label: "ខ្មែរ" }, { value: 'fr', label: "FR" }, { value: 'de', label: "DE" }, { value: 'zh', label: "中文" }, { value: 'es', label: "ES" }].map(({ value, label }) => (
         <button
           key={value}
           onClick={() => onChange(value)}

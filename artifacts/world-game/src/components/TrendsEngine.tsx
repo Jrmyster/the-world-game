@@ -6,7 +6,7 @@ import type { SimulationYear, VitalSigns } from "@/data/worldGameData";
 import type { ScenarioDefinition } from "@/data/scenarios";
 import { ui } from "@/translations";
 
-type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh';
+type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh' | 'es';
 
 // Vital keys with their translation key for filter pills
 const VITALS_KEYS: { key: keyof VitalSigns; labelKey: string; color: string }[] = [

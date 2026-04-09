@@ -8,7 +8,7 @@ import { Zap, Wheat, Droplets, BookOpen, Heart, Leaf } from "lucide-react";
 import type { VitalSigns } from "@/data/worldGameData";
 import { ui } from "@/translations";
 
-type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh';
+type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh' | 'es';
 
 interface Props {
   vitals: VitalSigns;

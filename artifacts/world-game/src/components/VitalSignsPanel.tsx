@@ -2,7 +2,7 @@ import { type VitalSigns } from "@/data/worldGameData";
 import { Zap, Wheat, Droplets, BookOpen, Heart, Leaf } from "lucide-react";
 import { ui } from "@/translations";
 
-type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh';
+type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh' | 'es';
 
 interface VitalSignsPanelProps {
   vitals: VitalSigns;

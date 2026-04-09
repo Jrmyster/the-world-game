@@ -2,7 +2,7 @@ import { type ResourceAllocation } from "@/data/worldGameData";
 import { Zap, Wheat, Droplets, BookOpen, Heart, Shield, FlaskConical } from "lucide-react";
 import { ui } from "@/translations";
 
-type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh';
+type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh' | 'es';
 
 interface ResourceAllocatorProps {
   allocation: ResourceAllocation;

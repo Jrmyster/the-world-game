@@ -7,7 +7,7 @@
 import { createContext, useContext } from "react";
 import { ui } from "@/translations";
 
-export type Lang = "en" | "km" | "fr" | "de" | "zh";
+export type Lang = "en" | "km" | "fr" | "de" | "zh" | "es";
 
 export const LanguageContext = createContext<Lang>("en");
 

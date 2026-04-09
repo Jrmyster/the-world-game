@@ -75,10 +75,10 @@ export default function WorldGamePage() {
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
-  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'|'de'|'zh'>(() => {
+  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'|'de'|'zh'|'es'>(() => {
     try {
-      const saved = localStorage.getItem('wg_lang') as 'en'|'km'|'fr'|'de'|'zh';
-      return (['en','km','fr','de','zh'] as const).includes(saved) ? saved : 'en';
+      const saved = localStorage.getItem('wg_lang') as 'en'|'km'|'fr'|'de'|'zh'|'es';
+      return (['en','km','fr','de','zh','es'] as const).includes(saved) ? saved : 'en';
     } catch { return 'en'; }
   });
   const [workshopMode, setWorkshopMode] = useState(() => {
@@ -464,11 +464,15 @@ export default function WorldGamePage() {
   const isSolarpunk = singularityState === "great_transition";
 
   // ── Mission-Control Section Header ────────────────────────────────────────
-  function SectionHeader({ num, code, en, km, fr: frText, de: deText, zh: zhText }: { num: string; code: string; en: string; km: string; fr?: string; de?: string; zh?: string }) {
+  function SectionHeader({ num, code, en, km, fr: frText, de: deText, zh: zhText, es: esText }: { num: string; code: string; en: string; km: string; fr?: string; de?: string; zh?: string; es?: string }) {
     const isNonLatin = isKhmer === 'km' || isKhmer === 'zh';
-    const isDE       = isKhmer === 'de';
-    const primary   = isKhmer === 'km' ? km : isKhmer === 'fr' ? (frText ?? en) : isDE ? (deText ?? en) : isKhmer === 'zh' ? (zhText ?? en) : en;
-    const secondary = isKhmer === 'km' ? en : isKhmer === 'fr' ? en : isDE ? en : isKhmer === 'zh' ? en : km;
+    const primary   = isKhmer === 'km' ? km
+                    : isKhmer === 'fr' ? (frText ?? en)
+                    : isKhmer === 'de' ? (deText ?? en)
+                    : isKhmer === 'zh' ? (zhText ?? en)
+                    : isKhmer === 'es' ? (esText ?? en)
+                    : en;
+    const secondary = isKhmer === 'km' ? en : km;
     return (
       <div className="mb-10">
         {/* Top rule — full-bleed (ignores parent px-8 padding) */}
@@ -497,11 +501,11 @@ export default function WorldGamePage() {
           <div
             className="font-mono font-black leading-none"
             style={{
-              fontSize: isNonLatin ? "1.4rem" : isDE ? "1.1rem" : "1.75rem",
+              fontSize: isNonLatin ? "1.4rem" : isKhmer === 'de' ? "1.1rem" : "1.75rem",
               color: isNonLatin ? "hsl(185,40%,42%)" : "hsl(185,90%,60%)",
-              letterSpacing: isNonLatin ? "0.05em" : isDE ? "0.06em" : "0.12em",
+              letterSpacing: isNonLatin ? "0.05em" : isKhmer === 'de' ? "0.06em" : "0.12em",
               textShadow: isNonLatin ? "none" : "0 0 40px hsl(185,90%,50%,0.25)",
-              wordBreak: isDE ? "break-word" : "normal",
+              wordBreak: isKhmer === 'de' ? "break-word" : "normal",
             }}
           >
             {primary}
@@ -511,9 +515,9 @@ export default function WorldGamePage() {
             <div
               className="font-mono tracking-wide mt-1"
               style={{
-                fontSize: isNonLatin ? "1rem" : isDE ? "0.75rem" : "0.9rem",
+                fontSize: isNonLatin ? "1rem" : isKhmer === 'de' ? "0.75rem" : "0.9rem",
                 color: isNonLatin ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
-                letterSpacing: isNonLatin ? "0.08em" : isDE ? "0.04em" : "0.1em",
+                letterSpacing: isNonLatin ? "0.08em" : isKhmer === 'de' ? "0.04em" : "0.1em",
               }}
             >
               {secondary}
@@ -736,6 +740,7 @@ export default function WorldGamePage() {
             { value: 'fr' as const, label: "FR" },
             { value: 'de' as const, label: "DE" },
             { value: 'zh' as const, label: "中文" },
+            { value: 'es' as const, label: "ES" },
           ]).map(({ value, label }) => (
             <button
               key={value}

@@ -397,7 +397,7 @@ export default function GameOverModal({ result, vitals, discoveredRevolutions, f
           result={result}
           discoveredRevolutions={discoveredRevolutions}
           commanderName={commanderName}
-          lang={lang as "en" | "km" | "fr" | "de" | "zh"}
+          lang={lang as "en" | "km" | "fr" | "de" | "zh" | "es"}
         />
       )}
     </AnimatePresence>
