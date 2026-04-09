@@ -280,6 +280,11 @@ export default function WorldGamePage() {
     });
   }, [currentYear]);
 
+  const scrollToSection = (elementId: string) => {
+    const el = document.getElementById(elementId);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleImport = useCallback((vitals: Partial<VitalSigns>, label: string) => {
     setImportedBaseline(vitals);
     setImportedLabel(label);
@@ -590,7 +595,7 @@ export default function WorldGamePage() {
 
         {/* Research Lab quick-access */}
         <button
-          onClick={() => setCenterBottomTab("lab")}
+          onClick={() => { setCenterBottomTab("lab"); scrollToSection("section-research-lab"); }}
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200"
           style={{
             background: discoveredRevolutions.length > 0 ? "hsl(140, 60%, 40%, 0.12)" : "hsl(220, 20%, 10%)",
@@ -623,7 +628,7 @@ export default function WorldGamePage() {
 
         {/* Synergy Engine quick-access */}
         <button
-          onClick={() => { setCenterBottomTab("synergy"); }}
+          onClick={() => { setCenterBottomTab("synergy"); scrollToSection("section-synergy-engine"); }}
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200"
           style={{
             background: activeInvestments.length > 0 ? "hsl(270, 60%, 50%, 0.12)" : "hsl(220, 20%, 10%)",
@@ -860,6 +865,10 @@ export default function WorldGamePage() {
           </div>
         </div>
       </section>
+
+      {/* Scroll anchors — always in DOM so scrollToSection always resolves */}
+      <div id="section-research-lab" aria-hidden="true" />
+      <div id="section-synergy-engine" aria-hidden="true" />
 
       {/* ══════════════════════════════════════════════════════════════════ */}
       {/* SECTION 4 — Analysis: Trends / Economics / Synergy / Research    */}
