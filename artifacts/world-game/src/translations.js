@@ -231,6 +231,7 @@ export const uiStrings = {
 
   /* ── Section Headers ─────────────────────────────────────────────────── */
   advisory_council: { en: "ADVISORY COUNCIL DEBATE", km: "ក្រុមប្រឹក្សាផ្តល់យោបល់", fr: "DÉBAT DU CONSEIL CONSULTATIF", de: "BERATENDER AUSSCHUSS" },
+  author_name:      { en: "R. BUCKMINSTER FULLER",   km: "រ. បាក់មិនស្ទឺ ហ្វុលល័រ",   fr: "R. BUCKMINSTER FULLER",      de: "R. BUCKMINSTER FULLER" },
 
   /* ── FullerPrinciplesPanel ────────────────────────────────────────────── */
   fuller_principles:        { en: "FULLER PRINCIPLES",         km: "គោលការណ៍ហ្វុលល័រ",              fr: "PRINCIPES DE FULLER",                   de: "FULLER-PRINZIPIEN" },

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Globe, FlaskConical } from "lucide-react";
 import buckyPortrait from "@/assets/buckminster-fuller.webp";
+import { useTrans } from "@/context/LanguageContext";
 
 type Lang = 'en' | 'km' | 'fr' | 'de';
 
@@ -27,6 +28,7 @@ const PHILOSOPHY_DE =
   "Die Welt für 100 % der Menschheit in kürzestmöglicher Zeit durch spontane Zusammenarbeit zum Funktionieren zu bringen — ohne ökologische Schäden oder Nachteile für irgendjemanden.";
 
 export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, language = 'en', onLanguageChange }: MenuOverlayProps) {
+  const t = useTrans();
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -151,10 +153,7 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap, l
                   }}
                 />
                 <div className="font-mono text-center" style={{ color: "hsl(185, 65%, 52%)" }}>
-                  <div style={{ fontSize: "0.7rem", letterSpacing: "0.15em" }}>R. BUCKMINSTER FULLER</div>
-                  <div style={{ fontSize: "0.65rem", letterSpacing: "0.08em", color: "hsl(185, 45%, 42%)" }}>
-                    រ. បាក់មិនស្ទឺ ហ្វុលល័រ
-                  </div>
+                  <div style={{ fontSize: "0.7rem", letterSpacing: "0.15em" }}>{t("author_name")}</div>
                   <div style={{ fontSize: "0.55rem", color: "hsl(185, 25%, 35%)", marginTop: 2 }}>
                     (1895 – 1983)
                   </div>

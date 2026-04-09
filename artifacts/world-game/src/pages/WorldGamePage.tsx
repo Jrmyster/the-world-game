@@ -1034,11 +1034,9 @@ export default function WorldGamePage() {
               display: "block",
             }}
           />
-          {/* Bilingual caption */}
+          {/* Author caption */}
           <div className="font-mono tracking-wider" style={{ color: "hsl(185,70%,55%)" }}>
-            <span style={{ fontSize: "0.75rem" }}>R. BUCKMINSTER FULLER</span>
-            <span style={{ color: "hsl(185,30%,40%)", margin: "0 8px" }}>/</span>
-            <span style={{ fontSize: "0.7rem", letterSpacing: "0.05em" }}>រ. បាក់មិនស្ទឺ ហ្វុលល័រ</span>
+            <span style={{ fontSize: "0.75rem" }}>{ui("author_name", isKhmer)}</span>
             <span style={{ display: "block", fontSize: "0.6rem", color: "hsl(185,25%,38%)", marginTop: 4 }}>(1895–1983)</span>
           </div>
         </div>
