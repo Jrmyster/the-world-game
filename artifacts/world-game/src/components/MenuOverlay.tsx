@@ -375,6 +375,16 @@ export default function MenuOverlay({ open, onClose, onGoResearchLab, onGoMap }:
                   CLOSE / បិទ
                 </button>
               </div>
+
+              {/* Version label */}
+              <div style={{ textAlign: "center", marginTop: "1.5rem" }}>
+                <p
+                  className="font-mono tracking-widest"
+                  style={{ fontSize: "0.48rem", color: "hsl(185, 20%, 28%)" }}
+                >
+                  VERSION 1.0 — SPACESHIP EARTH
+                </p>
+              </div>
             </div>
           </motion.div>
         </>
