@@ -106,14 +106,41 @@
     box-shadow: 0 0 12px hsl(var(--green-neon) / 0.3);
   }
 
+  @keyframes scanline-sweep {
+    0%   { top: -80px; opacity: 0; }
+    5%   { opacity: 1; }
+    95%  { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
   .scan-line {
     background: repeating-linear-gradient(
       0deg,
       transparent,
       transparent 2px,
-      rgba(0, 200, 210, 0.015) 2px,
-      rgba(0, 200, 210, 0.015) 4px
+      rgba(0, 200, 210, 0.022) 2px,
+      rgba(0, 200, 210, 0.022) 4px
     );
+    pointer-events: none;
+    /* Subtle vignette overlay */
+    box-shadow:
+      inset 0 0 80px rgba(0, 0, 0, 0.35),
+      inset 0 0 200px rgba(0, 0, 0, 0.18);
+  }
+
+  .scan-line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: linear-gradient(
+      0deg,
+      transparent 0%,
+      rgba(0, 200, 210, 0.032) 50%,
+      transparent 100%
+    );
+    animation: scanline-sweep 12s linear infinite;
     pointer-events: none;
   }
 
@@ -125,6 +152,14 @@
       transparent 2px,
       rgba(90, 180, 80, 0.025) 2px,
       rgba(90, 180, 80, 0.025) 4px
+    );
+  }
+  .solarpunk-mode .scan-line::after {
+    background: linear-gradient(
+      0deg,
+      transparent 0%,
+      rgba(90, 180, 80, 0.032) 50%,
+      transparent 100%
     );
   }
 

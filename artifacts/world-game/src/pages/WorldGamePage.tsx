@@ -75,7 +75,15 @@ export default function WorldGamePage() {
   const [leftPanelTab, setLeftPanelTab] = useState("principles");
   const [centerBottomTab, setCenterBottomTab] = useState<"trends" | "economics" | "synergy" | "lab">("trends");
   const [deepDiveMode, setDeepDiveMode] = useState(false);
-  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'|'de'>('en');
+  const [isKhmer, setIsKhmer] = useState<'en'|'km'|'fr'|'de'>(() => {
+    try {
+      const saved = localStorage.getItem('wg_lang') as 'en'|'km'|'fr'|'de';
+      return (['en','km','fr','de'] as const).includes(saved) ? saved : 'en';
+    } catch { return 'en'; }
+  });
+  const [workshopMode, setWorkshopMode] = useState(() => {
+    try { return localStorage.getItem('wg_workshop') === 'true'; } catch { return false; }
+  });
   const [localFocus, setLocalFocus] = useState(false);
   const [usaFocus, setUsaFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
@@ -237,6 +245,7 @@ export default function WorldGamePage() {
     setGameResult(null);
     setSingularityState("none");
     setShowSingularityModal(false);
+    try { localStorage.removeItem('wg_save'); } catch {}
   }, []);
 
   // Stage 1: open debate modal instead of immediately discovering
@@ -345,17 +354,57 @@ export default function WorldGamePage() {
   // ── Win/loss condition check ──────────────────────────────────────────────
   const checkWinCondition = useCallback((year: number, vitals: typeof boostedVitals) => {
     if (year < END_YEAR) return;
+    if (workshopMode) return; // Workshop mode — no game-over, teachers can demo freely
     // All 6 vitals must reach WIN_THRESHOLD to declare victory
     const allPassed = Object.values(vitals).every((v) => v >= WIN_THRESHOLD);
     setIsPlaying(false);
     setGameResult(allPassed ? "victory" : "defeat");
-  }, []);
+  }, [workshopMode]);
 
   // Sync language to <html data-lang="…"> so CSS legibility rules fire
   useEffect(() => {
     document.documentElement.setAttribute("data-lang", isKhmer);
     return () => document.documentElement.removeAttribute("data-lang");
   }, [isKhmer]);
+
+  // ── Persistence ───────────────────────────────────────────────────────────
+  // Persist language choice
+  useEffect(() => {
+    try { localStorage.setItem('wg_lang', isKhmer); } catch {}
+  }, [isKhmer]);
+
+  // Persist workshop mode
+  useEffect(() => {
+    try { localStorage.setItem('wg_workshop', String(workshopMode)); } catch {}
+  }, [workshopMode]);
+
+  // Load saved game state once on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('wg_save');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data.allocation) setAllocation(data.allocation);
+      if (data.discoveredRevolutions?.length) setDiscoveredRevolutions(data.discoveredRevolutions);
+      if (data.activeInvestments?.length) setActiveInvestments(data.activeInvestments);
+      if (data.currentYear && data.currentYear > START_YEAR && data.currentYear < END_YEAR) {
+        setCurrentYear(data.currentYear);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-save game state on every meaningful change
+  useEffect(() => {
+    try {
+      localStorage.setItem('wg_save', JSON.stringify({
+        allocation,
+        discoveredRevolutions,
+        activeInvestments,
+        currentYear,
+      }));
+    } catch {}
+  }, [allocation, discoveredRevolutions, activeInvestments, currentYear]);
 
   useEffect(() => {
     if (isPlaying && gameResult === null) {
@@ -861,6 +910,7 @@ export default function WorldGamePage() {
               locked={isPlaying || gameResult !== null}
               wide
               language={isKhmer}
+              workshopMode={workshopMode}
             />
           </div>
         </div>
@@ -1016,6 +1066,8 @@ export default function WorldGamePage() {
         onClose={() => setMenuOpen(false)}
         language={isKhmer}
         onLanguageChange={setIsKhmer}
+        workshopMode={workshopMode}
+        onWorkshopModeChange={setWorkshopMode}
         onGoMap={() => {
           document.getElementById("section-map")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }}

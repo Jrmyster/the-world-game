@@ -17,6 +17,8 @@ interface MenuOverlayProps {
   onGoMap: () => void;
   language?: Lang;
   onLanguageChange?: (l: Lang) => void;
+  workshopMode?: boolean;
+  onWorkshopModeChange?: (v: boolean) => void;
   vitals?: VitalSigns;
   finalYear?: number;
   discoveredRevolutions?: DiscoveredRevolution[];
@@ -34,9 +36,43 @@ const LINEAGE_THINKERS = [
   { name: "Alfred North Whitehead",  role: "Process Philosophy",      href: "https://en.wikipedia.org/wiki/Alfred_North_Whitehead" },
 ];
 
+const DATA_SOURCES = [
+  {
+    label: "NASA POWER API",
+    url: "https://power.larc.nasa.gov/",
+    desc: "Surface meteorology & solar energy · Free, no key required",
+  },
+  {
+    label: "Open-Meteo Air Quality API",
+    url: "https://open-meteo.com/",
+    desc: "Live AQI & atmospheric data · Free, open-source",
+  },
+  {
+    label: "Open-Meteo Geocoding API",
+    url: "https://open-meteo.com/en/docs/geocoding-api",
+    desc: "City & location lookup · Free, no key required",
+  },
+  {
+    label: "Operating Manual for Spaceship Earth — R. Buckminster Fuller (1969)",
+    url: "https://archive.org/details/OperatingManualForSpaceshipEarth",
+    desc: "Source for advisor quotes & Design Science philosophy",
+  },
+  {
+    label: "Critical Path — R. Buckminster Fuller (1981)",
+    url: "https://archive.org/details/criticalpath00full",
+    desc: "World Game concept, resource allocation principles",
+  },
+  {
+    label: "Synergetics — R. Buckminster Fuller (1975)",
+    url: "https://archive.org/details/synergetics00full",
+    desc: "Trim Tab metaphor & comprehensive anticipatory design",
+  },
+];
+
 export default function MenuOverlay({
   open, onClose, onGoResearchLab, onGoMap,
   language = 'en', onLanguageChange,
+  workshopMode = false, onWorkshopModeChange,
   vitals, finalYear = 2026, discoveredRevolutions = [], gameResult = null,
 }: MenuOverlayProps) {
   const t = useTrans();
@@ -234,6 +270,64 @@ export default function MenuOverlay({
                 </div>
               )}
 
+              {/* ── Workshop Mode Toggle ──────────────────────────── */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "0.75rem 1rem",
+                  marginBottom: "1.5rem",
+                  borderRadius: 10,
+                  background: workshopMode ? "hsl(38, 80%, 6%)" : "hsl(220, 22%, 8%)",
+                  border: `1px solid ${workshopMode ? "hsl(38, 70%, 22%)" : "hsl(220, 20%, 14%)"}`,
+                  transition: "all 0.25s",
+                }}
+              >
+                <div>
+                  <span
+                    className="font-mono"
+                    style={{ fontSize: "0.62rem", letterSpacing: "0.14em", color: workshopMode ? "hsl(38, 95%, 62%)" : "hsl(185, 25%, 45%)" }}
+                  >
+                    {t("workshop_mode_label")}
+                  </span>
+                  <p
+                    className="font-mono"
+                    style={{ fontSize: "0.48rem", marginTop: 2, color: workshopMode ? "hsl(38, 60%, 42%)" : "hsl(185, 15%, 28%)" }}
+                  >
+                    {workshopMode ? t("workshop_active") : t("workshop_inactive")}
+                  </p>
+                </div>
+                <button
+                  onClick={() => onWorkshopModeChange?.(!workshopMode)}
+                  aria-label="Toggle workshop mode"
+                  style={{
+                    position: "relative",
+                    width: 42,
+                    height: 24,
+                    borderRadius: 12,
+                    flexShrink: 0,
+                    cursor: "pointer",
+                    background: workshopMode ? "hsl(38, 90%, 52%)" : "hsl(220, 20%, 22%)",
+                    border: `1px solid ${workshopMode ? "hsl(38, 80%, 40%)" : "hsl(220, 20%, 30%)"}`,
+                    transition: "all 0.2s",
+                  }}
+                >
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: 3,
+                      left: workshopMode ? 21 : 3,
+                      width: 16,
+                      height: 16,
+                      borderRadius: "50%",
+                      background: workshopMode ? "hsl(220, 20%, 10%)" : "hsl(220, 10%, 50%)",
+                      transition: "left 0.2s",
+                    }}
+                  />
+                </button>
+              </div>
+
               {/* ── Philosophy ─────────────────────────────────────── */}
               <div style={{ marginBottom: "1.75rem" }}>
                 <p
@@ -371,6 +465,50 @@ export default function MenuOverlay({
                 >
                   ↗ {t("visit_project")}
                 </a>
+              </div>
+
+              {/* ── Data Sources & References ────────────────────── */}
+              <div style={{ marginBottom: "1.75rem" }}>
+                <div style={{ height: 1, background: "hsl(220, 20%, 12%)", marginBottom: "1.25rem" }} />
+                <p
+                  className="font-mono tracking-widest"
+                  style={{ fontSize: "0.52rem", color: "hsl(185, 40%, 35%)", marginBottom: "0.75rem" }}
+                >
+                  DATA SOURCES &amp; REFERENCES
+                </p>
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                  {DATA_SOURCES.map(({ label, url, desc }) => (
+                    <a
+                      key={label}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ textDecoration: "none" }}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = "hsl(185, 60%, 8%)"; }}
+                      onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = "transparent"; }}
+                    >
+                      <div
+                        style={{
+                          padding: "0.5rem 0.6rem",
+                          borderRadius: 6,
+                          border: "1px solid hsl(185, 30%, 12%)",
+                          background: "transparent",
+                          transition: "background 0.15s",
+                        }}
+                      >
+                        <div
+                          className="font-mono"
+                          style={{ fontSize: "0.6rem", color: "hsl(185, 65%, 55%)", marginBottom: 2 }}
+                        >
+                          ↗ {label}
+                        </div>
+                        <div style={{ fontSize: "0.5rem", color: "hsl(185, 20%, 35%)" }}>
+                          {desc}
+                        </div>
+                      </div>
+                    </a>
+                  ))}
+                </div>
               </div>
 
               {/* ── Divider ─────────────────────────────────────────── */}

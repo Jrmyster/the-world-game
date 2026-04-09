@@ -10,6 +10,7 @@ interface ResourceAllocatorProps {
   locked: boolean;
   wide?: boolean;
   language?: Lang;
+  workshopMode?: boolean;
 }
 
 const SLIDERS = [
@@ -147,11 +148,11 @@ function AllocationSlider({
   );
 }
 
-export default function ResourceAllocator({ allocation, onChange, locked, wide = false, language = 'en' }: ResourceAllocatorProps) {
+export default function ResourceAllocator({ allocation, onChange, locked, wide = false, language = 'en', workshopMode = false }: ResourceAllocatorProps) {
   const total = Object.values(allocation).reduce((sum, v) => sum + v, 0);
-  const maxBudget = 350;
-  const isOverBudget = total > maxBudget;
-  const pct = Math.min(100, (total / maxBudget) * 100);
+  const maxBudget = workshopMode ? Infinity : 350;
+  const isOverBudget = !workshopMode && total > 350;
+  const pct = workshopMode ? Math.min(100, (total / (total || 1)) * 100) : Math.min(100, (total / 350) * 100);
   const isKm = language === 'km';
 
   return (
@@ -172,13 +173,26 @@ export default function ResourceAllocator({ allocation, onChange, locked, wide =
           </p>
         </div>
         <div className="text-right">
-          <div
-            className="text-sm font-mono font-bold"
-            style={{ color: isOverBudget ? "hsl(0, 80%, 55%)" : "hsl(140, 80%, 50%)" }}
-          >
-            {total}
-          </div>
-          <div className="hud-text text-muted-foreground text-[0.6rem]">/ 350 {ui("budget", language)}</div>
+          {workshopMode ? (
+            <>
+              <div className="text-sm font-mono font-bold" style={{ color: "hsl(38, 95%, 60%)" }}>
+                {total} / ∞
+              </div>
+              <div className="hud-text text-[0.6rem]" style={{ color: "hsl(38, 70%, 45%)" }}>
+                WORKSHOP · UNLIMITED
+              </div>
+            </>
+          ) : (
+            <>
+              <div
+                className="text-sm font-mono font-bold"
+                style={{ color: isOverBudget ? "hsl(0, 80%, 55%)" : "hsl(140, 80%, 50%)" }}
+              >
+                {total}
+              </div>
+              <div className="hud-text text-muted-foreground text-[0.6rem]">/ 350 {ui("budget", language)}</div>
+            </>
+          )}
         </div>
       </div>
 
