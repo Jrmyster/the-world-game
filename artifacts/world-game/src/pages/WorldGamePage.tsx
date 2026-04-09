@@ -452,17 +452,19 @@ export default function WorldGamePage() {
           >
             {primary}
           </div>
-          {/* Secondary title */}
-          <div
-            className="font-mono tracking-wide mt-1"
-            style={{
-              fontSize: isNonLatin ? "1rem" : isDE ? "0.75rem" : "0.9rem",
-              color: isNonLatin ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
-              letterSpacing: isNonLatin ? "0.08em" : isDE ? "0.04em" : "0.1em",
-            }}
-          >
-            {secondary}
-          </div>
+          {/* Secondary title — hidden in EN mode */}
+          {isKhmer !== 'en' && (
+            <div
+              className="font-mono tracking-wide mt-1"
+              style={{
+                fontSize: isNonLatin ? "1rem" : isDE ? "0.75rem" : "0.9rem",
+                color: isNonLatin ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
+                letterSpacing: isNonLatin ? "0.08em" : isDE ? "0.04em" : "0.1em",
+              }}
+            >
+              {secondary}
+            </div>
+          )}
         </div>
         {/* Bottom rule */}
         <div
