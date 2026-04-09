@@ -414,7 +414,7 @@ export default function WorldGamePage() {
     const isNonLatin = isKhmer === 'km';
     const isDE       = isKhmer === 'de';
     const primary   = isKhmer === 'km' ? km : isKhmer === 'fr' ? (frText ?? en) : isDE ? (deText ?? en) : en;
-    const secondary = isKhmer === 'km' ? en : isKhmer === 'fr' ? km : isDE ? km : km;
+    const secondary = isKhmer === 'km' ? en : isKhmer === 'fr' ? en : isDE ? en : km;
     return (
       <div className="mb-10">
         {/* Top rule — full-bleed (ignores parent px-8 padding) */}
@@ -970,7 +970,7 @@ export default function WorldGamePage() {
           en="ADVISORY COUNCIL DEBATE"
           km="ក្រុមប្រឹក្សាផ្តល់យោបល់"
           fr="DÉBAT DU CONSEIL CONSULTATIF"
-          de="BERATUNGSRAT-DEBATTE"
+          de="BERATENDER AUSSCHUSS"
         />
         <div className="px-4 sm:px-8">
         <AdvisorSidebar

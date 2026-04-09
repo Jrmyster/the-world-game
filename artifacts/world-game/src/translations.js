@@ -229,6 +229,9 @@ export const uiStrings = {
   research_lab_section:   { en: "DESIGN SCIENCE RESEARCH LAB", km: "មន្ទីរពិសោធន៍", fr: "LABORATOIRE DES SCIENCES DE CONCEPTION", de: "DESIGNWISSENSCHAFTSLABOR" },
   cumulative_extraction:  { en: "CUMULATIVE EXTRACTION REDUCTION", km: "ការកាត់បន្ថយការទាញ", fr: "RÉDUCTION CUMULATIVE D'EXTRACTION", de: "KUMULAT. EXTRAKTIONSREDUZIERUNG" },
 
+  /* ── Section Headers ─────────────────────────────────────────────────── */
+  advisory_council: { en: "ADVISORY COUNCIL DEBATE", km: "ក្រុមប្រឹក្សាផ្តល់យោបល់", fr: "DÉBAT DU CONSEIL CONSULTATIF", de: "BERATENDER AUSSCHUSS" },
+
   /* ── FullerPrinciplesPanel ────────────────────────────────────────────── */
   fuller_principles:        { en: "FULLER PRINCIPLES",         km: "គោលការណ៍ហ្វុលល័រ",              fr: "PRINCIPES DE FULLER",                   de: "FULLER-PRINZIPIEN" },
   design_science_doctrine:  { en: "DESIGN SCIENCE DOCTRINE",  km: "គោលលទ្ធិវិទ្យាសាស្ត្ររចនា",     fr: "DOCTRINE DE LA SCIENCE DU DESIGN",      de: "DESIGN-WISSENSCHAFTS-DOKTRIN" },
