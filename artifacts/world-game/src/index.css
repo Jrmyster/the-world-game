@@ -327,3 +327,26 @@
 .dsr-dot {
   animation: dsr-dot-pulse 1.2s ease-in-out 6;
 }
+
+/* ── Khmer legibility boost ───────────────────────────────────────────────
+   When lang="km" is active, bump the html font-size slightly so all rem-
+   based sizes scale up, and give every text-bearing element enough
+   line-height for Khmer stacked diacritics (above + below base glyph).
+   ──────────────────────────────────────────────────────────────────────── */
+html[data-lang="km"] {
+  font-size: 106%;
+}
+
+html[data-lang="km"] p,
+html[data-lang="km"] span,
+html[data-lang="km"] div,
+html[data-lang="km"] button,
+html[data-lang="km"] blockquote,
+html[data-lang="km"] li,
+html[data-lang="km"] h1,
+html[data-lang="km"] h2,
+html[data-lang="km"] h3,
+html[data-lang="km"] h4,
+html[data-lang="km"] label {
+  line-height: 1.9;
+}

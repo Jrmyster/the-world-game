@@ -344,6 +344,12 @@ export default function WorldGamePage() {
     setGameResult(allPassed ? "victory" : "defeat");
   }, []);
 
+  // Sync language to <html data-lang="…"> so CSS legibility rules fire
+  useEffect(() => {
+    document.documentElement.setAttribute("data-lang", isKhmer);
+    return () => document.documentElement.removeAttribute("data-lang");
+  }, [isKhmer]);
+
   useEffect(() => {
     if (isPlaying && gameResult === null) {
       intervalRef.current = window.setInterval(() => {
