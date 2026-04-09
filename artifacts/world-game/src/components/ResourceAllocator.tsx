@@ -1,105 +1,113 @@
 import { type ResourceAllocation } from "@/data/worldGameData";
 import { Zap, Wheat, Droplets, BookOpen, Heart, Shield, FlaskConical } from "lucide-react";
+import { ui } from "@/translations";
+
+type Lang = 'en' | 'km' | 'fr' | 'de';
 
 interface ResourceAllocatorProps {
   allocation: ResourceAllocation;
   onChange: (key: keyof ResourceAllocation, value: number) => void;
   locked: boolean;
   wide?: boolean;
+  language?: Lang;
 }
 
 const SLIDERS = [
   {
     key: "renewableEnergy" as keyof ResourceAllocation,
-    label: "Renewable Energy",
+    labelKey: "renewable_energy",
+    synergyKey: "syn_energy",
     icon: Zap,
     color: "cyan",
-    description: "Shift budget toward solar, wind, fusion R&D",
-    synergy: "↑ Water access, ↓ CO₂, ↑ Biodiversity",
   },
   {
     key: "foodDistribution" as keyof ResourceAllocation,
-    label: "Food Distribution",
+    labelKey: "food_distribution",
+    synergyKey: "syn_food",
     icon: Wheat,
     color: "amber",
-    description: "Global food logistics and agricultural aid",
-    synergy: "↑ Health, ↑ Education outcomes",
   },
   {
     key: "waterInfrastructure" as keyof ResourceAllocation,
-    label: "Water Infrastructure",
+    labelKey: "water_infrastructure",
+    synergyKey: "syn_water",
     icon: Droplets,
     color: "cyan",
-    description: "Wells, filtration, desalination, sanitation",
-    synergy: "↑ Health, ↑ Food security",
   },
   {
     key: "education" as keyof ResourceAllocation,
-    label: "Education",
+    labelKey: "education_slider",
+    synergyKey: "syn_edu",
     icon: BookOpen,
     color: "amber",
-    description: "Universal literacy, STEM, and vocational training",
-    synergy: "↑ Birth rates stabilize, ↑ Energy efficiency",
   },
   {
     key: "healthcare" as keyof ResourceAllocation,
-    label: "Healthcare",
+    labelKey: "healthcare",
+    synergyKey: "syn_health",
     icon: Heart,
     color: "cyan",
-    description: "Preventive care, vaccines, and medical access",
-    synergy: "↑ Productivity, ↑ Education capacity",
   },
   {
     key: "militaryDisarmament" as keyof ResourceAllocation,
-    label: "Disarmament Fund",
+    labelKey: "disarmament_fund",
+    synergyKey: "syn_disarm",
     icon: Shield,
     color: "amber",
-    description: "Redirect military spending to civilian sectors",
-    synergy: "↑ All sectors, ↑ Biodiversity",
     danger: true,
   },
   {
     key: "researchAndDev" as keyof ResourceAllocation,
-    label: "R&D / Ephemeralization",
+    labelKey: "rd_ephemeralization",
+    synergyKey: "syn_rd",
     icon: FlaskConical,
     color: "cyan",
-    description: "Do more with less — tech multiplier for all sectors",
-    synergy: "✕ Multiplier on all other investments",
     isMultiplier: true,
   },
-];
+] as const;
 
 function AllocationSlider({
   cfg,
   value,
   onChange,
   locked,
+  lang,
 }: {
   cfg: typeof SLIDERS[number];
   value: number;
   onChange: (v: number) => void;
   locked: boolean;
+  lang: Lang;
 }) {
   const Icon = cfg.icon;
   const isCyan = cfg.color === "cyan";
   const mainColor = isCyan ? "hsl(185, 90%, 50%)" : "hsl(38, 95%, 55%)";
   const pct = value;
+  const isKm = lang === 'km';
+
+  const labelText = ui(cfg.labelKey, lang);
+  const synergyText = ui(cfg.synergyKey, lang);
+  const multText = ui("mult_badge", lang);
 
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <Icon size={12} style={{ color: mainColor }} />
-          <span className="hud-text text-[0.65rem]" style={{ color: mainColor }}>{cfg.label}</span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <Icon size={12} style={{ color: mainColor, flexShrink: 0 }} />
+          <span
+            className={isKm ? "tracking-wide leading-relaxed text-sm" : "hud-text text-[0.65rem]"}
+            style={{ color: mainColor }}
+          >
+            {labelText}
+          </span>
           {cfg.isMultiplier && (
             <span className="px-1 rounded hud-text text-[0.55rem]" style={{
               background: "hsl(185, 90%, 50%, 0.15)",
               color: "hsl(185, 90%, 65%)",
               border: "1px solid hsl(185, 90%, 50%, 0.3)",
-            }}>MULT</span>
+            }}>{multText}</span>
           )}
         </div>
-        {/* Large value badge for easy reading on mobile */}
         <span
           className="hud-text font-bold text-sm px-2 py-0.5 rounded min-w-[3rem] text-center"
           style={{
@@ -112,7 +120,6 @@ function AllocationSlider({
         </span>
       </div>
 
-      {/* slider-wrapper expands tap area top/bottom, passes vertical scroll to parent */}
       <div className="slider-wrapper">
         <input
           type="range"
@@ -130,23 +137,39 @@ function AllocationSlider({
         />
       </div>
 
-      <p className="hud-text text-muted-foreground text-[0.58rem] leading-tight">{cfg.synergy}</p>
+      <p
+        className={isKm ? "text-xs leading-relaxed tracking-wide" : "hud-text text-muted-foreground text-[0.58rem] leading-tight"}
+        style={{ color: "hsl(185, 20%, 48%)" }}
+      >
+        {synergyText}
+      </p>
     </div>
   );
 }
 
-export default function ResourceAllocator({ allocation, onChange, locked, wide = false }: ResourceAllocatorProps) {
+export default function ResourceAllocator({ allocation, onChange, locked, wide = false, language = 'en' }: ResourceAllocatorProps) {
   const total = Object.values(allocation).reduce((sum, v) => sum + v, 0);
   const maxBudget = 350;
   const isOverBudget = total > maxBudget;
   const pct = Math.min(100, (total / maxBudget) * 100);
+  const isKm = language === 'km';
 
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="hud-text text-cyan text-sm">RESOURCE ALLOCATION</h2>
-          <p className="hud-text text-muted-foreground text-[0.6rem]">DESIGN SCIENCE ENGINE</p>
+          <h2
+            className={isKm ? "text-sm tracking-wide leading-relaxed" : "hud-text text-cyan text-sm"}
+            style={{ color: "hsl(185, 90%, 50%)" }}
+          >
+            {ui("resource_allocation", language)}
+          </h2>
+          <p
+            className={isKm ? "text-xs leading-relaxed" : "hud-text text-muted-foreground text-[0.6rem]"}
+            style={{ color: "hsl(185, 30%, 55%)" }}
+          >
+            {ui("design_science_engine", language)}
+          </p>
         </div>
         <div className="text-right">
           <div
@@ -155,7 +178,7 @@ export default function ResourceAllocator({ allocation, onChange, locked, wide =
           >
             {total}
           </div>
-          <div className="hud-text text-muted-foreground text-[0.6rem]">/ 350 BUDGET</div>
+          <div className="hud-text text-muted-foreground text-[0.6rem]">/ 350 {ui("budget", language)}</div>
         </div>
       </div>
 
@@ -174,11 +197,13 @@ export default function ResourceAllocator({ allocation, onChange, locked, wide =
 
       {locked && (
         <div className="mb-3 panel-border rounded p-2 text-center">
-          <span className="hud-text text-amber text-xs">SIMULATION RUNNING — PAUSE TO ADJUST</span>
+          <span className={isKm ? "text-xs leading-relaxed tracking-wide text-amber" : "hud-text text-amber text-xs"}>
+            {ui("simulation_running", language)}
+          </span>
         </div>
       )}
 
-      {/* Slider list — 1-col or 2-col grid */}
+      {/* Slider list */}
       <div
         className={wide
           ? "grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5"
@@ -192,15 +217,22 @@ export default function ResourceAllocator({ allocation, onChange, locked, wide =
             value={allocation[cfg.key]}
             onChange={(v) => onChange(cfg.key, v)}
             locked={locked}
+            lang={language}
           />
         ))}
       </div>
 
       <div className="mt-3 pt-3 border-t border-border">
         <div className="panel-border rounded p-2">
-          <div className="hud-text text-muted-foreground text-[0.6rem] mb-1">FULLER PRINCIPLE</div>
-          <p className="hud-text text-cyan text-[0.65rem] leading-relaxed">
-            "We are called to be architects of the future, not its victims."
+          <div className={isKm ? "text-xs leading-relaxed mb-1" : "hud-text text-muted-foreground text-[0.6rem] mb-1"}
+            style={{ color: "hsl(185, 30%, 45%)" }}
+          >
+            {ui("fuller_principle", language)}
+          </div>
+          <p className={isKm ? "text-sm leading-relaxed tracking-wide" : "hud-text text-cyan text-[0.65rem] leading-relaxed"}
+            style={{ color: "hsl(185, 80%, 65%)" }}
+          >
+            {ui("fuller_quote", language)}
           </p>
         </div>
       </div>

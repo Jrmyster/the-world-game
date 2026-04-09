@@ -4,14 +4,18 @@ import {
 } from "recharts";
 import type { SimulationYear, VitalSigns } from "@/data/worldGameData";
 import type { ScenarioDefinition } from "@/data/scenarios";
+import { ui } from "@/translations";
 
-const VITALS_KEYS: { key: keyof VitalSigns; label: string; color: string }[] = [
-  { key: "energy", label: "Energy", color: "hsl(185, 90%, 50%)" },
-  { key: "food", label: "Food", color: "hsl(38, 95%, 55%)" },
-  { key: "water", label: "Water", color: "hsl(210, 90%, 65%)" },
-  { key: "education", label: "Education", color: "hsl(280, 70%, 65%)" },
-  { key: "health", label: "Health", color: "hsl(140, 80%, 50%)" },
-  { key: "biodiversity", label: "Biodiversity", color: "hsl(100, 70%, 50%)" },
+type Lang = 'en' | 'km' | 'fr' | 'de';
+
+// Vital keys with their translation key for filter pills
+const VITALS_KEYS: { key: keyof VitalSigns; labelKey: string; color: string }[] = [
+  { key: "energy",       labelKey: "vital_energy",      color: "hsl(185, 90%, 50%)" },
+  { key: "food",         labelKey: "vital_food",        color: "hsl(38, 95%, 55%)"  },
+  { key: "water",        labelKey: "vital_water",       color: "hsl(210, 90%, 65%)" },
+  { key: "education",    labelKey: "vital_education",   color: "hsl(280, 70%, 65%)" },
+  { key: "health",       labelKey: "vital_health",      color: "hsl(140, 80%, 50%)" },
+  { key: "biodiversity", labelKey: "vital_biodiversity",color: "hsl(100, 70%, 50%)" },
 ];
 
 interface ScenarioOverlayData {
@@ -24,6 +28,7 @@ interface TrendsEngineProps {
   currentYear: number;
   scenarioOverlays?: ScenarioOverlayData[];
   customScenarioTimeline?: SimulationYear[] | null;
+  language?: Lang;
 }
 
 interface TooltipProps {
@@ -54,10 +59,11 @@ export default function TrendsEngine({
   currentYear,
   scenarioOverlays = [],
   customScenarioTimeline,
+  language = 'en',
 }: TrendsEngineProps) {
   const [focusVital, setFocusVital] = useState<FocusVital>("all");
+  const isKm = language === 'km';
 
-  // Build primary chart data (one row per year, base + all scenario values)
   const chartData = useMemo(() => {
     return timeline.map((yr) => {
       const row: Record<string, number> = {
@@ -73,7 +79,6 @@ export default function TrendsEngine({
         ephemeral: Math.round(yr.ephemeralScore * 1000) / 10,
       };
 
-      // Inject scenario vital values
       for (const overlay of scenarioOverlays) {
         const syr = overlay.timeline.find((y) => y.year === yr.year);
         if (syr) {
@@ -83,7 +88,6 @@ export default function TrendsEngine({
         }
       }
 
-      // Custom scenario
       if (customScenarioTimeline) {
         const cyr = customScenarioTimeline.find((y) => y.year === yr.year);
         if (cyr) {
@@ -98,20 +102,29 @@ export default function TrendsEngine({
   }, [timeline, scenarioOverlays, customScenarioTimeline]);
 
   const latest = timeline[timeline.length - 1] || timeline[0];
-
-  // Which vitals to show in chart
   const activeVitals = focusVital === "all" ? VITALS_KEYS : VITALS_KEYS.filter((v) => v.key === focusVital);
-
   const hasScenarios = scenarioOverlays.length > 0 || customScenarioTimeline;
+
+  const vitalSignsLabel = hasScenarios
+    ? `${ui("vital_signs_chart", language)} — ${ui("dashed_scenario", language)}`
+    : ui("vital_signs_chart", language);
 
   return (
     <div className="flex flex-col h-full space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h2 className="hud-text text-cyan text-sm">TRENDS ENGINE</h2>
-          <p className="hud-text text-muted-foreground text-[0.6rem]">
-            SIMULATION 2026–2050{hasScenarios ? " · SCENARIO COMPARISON ACTIVE" : ""}
+          <h2
+            className={isKm ? "text-sm tracking-wide leading-relaxed" : "hud-text text-cyan text-sm"}
+            style={{ color: "hsl(185, 90%, 50%)" }}
+          >
+            {ui("trends_engine", language)}
+          </h2>
+          <p className={isKm ? "text-xs leading-relaxed" : "hud-text text-muted-foreground text-[0.6rem]"}
+            style={{ color: "hsl(185, 30%, 45%)" }}
+          >
+            {ui("simulation_period", language)}
+            {hasScenarios ? ` · ${ui("scenario_active", language)}` : ""}
           </p>
         </div>
         <div className="flex gap-3">
@@ -125,7 +138,9 @@ export default function TrendsEngine({
             </div>
           </div>
           <div className="text-right">
-            <div className="hud-text text-[0.6rem] text-muted-foreground">EPHEMERAL</div>
+            <div className={isKm ? "text-xs leading-relaxed" : "hud-text text-[0.6rem] text-muted-foreground"}>
+              {ui("ephemeral_label", language)}
+            </div>
             <div className="hud-text text-sm font-bold text-amber">
               {((latest?.ephemeralScore || 0) * 100).toFixed(0)}%
             </div>
@@ -137,35 +152,37 @@ export default function TrendsEngine({
       <div className="flex flex-wrap gap-1.5">
         <button
           onClick={() => setFocusVital("all")}
-          className="hud-text text-[0.6rem] px-2 py-0.5 rounded transition-all"
+          className={`px-2 py-0.5 rounded transition-all ${isKm ? "text-xs leading-relaxed tracking-wide" : "hud-text text-[0.6rem]"}`}
           style={{
             background: focusVital === "all" ? "hsl(185, 90%, 50%, 0.2)" : "hsl(220, 20%, 12%)",
             border: `1px solid ${focusVital === "all" ? "hsl(185, 90%, 50%, 0.5)" : "hsl(185, 40%, 18%)"}`,
             color: focusVital === "all" ? "hsl(185, 90%, 60%)" : "hsl(185, 30%, 45%)",
           }}
         >
-          ALL
+          {ui("all_vitals", language)}
         </button>
         {VITALS_KEYS.map((v) => (
           <button
             key={v.key}
             onClick={() => setFocusVital(v.key)}
-            className="hud-text text-[0.6rem] px-2 py-0.5 rounded transition-all"
+            className={`px-2 py-0.5 rounded transition-all ${isKm ? "text-xs leading-relaxed tracking-wide" : "hud-text text-[0.6rem]"}`}
             style={{
               background: focusVital === v.key ? `${v.color.replace(")", ", 0.2)").replace("hsl(", "hsla(")}` : "hsl(220, 20%, 12%)",
               border: `1px solid ${focusVital === v.key ? v.color : "hsl(185, 40%, 18%)"}`,
               color: focusVital === v.key ? v.color : "hsl(185, 30%, 45%)",
             }}
           >
-            {v.label.toUpperCase()}
+            {ui(v.labelKey, language).toUpperCase()}
           </button>
         ))}
       </div>
 
       {/* Main vital signs chart */}
       <div className="flex-1 min-h-[180px]">
-        <div className="hud-text text-muted-foreground text-[0.6rem] mb-1">
-          VITAL SIGNS (% scale){hasScenarios && " — DASHED = SCENARIO TRAJECTORIES"}
+        <div className={isKm ? "text-xs leading-relaxed mb-1" : "hud-text text-muted-foreground text-[0.6rem] mb-1"}
+          style={{ color: "hsl(185, 25%, 42%)" }}
+        >
+          {vitalSignsLabel}
         </div>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData} margin={{ top: 5, right: 5, bottom: 5, left: -20 }}>
@@ -183,22 +200,15 @@ export default function TrendsEngine({
               axisLine={false}
             />
             <Tooltip content={<CustomTooltip />} />
-            <ReferenceLine
-              x={currentYear}
-              stroke="hsl(185, 90%, 50%)"
-              strokeDasharray="4 4"
-              strokeWidth={1}
-              opacity={0.6}
-            />
+            <ReferenceLine x={currentYear} stroke="hsl(185, 90%, 50%)" strokeDasharray="4 4" strokeWidth={1} opacity={0.6} />
             <ReferenceLine y={100} stroke="hsl(140, 80%, 50%)" strokeDasharray="3 3" strokeWidth={0.5} opacity={0.4} />
 
-            {/* Base allocation lines */}
             {activeVitals.map((v) => (
               <Line
                 key={`base_${v.key}`}
                 type="monotone"
                 dataKey={v.key}
-                name={v.label}
+                name={ui(v.labelKey, language)}
                 stroke={v.color}
                 strokeWidth={1.5}
                 dot={false}
@@ -206,14 +216,13 @@ export default function TrendsEngine({
               />
             ))}
 
-            {/* Scenario overlay lines — dashed, colored by scenario */}
             {scenarioOverlays.map((overlay) =>
               activeVitals.map((v) => (
                 <Line
                   key={`${overlay.definition.id}_${v.key}`}
                   type="monotone"
                   dataKey={`${overlay.definition.id}_${v.key}`}
-                  name={`${overlay.definition.shortName} · ${v.label}`}
+                  name={`${overlay.definition.shortName} · ${ui(v.labelKey, language)}`}
                   stroke={overlay.definition.color}
                   strokeWidth={1.5}
                   strokeDasharray="5 3"
@@ -224,14 +233,13 @@ export default function TrendsEngine({
               ))
             )}
 
-            {/* Custom scenario overlay — amber dashed */}
             {customScenarioTimeline &&
               activeVitals.map((v) => (
                 <Line
                   key={`custom_${v.key}`}
                   type="monotone"
                   dataKey={`custom_${v.key}`}
-                  name={`Custom · ${v.label}`}
+                  name={`${ui("custom_theory", language)} · ${ui(v.labelKey, language)}`}
                   stroke="hsl(38, 95%, 60%)"
                   strokeWidth={1.5}
                   strokeDasharray="8 3"
@@ -249,16 +257,19 @@ export default function TrendsEngine({
         {activeVitals.map((v) => (
           <div key={v.key} className="flex items-center gap-1">
             <div className="w-3 h-0.5 rounded" style={{ background: v.color }} />
-            <span className="hud-text text-[0.6rem]" style={{ color: v.color }}>{v.label}</span>
+            <span
+              className={isKm ? "text-xs leading-relaxed" : "hud-text text-[0.6rem]"}
+              style={{ color: v.color }}
+            >
+              {ui(v.labelKey, language)}
+            </span>
           </div>
         ))}
         {scenarioOverlays.map((overlay) => (
           <div key={overlay.definition.id} className="flex items-center gap-1">
             <div
               className="w-5 h-0.5 rounded"
-              style={{
-                background: `repeating-linear-gradient(90deg, ${overlay.definition.color} 0, ${overlay.definition.color} 4px, transparent 4px, transparent 7px)`,
-              }}
+              style={{ background: `repeating-linear-gradient(90deg, ${overlay.definition.color} 0, ${overlay.definition.color} 4px, transparent 4px, transparent 7px)` }}
             />
             <span className="hud-text text-[0.6rem]" style={{ color: overlay.definition.color }}>
               {overlay.definition.shortName}
@@ -269,11 +280,11 @@ export default function TrendsEngine({
           <div className="flex items-center gap-1">
             <div
               className="w-5 h-0.5 rounded"
-              style={{
-                background: `repeating-linear-gradient(90deg, hsl(38,95%,60%) 0, hsl(38,95%,60%) 6px, transparent 6px, transparent 9px)`,
-              }}
+              style={{ background: `repeating-linear-gradient(90deg, hsl(38,95%,60%) 0, hsl(38,95%,60%) 6px, transparent 6px, transparent 9px)` }}
             />
-            <span className="hud-text text-[0.6rem] text-amber">Custom Theory</span>
+            <span className={`text-amber ${isKm ? "text-xs leading-relaxed" : "hud-text text-[0.6rem]"}`}>
+              {ui("custom_theory", language)}
+            </span>
           </div>
         )}
       </div>
@@ -284,7 +295,11 @@ export default function TrendsEngine({
           className="rounded p-2 space-y-1"
           style={{ background: "hsl(220, 22%, 7%)", border: "1px solid hsl(185, 40%, 12%)" }}
         >
-          <div className="hud-text text-[0.58rem] text-muted-foreground">BREAKTHROUGH TIMELINE</div>
+          <div className={isKm ? "text-xs leading-relaxed" : "hud-text text-[0.58rem] text-muted-foreground"}
+            style={{ color: "hsl(185, 25%, 42%)" }}
+          >
+            {ui("breakthrough_timeline", language)}
+          </div>
           <div className="flex flex-wrap gap-1.5">
             {scenarioOverlays.flatMap((overlay) =>
               overlay.definition.breakthroughs.map((bt) => {
@@ -312,7 +327,11 @@ export default function TrendsEngine({
 
       {/* Secondary metrics */}
       <div className="panel-border rounded p-2">
-        <div className="hud-text text-[0.6rem] text-muted-foreground mb-2">CO₂ + HDI TREND</div>
+        <div className={isKm ? "text-xs leading-relaxed mb-2" : "hud-text text-[0.6rem] text-muted-foreground mb-2"}
+          style={{ color: "hsl(185, 25%, 42%)" }}
+        >
+          {ui("co2_hdi_trend", language)}
+        </div>
         <div style={{ height: 80 }}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 2, right: 5, bottom: 2, left: -20 }}>
@@ -331,7 +350,7 @@ export default function TrendsEngine({
               <Tooltip content={<CustomTooltip />} />
               <Line type="monotone" dataKey="co2ppm" name="CO₂ ppm" stroke="hsl(0, 80%, 55%)" strokeWidth={1.5} dot={false} />
               <Line type="monotone" dataKey="hdi" name="HDI ×100" stroke="hsl(185, 90%, 65%)" strokeWidth={1.5} dot={false} />
-              <Line type="monotone" dataKey="ephemeral" name="Ephemeral" stroke="hsl(38, 95%, 65%)" strokeWidth={1} strokeDasharray="4 2" dot={false} />
+              <Line type="monotone" dataKey="ephemeral" name={ui("ephemeralization", language)} stroke="hsl(38, 95%, 65%)" strokeWidth={1} strokeDasharray="4 2" dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

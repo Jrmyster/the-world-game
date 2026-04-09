@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { ui } from "@/translations";
 import buckyPortrait from "@/assets/buckminster-fuller.webp";
 import MenuOverlay from "@/components/MenuOverlay";
 import { AnimatePresence, motion } from "framer-motion";
@@ -398,6 +399,7 @@ export default function WorldGamePage() {
       currentYear={currentYear}
       scenarioOverlays={scenarioOverlays}
       customScenarioTimeline={customScenarioTimeline}
+      language={isKhmer}
     />
   );
 
@@ -843,6 +845,7 @@ export default function WorldGamePage() {
               onChange={handleAllocationChange}
               locked={isPlaying || gameResult !== null}
               wide
+              language={isKhmer}
             />
           </div>
         </div>
@@ -862,26 +865,28 @@ export default function WorldGamePage() {
             style={{ background: "hsl(220,22%,7%)", borderBottom: "1px solid hsl(220,20%,11%)" }}
           >
             {([
-              { id: "trends",    label: "VITAL TRENDS",     accent: "hsl(38,95%,55%)" },
-              { id: "economics", label: "ENERGY ECONOMICS", accent: "hsl(38,95%,55%)" },
-              { id: "synergy",   label: "SYNERGY ENGINE",   accent: "hsl(270,70%,65%)" },
-              { id: "lab",       label: "RESEARCH LAB",     accent: "hsl(140,75%,50%)" },
-            ] as const).map((tab) => (
+              { id: "trends",    labelKey: "vital_trends",    accent: "hsl(38,95%,55%)"  },
+              { id: "economics", labelKey: "energy_economics",accent: "hsl(38,95%,55%)"  },
+              { id: "synergy",   labelKey: "synergy_engine",  accent: "hsl(270,70%,65%)" },
+              { id: "lab",       labelKey: "research_lab",    accent: "hsl(140,75%,50%)" },
+            ] as const).map((tab) => {
+              const tabLabel = ui(tab.labelKey, isKhmer);
+              const isKmLang = isKhmer === 'km';
+              return (
               <button
                 key={tab.id}
                 onClick={() => setCenterBottomTab(tab.id)}
-                className="font-mono text-[0.65rem] px-3 py-2 rounded-t flex items-center gap-2 transition-all tracking-widest"
+                className={`px-3 py-2 rounded-t flex items-center gap-2 transition-all ${isKmLang ? "text-xs tracking-wide leading-relaxed" : "font-mono text-[0.65rem] tracking-widest"}`}
                 style={{
                   background: centerBottomTab === tab.id ? `${tab.accent}18` : "transparent",
                   borderBottom: centerBottomTab === tab.id ? `2px solid ${tab.accent}` : "2px solid transparent",
                   color: centerBottomTab === tab.id ? tab.accent : "hsl(185,20%,38%)",
-                  letterSpacing: "0.08em",
                 }}
               >
                 {tab.id === "synergy" && activeInvestments.length > 0 && (
                   <span className="w-1.5 h-1.5 rounded-full animate-pulse inline-block" style={{ background: "hsl(270,70%,65%)" }} />
                 )}
-                {tab.label}
+                {tabLabel}
                 {tab.id === "lab" && discoveredRevolutions.length > 0 && (
                   <span className="font-mono text-[0.48rem] px-1.5 rounded-full" style={{ background: "hsl(140,70%,10%)", color: "hsl(140,80%,60%)", border: "1px solid hsl(140,60%,22%)" }}>
                     {discoveredRevolutions.length}
@@ -893,7 +898,8 @@ export default function WorldGamePage() {
                   </span>
                 )}
               </button>
-            ))}
+              );
+            })}
           </div>
           {/* Tab content */}
           <div className="p-6 sm:p-8" style={{ background: "hsl(220,20%,6%)", minHeight: 280 }}>
