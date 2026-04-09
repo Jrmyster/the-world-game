@@ -6,6 +6,7 @@ import type { RegionData } from "@/data/worldGameData";
 import { REGIONS } from "@/data/worldGameData";
 import type { RegionalClimate } from "@/services/nasaPower";
 import type { AirQualityData } from "@/services/openWeatherAir";
+import { US_STATE_DATA, stateEnergyColor, stateHoverColor } from "@/data/stateData";
 
 export type OverlayType = "none" | "population" | "energy" | "water" | "food" | "temperature" | "airquality";
 
@@ -43,63 +44,7 @@ const USA_CENTER_LON = -98;
 const USA_CENTER_LAT = 38;
 const USA_ZOOM_SCALE = 3.8;
 
-// ── US State vital-signs data ───────────────────────────────────────────────
-interface StateData {
-  energy: number;      // % renewable
-  emissions: number;   // tons CO2/capita
-  gdp: number;         // per capita $k
-  revolution: string;
-  revImpact: { vital: "energy" | "food" | "water"; amount: number };
-}
-
-const US_STATE_DATA: Record<string, StateData> = {
-  "California":    { energy: 60, emissions: 6.2,  gdp: 82, revolution: "SOLAR VALLEY MEGA-FARM",     revImpact: { vital: "energy", amount: 3.5 } },
-  "Texas":         { energy: 26, emissions: 14.8, gdp: 65, revolution: "PERMIAN WIND SUPER-GRID",    revImpact: { vital: "energy", amount: 4.2 } },
-  "Nevada":        { energy: 35, emissions: 10.2, gdp: 58, revolution: "MOJAVE SOLAR CORRIDOR",      revImpact: { vital: "energy", amount: 3.0 } },
-  "New York":      { energy: 38, emissions: 7.8,  gdp: 80, revolution: "ATLANTIC OFFSHORE WIND",     revImpact: { vital: "energy", amount: 2.8 } },
-  "Florida":       { energy: 22, emissions: 9.8,  gdp: 60, revolution: "SUNSHINE SOLAR BLANKET",     revImpact: { vital: "energy", amount: 2.5 } },
-  "Washington":    { energy: 78, emissions: 8.6,  gdp: 73, revolution: "CASCADE HYDRO GRID",         revImpact: { vital: "water",  amount: 2.0 } },
-  "Oregon":        { energy: 71, emissions: 9.0,  gdp: 62, revolution: "COLUMBIA RIVER POWER",       revImpact: { vital: "water",  amount: 1.8 } },
-  "Montana":       { energy: 42, emissions: 18.4, gdp: 52, revolution: "GREAT PLAINS WIND FARM",     revImpact: { vital: "energy", amount: 2.2 } },
-  "Arizona":       { energy: 28, emissions: 11.4, gdp: 55, revolution: "SONORAN SOLAR MEGAPLEX",     revImpact: { vital: "energy", amount: 3.8 } },
-  "Colorado":      { energy: 36, emissions: 12.8, gdp: 70, revolution: "ROCKY MTN WIND CORRIDOR",    revImpact: { vital: "energy", amount: 2.4 } },
-  "Iowa":          { energy: 58, emissions: 17.2, gdp: 58, revolution: "CORN BELT WIND GRID",        revImpact: { vital: "food",   amount: 1.5 } },
-  "Illinois":      { energy: 14, emissions: 11.8, gdp: 68, revolution: "LAKE MICHIGAN OFFSHORE",     revImpact: { vital: "energy", amount: 2.0 } },
-  "Ohio":          { energy:  8, emissions: 14.2, gdp: 58, revolution: "GREAT LAKES TRANSITION",     revImpact: { vital: "water",  amount: 1.2 } },
-  "Michigan":      { energy: 12, emissions: 13.0, gdp: 56, revolution: "GREAT LAKES CLEAN FLEET",    revImpact: { vital: "water",  amount: 1.5 } },
-  "Minnesota":     { energy: 26, emissions: 16.0, gdp: 66, revolution: "PRAIRIE WIND EXPANSION",     revImpact: { vital: "energy", amount: 1.8 } },
-  "Pennsylvania":  { energy: 11, emissions: 13.5, gdp: 65, revolution: "APPALACHIAN TRANSITION",     revImpact: { vital: "energy", amount: 1.6 } },
-  "Wyoming":       { energy: 15, emissions: 45.0, gdp: 65, revolution: "WIND ENERGY GIANT LEAP",     revImpact: { vital: "energy", amount: 5.0 } },
-  "Kansas":        { energy: 42, emissions: 19.4, gdp: 58, revolution: "GREAT PLAINS SOLAR BELT",    revImpact: { vital: "food",   amount: 1.8 } },
-  "North Dakota":  { energy: 25, emissions: 49.0, gdp: 64, revolution: "BAKKEN TRANSITION HUB",      revImpact: { vital: "energy", amount: 3.2 } },
-  "New Mexico":    { energy: 32, emissions: 16.4, gdp: 49, revolution: "HIGH DESERT SOLAR FARM",     revImpact: { vital: "energy", amount: 2.6 } },
-  "Hawaii":        { energy: 35, emissions: 8.2,  gdp: 60, revolution: "PACIFIC GEOTHERMAL NET",     revImpact: { vital: "energy", amount: 2.0 } },
-  "Utah":          { energy: 20, emissions: 13.6, gdp: 60, revolution: "BONNEVILLE SOLAR ARRAY",     revImpact: { vital: "energy", amount: 2.8 } },
-  "Idaho":         { energy: 75, emissions: 10.8, gdp: 52, revolution: "SNAKE RIVER HYDRO PLUS",     revImpact: { vital: "water",  amount: 1.6 } },
-  "Nebraska":      { energy: 22, emissions: 21.0, gdp: 60, revolution: "PLATTE VALLEY WIND NET",     revImpact: { vital: "food",   amount: 1.4 } },
-  "South Dakota":  { energy: 75, emissions: 14.2, gdp: 58, revolution: "OGLALA WIND COOPERATIVE",    revImpact: { vital: "energy", amount: 2.0 } },
-  "New Hampshire": { energy: 32, emissions: 8.5,  gdp: 72, revolution: "WHITE MTN WIND FARM",        revImpact: { vital: "energy", amount: 1.2 } },
-  "Vermont":       { energy: 67, emissions: 7.4,  gdp: 58, revolution: "GREEN MTN COMMUNITY NET",    revImpact: { vital: "energy", amount: 1.5 } },
-  "Maine":         { energy: 72, emissions: 8.2,  gdp: 52, revolution: "DOWNEAST TIDAL TURBINES",    revImpact: { vital: "energy", amount: 1.8 } },
-  "Georgia":       { energy: 13, emissions: 11.2, gdp: 58, revolution: "SAVANNAH SOLAR CORRIDOR",    revImpact: { vital: "energy", amount: 2.2 } },
-  "Virginia":      { energy: 18, emissions: 11.8, gdp: 68, revolution: "CHESAPEAKE OFFSHORE WIND",   revImpact: { vital: "energy", amount: 2.4 } },
-};
-
-// State fill color by renewable energy %
-function stateEnergyColor(pct: number, selected = false): string {
-  if (selected) return "hsl(60, 100%, 55%)";
-  if (pct >= 60) return "hsl(142, 65%, 22%)";
-  if (pct >= 40) return "hsl(88, 55%, 20%)";
-  if (pct >= 25) return "hsl(38, 75%, 22%)";
-  return "hsl(0, 65%, 22%)";
-}
-
-function stateHoverColor(pct: number): string {
-  if (pct >= 60) return "hsl(142, 90%, 55%)";
-  if (pct >= 40) return "hsl(88, 90%, 55%)";
-  if (pct >= 25) return "hsl(38, 95%, 60%)";
-  return "hsl(0, 80%, 55%)";
-}
+// (state data now lives in @/data/stateData.ts)
 
 // Tonle Sap Lake approximate polygon (lon, lat order for D3)
 const TONLE_SAP_POINTS: [number, number][] = [
@@ -196,7 +141,11 @@ export default function WorldMap({
   const [isLocalActive, setIsLocalActive] = useState(false);
   const [selectedState, setSelectedState] = useState<string | null>(null);
   const [investedStates, setInvestedStates] = useState<Set<string>>(new Set());
+  const investedStatesRef = useRef<Set<string>>(new Set());
   const [statePanel, setStatePanel] = useState<{ x: number; y: number; name: string } | null>(null);
+
+  // Keep ref in sync — D3 handlers read this to always get latest investedStates
+  investedStatesRef.current = investedStates;
 
   useEffect(() => {
     const observer = new ResizeObserver((entries) => {
@@ -276,7 +225,12 @@ export default function WorldMap({
     svg.insert("rect", ":first-child")
       .attr("class", "map-bg")
       .attr("width", width).attr("height", height)
-      .attr("fill", "hsl(220, 25%, 5%)");
+      .attr("fill", "hsl(220, 25%, 5%)")
+      .style("cursor", "default")
+      .on("click", () => {
+        setStatePanel(null);
+        setSelectedState(null);
+      });
 
     g.append("path")
       .datum(d3.geoGraticule()())
@@ -308,6 +262,9 @@ export default function WorldMap({
           setTooltip(null);
         })
         .on("click", function (_event: MouseEvent, d: Feature) {
+          // Close any open state panel when clicking a country
+          setStatePanel(null);
+          setSelectedState(null);
           if (!projectionRef.current || !onMapClick) return;
           const centroid = d3.geoCentroid(d);
           onMapClick(centroid[1], centroid[0]);
@@ -471,57 +428,97 @@ export default function WorldMap({
       rg.append("circle").attr("r", r * 3).attr("fill", "none").attr("stroke", pulseColor).attr("stroke-width", 0.3).attr("opacity", 0.15);
     });
 
-    // ── US state paths (always rendered, fade in on USA focus) ───────────────
-    if (usStatesData && usStatesData.features.length > 0) {
-      const statesGroup = g.append("g").attr("class", "us-states-group");
+  }, [worldData, dimensions, overlay, getCountryFill, onMapClick]);
 
-      statesGroup.selectAll(".us-state")
-        .data(usStatesData.features)
-        .enter().append("path")
-        .attr("class", "us-state")
-        .attr("d", path as never)
-        .attr("fill", (d: Feature) => {
-          const name = (d.properties as { name?: string })?.name ?? "";
-          const sd = US_STATE_DATA[name];
-          if (investedStates.has(name)) return "hsl(60, 80%, 22%)";
-          return sd ? stateEnergyColor(sd.energy) : "hsl(185, 15%, 16%)";
-        })
-        .attr("stroke", "hsl(185, 60%, 35%)")
-        .attr("stroke-width", 0.6)
-        .attr("fill-opacity", 0)   // hidden until USA zoom
-        .attr("stroke-opacity", 0)
-        .attr("cursor", "pointer")
-        .on("mouseenter", function (event: MouseEvent, d: Feature) {
-          const name = (d.properties as { name?: string })?.name ?? "Unknown";
-          const sd = US_STATE_DATA[name];
-          d3.select(this)
-            .attr("stroke", sd ? stateHoverColor(sd.energy) : "hsl(185, 90%, 65%)")
-            .attr("stroke-width", 1.5 / (zoomRef.current ? 1 : 1));
-          let content = name;
-          if (sd) {
-            content = `${name} · ♻ ${sd.energy}% RE · 💨 ${sd.emissions}t CO₂ · $${sd.gdp}k GDP`;
-          }
-          setTooltip({ x: event.offsetX, y: event.offsetY, content });
-        })
-        .on("mousemove", function (event: MouseEvent) {
-          setTooltip((prev) => prev ? { ...prev, x: event.offsetX, y: event.offsetY } : null);
-        })
-        .on("mouseleave", function (_event, d: Feature) {
-          const name = (d.properties as { name?: string })?.name ?? "";
-          const sd = US_STATE_DATA[name];
-          d3.select(this)
-            .attr("stroke", "hsl(185, 60%, 35%)")
-            .attr("stroke-width", 0.6);
-          setTooltip(null);
-        })
-        .on("click", function (event: MouseEvent, d: Feature) {
-          const name = (d.properties as { name?: string })?.name ?? "";
-          setSelectedState(name);
-          setStatePanel({ x: event.offsetX, y: event.offsetY, name });
-          setTooltip(null);
-        });
-    }
-  }, [worldData, usStatesData, dimensions, overlay, getCountryFill, onMapClick, investedStates]);
+  // ── US state paths — own isolated effect so investedStates changes
+  //    never cause a full map redraw. Uses datum() + d3.pointer for correctness.
+  useEffect(() => {
+    if (!svgRef.current || !usStatesData || usStatesData.features.length === 0) return;
+    const svg = d3.select(svgRef.current);
+
+    // Remove any existing state group, then rebuild cleanly
+    svg.select(".us-states-group").remove();
+
+    // States must live INSIDE .map-group so they participate in the zoom transform
+    const mapGroup = svg.select<SVGGElement>(".map-group");
+    if (mapGroup.empty()) return;
+
+    // Rebuild projection to match current dimensions
+    const { width, height } = dimensions;
+    const proj = d3.geoNaturalEarth1()
+      .scale(Math.min(width / 6.0, height / 3.5))
+      .translate([width / 2, height / 2]);
+    const pathGen = d3.geoPath().projection(proj);
+
+    const statesGroup = mapGroup.append("g").attr("class", "us-states-group");
+
+    statesGroup.selectAll<SVGPathElement, Feature>("path.us-state")
+      .data(usStatesData.features, (d) => (d.properties as { name?: string })?.name ?? "")
+      .join("path")
+      .attr("class", "us-state")
+      .attr("d", pathGen as never)
+      .attr("fill", (d) => {
+        const name = (d.properties as { name?: string })?.name ?? "";
+        if (investedStatesRef.current.has(name)) return "hsl(60, 80%, 22%)";
+        const sd = US_STATE_DATA[name];
+        return sd ? stateEnergyColor(sd.energy) : "hsl(185, 15%, 16%)";
+      })
+      .attr("stroke", "hsl(185, 60%, 35%)")
+      .attr("stroke-width", 0.6)
+      .attr("fill-opacity", 0)
+      .attr("stroke-opacity", 0)
+      .attr("cursor", "pointer")
+      .on("mouseenter", function (event: MouseEvent) {
+        // Read datum directly from the bound element — never stale
+        const d = d3.select<SVGPathElement, Feature>(this).datum();
+        const name = (d.properties as { name?: string })?.name ?? "Unknown";
+        const sd = US_STATE_DATA[name];
+        d3.select(this)
+          .attr("stroke", sd ? stateHoverColor(sd.energy) : "hsl(185, 90%, 65%)")
+          .attr("stroke-width", 1.5);
+        const [px, py] = d3.pointer(event, svgRef.current);
+        const content = sd
+          ? `${name} · ♻ ${sd.energy}% RE · 💨 ${sd.emissions}t CO₂ · $${sd.gdp}k GDP`
+          : name;
+        setTooltip({ x: px, y: py, content });
+      })
+      .on("mousemove", function (event: MouseEvent) {
+        const [px, py] = d3.pointer(event, svgRef.current);
+        setTooltip((prev) => prev ? { ...prev, x: px, y: py } : null);
+      })
+      .on("mouseleave", function () {
+        d3.select(this)
+          .attr("stroke", "hsl(185, 60%, 35%)")
+          .attr("stroke-width", 0.6);
+        setTooltip(null);
+      })
+      .on("click", function (event: MouseEvent) {
+        // Use d3.select(this).datum() — guaranteed correct for the clicked element
+        const d = d3.select<SVGPathElement, Feature>(this).datum();
+        const name = (d.properties as { name?: string })?.name ?? "";
+        // Coordinates relative to the container div (not the SVG path)
+        const rect = containerRef.current?.getBoundingClientRect();
+        const px = rect ? event.clientX - rect.left : event.offsetX;
+        const py = rect ? event.clientY - rect.top  : event.offsetY;
+        setSelectedState(name);
+        setStatePanel({ x: px, y: py, name });
+        setTooltip(null);
+        event.stopPropagation();
+      });
+  }, [usStatesData, dimensions, worldData, overlay]);
+
+  // ── Update only state fill colors when investedStates changes (no redraw) ──
+  useEffect(() => {
+    if (!svgRef.current) return;
+    d3.select(svgRef.current)
+      .selectAll<SVGPathElement, Feature>(".us-state")
+      .attr("fill", (d) => {
+        const name = (d.properties as { name?: string })?.name ?? "";
+        if (investedStates.has(name)) return "hsl(60, 80%, 22%)";
+        const sd = US_STATE_DATA[name];
+        return sd ? stateEnergyColor(sd.energy) : "hsl(185, 15%, 16%)";
+      });
+  }, [investedStates]);
 
   // Zoom/pan behavior
   useEffect(() => {
