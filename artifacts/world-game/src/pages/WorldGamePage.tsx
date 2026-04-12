@@ -597,7 +597,7 @@ export default function WorldGamePage() {
   const isSolarpunk = singularityState === "great_transition";
 
   // ── Mission-Control Section Header ────────────────────────────────────────
-  function SectionHeader({ num, code, en, km, fr: frText, de: deText, zh: zhText, es: esText, hi: hiText }: { num: string; code: string; en: string; km: string; fr?: string; de?: string; zh?: string; es?: string; hi?: string }) {
+  function SectionHeader({ num, code, en, km, fr: frText, de: deText, zh: zhText, es: esText, hi: hiText, subtitle }: { num: string; code: string; en: string; km: string; fr?: string; de?: string; zh?: string; es?: string; hi?: string; subtitle?: string }) {
     const isNonLatin = isKhmer === 'km' || isKhmer === 'zh' || isKhmer === 'hi';
     const primary   = isKhmer === 'km' ? km
                     : isKhmer === 'fr' ? (frText ?? en)
@@ -606,7 +606,7 @@ export default function WorldGamePage() {
                     : isKhmer === 'es' ? (esText ?? en)
                     : isKhmer === 'hi' ? (hiText ?? en)
                     : en;
-    const secondary = isKhmer === 'km' ? en : km;
+    const secondary = subtitle ?? en;
     return (
       <div className="mb-10">
         {/* Top rule — full-bleed (ignores parent px-8 padding) */}
@@ -644,14 +644,14 @@ export default function WorldGamePage() {
           >
             {primary}
           </div>
-          {/* Secondary title — hidden in EN mode */}
+          {/* Secondary title — always English, hidden only in EN mode */}
           {isKhmer !== 'en' && (
             <div
               className="font-mono tracking-wide mt-1"
               style={{
-                fontSize: isNonLatin ? "1rem" : isKhmer === 'de' ? "0.75rem" : "0.9rem",
-                color: isNonLatin ? "hsl(185,60%,52%)" : "hsl(38,85%,55%)",
-                letterSpacing: isNonLatin ? "0.08em" : isKhmer === 'de' ? "0.04em" : "0.1em",
+                fontSize: "0.9rem",
+                color: "hsl(38,85%,55%)",
+                letterSpacing: "0.1em",
               }}
             >
               {secondary}
@@ -1000,6 +1000,7 @@ export default function WorldGamePage() {
           fr="PROJECTION DYMAXION"
           de="DYMAXION-PROJEKTION"
           hi="डायमेक्सियन प्रक्षेपण"
+          subtitle="DYMAXION PROJECTION — EARTH SYSTEMS MAP"
         />
         <div className="px-4 sm:px-8">
         <AnimatePresence mode="wait">
@@ -1270,6 +1271,7 @@ export default function WorldGamePage() {
           fr="DÉBAT DU CONSEIL CONSULTATIF"
           de="BERATENDER AUSSCHUSS"
           hi="सलाहकार परिषद बहस"
+          subtitle="DESIGN SCIENCE ADVISOR"
         />
         <div className="px-4 sm:px-8">
         <AdvisorSidebar
