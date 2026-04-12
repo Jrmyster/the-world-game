@@ -8,7 +8,7 @@ import { Zap, Wheat, Droplets, BookOpen, Heart, Leaf } from "lucide-react";
 import type { VitalSigns } from "@/data/worldGameData";
 import { ui } from "@/translations";
 
-type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh' | 'es';
+type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh' | 'es' | 'hi';
 
 interface Props {
   vitals: VitalSigns;
@@ -53,6 +53,11 @@ function GaugeCard({
   const unit  = ui(cfg.unitKey,  lang);
   const pts   = ui("pts",        lang);
 
+  const isCJK  = lang === 'zh';
+  const isHi   = lang === 'hi';
+  const cjkFont   = "'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  const devaFont  = "'Noto Sans Devanagari', 'Inter', sans-serif";
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -75,8 +80,10 @@ function GaugeCard({
             className="font-mono font-bold tracking-wider"
             style={{
               color,
-              fontSize: lang === 'km' ? "0.88rem" : "1rem",
-              lineHeight: 1.2,
+              fontSize: lang === 'km' ? "0.88rem" : (isCJK || isHi) ? "0.92rem" : "1rem",
+              lineHeight: isCJK ? 1.4 : 1.2,
+              fontFamily: isCJK ? cjkFont : isHi ? devaFont : undefined,
+              letterSpacing: isCJK ? "0.04em" : undefined,
             }}
           >
             {label}
@@ -85,7 +92,9 @@ function GaugeCard({
             className="font-mono tracking-widest"
             style={{
               color: "hsl(185,20%,38%)",
-              fontSize: lang === 'km' ? "0.6rem" : "0.7rem",
+              fontSize: lang === 'km' ? "0.6rem" : (isCJK || isHi) ? "0.65rem" : "0.7rem",
+              fontFamily: isCJK ? cjkFont : isHi ? devaFont : undefined,
+              letterSpacing: isCJK ? "0.04em" : undefined,
             }}
           >
             {unit}
@@ -139,7 +148,10 @@ function GaugeCard({
         >
           {delta >= 0 ? "▲" : "▼"}{" "}
           {Math.abs(delta).toFixed(1)}
-          <span className="text-xs opacity-70">{pts}</span>
+          <span
+            className="text-xs opacity-70"
+            style={{ fontFamily: isCJK ? cjkFont : isHi ? devaFont : undefined }}
+          >{pts}</span>
         </div>
       </div>
     </motion.div>
