@@ -1284,6 +1284,8 @@ export default function WorldGamePage() {
           localFocus={localFocus}
           cohesion={politicalCohesion}
           singularityState={singularityState}
+          themeMode={themeMode}
+          solarPhase={solarState.phase}
           horizontal
         />
         </div>{/* end px-8 wrapper */}

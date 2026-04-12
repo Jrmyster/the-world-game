@@ -14,7 +14,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Atom, ShieldAlert, TrendingDown, TrendingUp, AlertTriangle,
   Lightbulb, Sparkles, Clock, DollarSign, Users, X, MapPin,
-  Zap, AlertOctagon, Users2,
+  Zap, AlertOctagon, Users2, Sunrise, Sun, Sunset, Moon,
 } from "lucide-react";
 import {
   SINGULARITY_BUCKY_QUOTE, FRICTION_CRISIS_QUOTE, COHESION_THRESHOLD,
@@ -26,6 +26,7 @@ import {
   FRICTION_RULES, REVOLUTION_CHALLENGES, INERTIA_QUOTES, computeInertia,
 } from "../data/skepticQuotes.js";
 import { REVOLUTION_CATALOG } from "@/data/revolutions";
+import { getTimedGreeting, ui } from "../translations.js";
 
 // ── Language helpers ──────────────────────────────────────────────────────────
 
@@ -48,6 +49,72 @@ function interpolate(str, vitals, discoveries) {
     .replace("{{health}}", Math.round(vitals?.health ?? 0))
     .replace("{{biodiversity}}", Math.round(vitals?.biodiversity ?? 0))
     .replace("{{discoveries}}", discoveries?.length ?? 0);
+}
+
+// ── Time-aware greeting helpers ───────────────────────────────────────────────
+
+/**
+ * Resolves the greeting key. When Solar Sync (themeMode === 'auto') is active,
+ * the solar phase drives the selection so the greeting matches the visual theme.
+ * Otherwise the user's local clock is used.
+ */
+function resolveGreetingKey(themeMode, solarPhase) {
+  if (themeMode === "auto" && solarPhase) {
+    switch (solarPhase) {
+      case "dawn":     return "greeting_morning";
+      case "day":      return "greeting_afternoon";
+      case "twilight": return "greeting_evening";
+      case "night":    return "greeting_night";
+    }
+  }
+  return getTimedGreeting();
+}
+
+function greetingIcon(key, size = 10) {
+  switch (key) {
+    case "greeting_morning":   return <Sunrise size={size} />;
+    case "greeting_afternoon": return <Sun     size={size} />;
+    case "greeting_evening":   return <Sunset  size={size} />;
+    case "greeting_night":     return <Moon    size={size} />;
+    default:                   return <Sun     size={size} />;
+  }
+}
+
+function greetingColors(key) {
+  switch (key) {
+    case "greeting_morning":   return { text: "hsl(38, 90%, 60%)",  border: "hsl(38, 70%, 22%)",  bg: "hsl(38, 65%, 5%)" };
+    case "greeting_afternoon": return { text: "hsl(55, 85%, 58%)",  border: "hsl(55, 60%, 20%)",  bg: "hsl(55, 60%, 5%)" };
+    case "greeting_evening":   return { text: "hsl(270, 60%, 65%)", border: "hsl(270, 40%, 22%)", bg: "hsl(270, 45%, 5%)" };
+    case "greeting_night":     return { text: "hsl(185, 80%, 55%)", border: "hsl(185, 50%, 18%)", bg: "hsl(185, 55%, 4%)" };
+    default:                   return { text: "hsl(185, 80%, 55%)", border: "hsl(185, 50%, 18%)", bg: "hsl(185, 55%, 4%)" };
+  }
+}
+
+function GreetingCard({ greetingKey, isKhmer }) {
+  const c    = greetingColors(greetingKey);
+  const text = ui(greetingKey, isKhmer);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="rounded-lg px-3 py-2.5 shrink-0"
+      style={{ background: c.bg, border: `1px solid ${c.border}` }}
+    >
+      <div className="flex items-center gap-1.5 mb-1.5">
+        <span style={{ color: c.text }}>{greetingIcon(greetingKey, 10)}</span>
+        <span className="font-mono text-[0.44rem] uppercase tracking-widest" style={{ color: c.text, opacity: 0.75 }}>
+          Advisor Greeting
+        </span>
+      </div>
+      <p
+        className={`leading-relaxed ${(isKhmer === "km" || isKhmer === "zh" || isKhmer === "hi") ? "text-xs" : "font-mono text-[0.52rem]"}`}
+        style={{ color: c.text, opacity: 0.9 }}
+      >
+        {text}
+      </p>
+    </motion.div>
+  );
 }
 
 // ── Shared language toggle ────────────────────────────────────────────────────
@@ -312,7 +379,11 @@ function SidebarContent({
   cohesion = 0,
   singularityState = "none",
   horizontal = false,
+  themeMode,
+  solarPhase,
 }) {
+  const greetingKey = resolveGreetingKey(themeMode, solarPhase);
+
   const [buckyQuote, setBuckyQuote] = useState(() => getQuote("design_science"));
   const [quoteThemeIdx, setQuoteThemeIdx] = useState(0);
   const [skepticQuoteIdx, setSkepticQuoteIdx] = useState(0);
@@ -368,6 +439,11 @@ function SidebarContent({
             {isKhmer === 'km' ? "ចក្ខុវិស័យ Fuller" : "Bucky's Insights"}
           </span>
         </div>
+
+        {/* Time-aware greeting */}
+        <AnimatePresence mode="wait">
+          <GreetingCard key={greetingKey} greetingKey={greetingKey} isKhmer={isKhmer} />
+        </AnimatePresence>
 
         {/* Quote block — singularity override, Cambodia-specific, or rotating */}
         <AnimatePresence mode="wait">
@@ -703,6 +779,8 @@ export default function AdvisorSidebar({
   horizontal = false,
   isKhmer: isKhmerProp = undefined,
   onKhmerChange = undefined,
+  themeMode = undefined,
+  solarPhase = undefined,
 }) {
   const [isKhmerInternal, setIsKhmerInternal] = useState('en');
   const isKhmer = isKhmerProp !== undefined ? isKhmerProp : isKhmerInternal;
@@ -738,6 +816,8 @@ export default function AdvisorSidebar({
     cohesion,
     singularityState,
     horizontal,
+    themeMode,
+    solarPhase,
   };
 
   const sidebarInner = (

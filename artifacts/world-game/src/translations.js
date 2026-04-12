@@ -444,7 +444,60 @@ export const uiStrings = {
   your_proposed_world:     { en: "YOUR PROPOSED WORLD",         km: "ពិភពលោករបស់អ្នក",             fr: "VOTRE MONDE PROPOSÉ",             de: "IHRE VORGESCHLAGENE WELT",      zh: "你提议的世界",     es: "TU MUNDO PROPUESTO",            hi: "आपकी प्रस्तावित दुनिया" },
   join_world_game:         { en: "JOIN WORLD GAME SESSION",     km: "ចូលរួម World Game",           fr: "REJOINDRE WORLD GAME",            de: "WORLD GAME BEITRETEN",          zh: "加入世界游戏",     es: "UNIRSE AL JUEGO MUNDIAL",       hi: "वर्ल्ड गेम में शामिल हों" },
   leave_session:           { en: "LEAVE SESSION",               km: "ចាកចេញពីសម័យប្រជុំ",          fr: "QUITTER LA SESSION",              de: "SITZUNG VERLASSEN",             zh: "离开会话",         es: "SALIR DE LA SESIÓN",            hi: "सत्र छोड़ें" },
+
+  /* ── Time-aware advisor greetings ─────────────────────────────────────────── */
+  greeting_morning: {
+    en: "Good morning, Commander. The sun is rising over the Mekong. Let's begin our allocations.",
+    km: "អរុណសួស្ដី មេបញ្ជាការ។ ព្រះអាទិត្យកំពុងរះលើទន្លេមេគង្គ។ តោះចាប់ផ្តើមការបែងចែករបស់យើង។",
+    fr: "Bonjour, Commandant. Le soleil se lève sur le Mékong. Commençons nos allocations.",
+    de: "Guten Morgen, Kommandant. Die Sonne geht über dem Mekong auf. Beginnen wir mit unseren Zuteilungen.",
+    zh: "早上好，指挥官。太阳正在湄公河上空升起。让我们开始分配资源吧。",
+    es: "Buenos días, Comandante. El sol está amaneciendo sobre el Mekong. Comencemos nuestras asignaciones.",
+    hi: "सुप्रभात, कमांडर। मेकांग पर सूरज उग रहा है। आइए अपना आवंटन शुरू करें।",
+  },
+  greeting_afternoon: {
+    en: "Good afternoon, Commander. The sun is high. Let's optimize our global resources.",
+    km: "សួស្ដីពេលរសៀល មេបញ្ជាការ។ ព្រះអាទិត្យស្ថិតនៅខ្ពស់។ តោះបង្កើនប្រសិទ្ធភាពធនធានរបស់យើង។",
+    fr: "Bonjour, Commandant. Le soleil est haut. Optimisons nos ressources mondiales.",
+    de: "Guten Tag, Kommandant. Die Sonne steht hoch. Optimieren wir unsere globalen Ressourcen.",
+    zh: "下午好，指挥官。太阳当空照耀。让我们优化全球资源吧。",
+    es: "Buenas tardes, Comandante. El sol está en su cénit. Optimicemos nuestros recursos globales.",
+    hi: "नमस्ते, कमांडर। सूरज ऊंचाई पर है। आइए वैश्विक संसाधनों को अनुकूलित करें।",
+  },
+  greeting_evening: {
+    en: "Good evening, Commander. Twilight falls over the Mekong. Time to review our progress.",
+    km: "សាយណ្ហសួស្ដី មេបញ្ជាការ។ ថ្ងៃលិចលើទន្លេមេគង្គ។ ពេលវេលាត្រួតពិនិត្យវឌ្ឍនភាពរបស់យើង។",
+    fr: "Bonsoir, Commandant. Le crépuscule tombe sur le Mékong. Il est temps de revoir nos progrès.",
+    de: "Guten Abend, Kommandant. Die Dämmerung fällt über den Mekong. Zeit, unsere Fortschritte zu überprüfen.",
+    zh: "晚上好，指挥官。黄昏降临湄公河。是时候回顾我们的进展了。",
+    es: "Buenas tardes, Comandante. El crepúsculo cae sobre el Mekong. Revisemos nuestros avances.",
+    hi: "शुभ संध्या, कमांडर। मेकांग पर संध्या छा रही है। हमारी प्रगति की समीक्षा का समय आ गया है।",
+  },
+  greeting_night: {
+    en: "Good night, Commander. The planet rests, but our systems keep watch. Prepare for tomorrow.",
+    km: "រាត្រីសួស្ដី មេបញ្ជាការ។ ភពផែនដីកំពុងសម្រាក ប៉ុន្តែប្រព័ន្ធរបស់យើងភ្ញាក់ជានិច្ច។ រៀបចំសម្រាប់ថ្ងៃស្អែក។",
+    fr: "Bonne nuit, Commandant. La planète se repose, mais nos systèmes veillent. Préparez-vous pour demain.",
+    de: "Gute Nacht, Kommandant. Der Planet ruht, aber unsere Systeme wachen. Bereiten Sie sich auf morgen vor.",
+    zh: "晚安，指挥官。星球在休息，但我们的系统保持警惕。为明天做好准备。",
+    es: "Buenas noches, Comandante. El planeta descansa, pero nuestros sistemas vigilan. Prepárese para mañana.",
+    hi: "शुभ रात्रि, कमांडर। धरती विश्राम कर रही है, लेकिन हमारी प्रणालियाँ जागती हैं। कल के लिए तैयारी करें।",
+  },
 };
+
+/**
+ * Returns the greeting key based on the user's local clock hour.
+ *   05:00–11:59 → "greeting_morning"
+ *   12:00–16:59 → "greeting_afternoon"
+ *   17:00–20:59 → "greeting_evening"
+ *   21:00–04:59 → "greeting_night"
+ */
+export function getTimedGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12)  return "greeting_morning";
+  if (hour >= 12 && hour < 17) return "greeting_afternoon";
+  if (hour >= 17 && hour < 21) return "greeting_evening";
+  return "greeting_night";
+}
 
 /**
  * Convenience helper — always returns a string.
