@@ -8,6 +8,8 @@ import type { DiscoveredRevolution } from "@/data/revolutions";
 import ReportCardTemplate from "@/components/ReportCardTemplate";
 import { generatePDF } from "@/utils/generatePDF";
 
+import type { ThemeMode, SolarPhase } from "@/hooks/useSolarPhase";
+
 type Lang = 'en' | 'km' | 'fr' | 'de' | 'zh' | 'es' | 'hi';
 
 interface MenuOverlayProps {
@@ -18,6 +20,9 @@ interface MenuOverlayProps {
   onHostClassroom?: () => void;
   language?: Lang;
   onLanguageChange?: (l: Lang) => void;
+  themeMode?: ThemeMode;
+  onThemeModeChange?: (v: ThemeMode) => void;
+  solarPhase?: SolarPhase;
   workshopMode?: boolean;
   onWorkshopModeChange?: (v: boolean) => void;
   sandboxMode?: boolean;
@@ -73,9 +78,24 @@ const DATA_SOURCES = [
   },
 ];
 
+const PHASE_ICON: Record<string, string> = {
+  day:      "☀",
+  twilight: "🌅",
+  night:    "🌙",
+  dawn:     "🌄",
+};
+
+const PHASE_COLOR: Record<string, string> = {
+  day:      "hsl(38, 90%, 55%)",
+  twilight: "hsl(25, 90%, 55%)",
+  night:    "hsl(185, 80%, 50%)",
+  dawn:     "hsl(195, 60%, 55%)",
+};
+
 export default function MenuOverlay({
   open, onClose, onGoResearchLab, onGoMap, onHostClassroom,
   language = 'en', onLanguageChange,
+  themeMode = 'dark', onThemeModeChange, solarPhase,
   workshopMode = false, onWorkshopModeChange,
   sandboxMode = false, onSandboxModeChange, sandboxAvailable = false,
   vitals, finalYear = 2026, discoveredRevolutions = [], gameResult = null,
@@ -277,6 +297,99 @@ export default function MenuOverlay({
                   ))}
                 </div>
               )}
+
+              {/* ── Circadian Theme Selector ─────────────────────── */}
+              <div style={{ marginBottom: "1.5rem" }}>
+                {/* Row: label + pills */}
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                  <span
+                    className="font-mono"
+                    style={{ fontSize: "0.46rem", color: "hsl(185, 25%, 30%)", letterSpacing: "0.1em", flexShrink: 0 }}
+                  >
+                    {t("theme_label")}
+                  </span>
+                  {(["dark", "auto", "light"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      onClick={() => onThemeModeChange?.(mode)}
+                      className="font-mono transition-all"
+                      style={{
+                        fontSize: "0.52rem",
+                        padding: "2px 12px",
+                        borderRadius: 4,
+                        cursor: "pointer",
+                        background:
+                          themeMode === mode
+                            ? mode === "auto"  ? "hsl(38, 60%, 12%)"
+                            : mode === "light" ? "hsl(40, 40%, 88%)"
+                            :                   "hsl(220, 40%, 10%)"
+                            : "transparent",
+                        border:
+                          themeMode === mode
+                            ? mode === "auto"  ? "1px solid hsl(38, 70%, 35%)"
+                            : mode === "light" ? "1px solid hsl(38, 60%, 60%)"
+                            :                   "1px solid hsl(185, 50%, 28%)"
+                            : "1px solid hsl(220, 15%, 18%)",
+                        color:
+                          themeMode === mode
+                            ? mode === "auto"  ? "hsl(38, 95%, 62%)"
+                            : mode === "light" ? "hsl(220, 50%, 15%)"
+                            :                   "hsl(185, 85%, 62%)"
+                            : "hsl(220, 10%, 32%)",
+                      }}
+                    >
+                      {t(`theme_${mode}` as "theme_dark" | "theme_auto" | "theme_light")}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Solar Sync status — only when AUTO is selected */}
+                {themeMode === "auto" && (
+                  <div
+                    style={{
+                      marginTop: "0.6rem",
+                      padding: "0.55rem 0.75rem",
+                      borderRadius: 8,
+                      background: "hsl(38, 35%, 6%)",
+                      border: "1px solid hsl(38, 40%, 16%)",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.6rem",
+                    }}
+                  >
+                    {/* Pulsing sun indicator */}
+                    <span
+                      className="animate-pulse"
+                      style={{ fontSize: "0.75rem", flexShrink: 0 }}
+                    >
+                      {PHASE_ICON[solarPhase ?? "night"] ?? "◉"}
+                    </span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        className="font-mono"
+                        style={{
+                          fontSize: "0.52rem",
+                          letterSpacing: "0.12em",
+                          color: PHASE_COLOR[solarPhase ?? "night"],
+                          marginBottom: 1,
+                        }}
+                      >
+                        {t("solar_sync_active")}
+                      </div>
+                      <div
+                        className="font-mono"
+                        style={{ fontSize: "0.44rem", color: "hsl(38, 30%, 38%)", letterSpacing: "0.08em" }}
+                      >
+                        {solarPhase
+                          ? t(`solar_phase_${solarPhase}` as "solar_phase_day" | "solar_phase_twilight" | "solar_phase_night" | "solar_phase_dawn")
+                          : ""}
+                        {" · "}
+                        {t("solar_sync_hint")}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* ── Workshop Mode Toggle ──────────────────────────── */}
               <div

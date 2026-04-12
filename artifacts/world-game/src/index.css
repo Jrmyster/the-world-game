@@ -77,11 +77,37 @@
     overflow-x: hidden;
   }
 
+  /* ── Smooth Circadian Theme Transition ────────────────────────────────── */
   body {
     @apply font-sans antialiased bg-background text-foreground;
     background-image:
       radial-gradient(ellipse at 20% 50%, rgba(0, 200, 210, 0.04) 0%, transparent 60%),
       radial-gradient(ellipse at 80% 20%, rgba(255, 170, 0, 0.03) 0%, transparent 50%);
+    transition:
+      background-color 2s ease-in-out,
+      color            2s ease-in-out;
+  }
+
+  /* All major containers transition smoothly when CSS vars shift */
+  div, section, header, footer, nav, aside, main, article {
+    transition:
+      background-color 1.8s ease-in-out,
+      border-color     1.8s ease-in-out,
+      color            1.8s ease-in-out;
+  }
+
+  /* ── Day theme (applied when data-solar-theme="day" or "light") ─────── */
+  :root[data-solar-theme="day"],
+  :root[data-solar-theme="light"] {
+    color-scheme: light;
+  }
+
+  /* ── Night / dark themes ────────────────────────────────────────────── */
+  :root[data-solar-theme="night"],
+  :root[data-solar-theme="dark"],
+  :root[data-solar-theme="dawn"],
+  :root[data-solar-theme="twilight"] {
+    color-scheme: dark;
   }
 }
 

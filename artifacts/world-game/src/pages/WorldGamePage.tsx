@@ -38,6 +38,7 @@ import {
 import { useClimateData } from "@/hooks/useClimateData";
 import { useEnergyPrices } from "@/hooks/useEnergyPrices";
 import DymaxionTransition from "@/components/DymaxionTransition";
+import { useSolarPhase, type ThemeMode } from "@/hooks/useSolarPhase";
 import {
   runSimulation,
   BASE_ALLOCATION,
@@ -101,6 +102,12 @@ export default function WorldGamePage() {
   });
   const [sandboxAvailable, setSandboxAvailable] = useState(false);
   const [sandboxAllocation, setSandboxAllocation] = useState<SandboxAllocation>({ ...DEFAULT_SANDBOX_ALLOCATION });
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
+    try {
+      const saved = localStorage.getItem('wg_theme') as ThemeMode;
+      return (['dark', 'light', 'auto'] as const).includes(saved) ? saved : 'dark';
+    } catch { return 'dark'; }
+  });
   const [transitionActive, setTransitionActive] = useState(false);
   const prevSandboxRef = useRef(false);
   const [localFocus, setLocalFocus] = useState(false);
@@ -288,6 +295,14 @@ export default function WorldGamePage() {
     }
     prevSandboxRef.current = isSandboxMode;
   }, [isSandboxMode]);
+
+  // ── Circadian theme engine ──────────────────────────────────────────────────
+  const solarState = useSolarPhase(themeMode);
+
+  // Persist theme mode selection
+  useEffect(() => {
+    try { localStorage.setItem('wg_theme', themeMode); } catch {}
+  }, [themeMode]);
 
   const overallImprovement =
     Object.values(finalVitals).reduce((s, v) => s + v, 0) / 6
@@ -1310,6 +1325,9 @@ export default function WorldGamePage() {
         onClose={() => setMenuOpen(false)}
         language={isKhmer}
         onLanguageChange={setIsKhmer}
+        themeMode={themeMode}
+        onThemeModeChange={setThemeMode}
+        solarPhase={solarState.phase}
         workshopMode={workshopMode}
         onWorkshopModeChange={setWorkshopMode}
         sandboxMode={isSandboxMode}
