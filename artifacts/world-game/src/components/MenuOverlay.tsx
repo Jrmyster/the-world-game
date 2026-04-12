@@ -20,6 +20,9 @@ interface MenuOverlayProps {
   onLanguageChange?: (l: Lang) => void;
   workshopMode?: boolean;
   onWorkshopModeChange?: (v: boolean) => void;
+  sandboxMode?: boolean;
+  onSandboxModeChange?: (v: boolean) => void;
+  sandboxAvailable?: boolean;
   vitals?: VitalSigns;
   finalYear?: number;
   discoveredRevolutions?: DiscoveredRevolution[];
@@ -74,6 +77,7 @@ export default function MenuOverlay({
   open, onClose, onGoResearchLab, onGoMap, onHostClassroom,
   language = 'en', onLanguageChange,
   workshopMode = false, onWorkshopModeChange,
+  sandboxMode = false, onSandboxModeChange, sandboxAvailable = false,
   vitals, finalYear = 2026, discoveredRevolutions = [], gameResult = null,
 }: MenuOverlayProps) {
   const t = useTrans();
@@ -326,6 +330,102 @@ export default function MenuOverlay({
                       height: 16,
                       borderRadius: "50%",
                       background: workshopMode ? "hsl(220, 20%, 10%)" : "hsl(220, 10%, 50%)",
+                      transition: "left 0.2s",
+                    }}
+                  />
+                </button>
+              </div>
+
+              {/* ── Post-Scarcity Sandbox Toggle ──────────────────── */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "0.75rem 1rem",
+                  marginBottom: "1.5rem",
+                  borderRadius: 10,
+                  background: sandboxMode
+                    ? "linear-gradient(135deg, hsl(45,50%,7%), hsl(270,30%,7%))"
+                    : "hsl(220, 22%, 8%)",
+                  border: `1px solid ${sandboxMode ? "hsl(45, 70%, 25%)" : "hsl(220, 20%, 14%)"}`,
+                  boxShadow: sandboxMode ? "0 0 24px hsl(45, 80%, 40%, 0.12)" : "none",
+                  transition: "all 0.35s",
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2 }}>
+                    <span
+                      className="font-mono"
+                      style={{
+                        fontSize: "0.62rem",
+                        letterSpacing: "0.14em",
+                        color: sandboxMode ? "hsl(45, 95%, 65%)" : "hsl(185, 25%, 45%)",
+                      }}
+                    >
+                      {t("sandbox_mode_label")}
+                    </span>
+                    {sandboxAvailable && !sandboxMode && (
+                      <span
+                        className="font-mono animate-pulse"
+                        style={{
+                          fontSize: "0.42rem",
+                          padding: "1px 5px",
+                          borderRadius: 4,
+                          background: "hsl(45, 80%, 50%, 0.12)",
+                          border: "1px solid hsl(45, 70%, 35%, 0.4)",
+                          color: "hsl(45, 90%, 65%)",
+                          letterSpacing: "0.1em",
+                        }}
+                      >
+                        UNLOCKED
+                      </span>
+                    )}
+                  </div>
+                  <p
+                    className="font-mono"
+                    style={{
+                      fontSize: "0.48rem",
+                      color: sandboxMode
+                        ? "hsl(45, 60%, 42%)"
+                        : sandboxAvailable
+                        ? "hsl(45, 40%, 32%)"
+                        : "hsl(185, 15%, 28%)",
+                    }}
+                  >
+                    {sandboxMode
+                      ? t("sandbox_era_sub")
+                      : sandboxAvailable
+                      ? t("sandbox_unlocked_msg")
+                      : t("sandbox_locked_hint")}
+                  </p>
+                </div>
+                <button
+                  onClick={() => onSandboxModeChange?.(!sandboxMode)}
+                  aria-label="Toggle sandbox mode"
+                  style={{
+                    position: "relative",
+                    width: 42,
+                    height: 24,
+                    borderRadius: 12,
+                    flexShrink: 0,
+                    cursor: "pointer",
+                    background: sandboxMode
+                      ? "linear-gradient(135deg, hsl(45, 90%, 52%), hsl(270, 70%, 55%))"
+                      : "hsl(220, 20%, 22%)",
+                    border: `1px solid ${sandboxMode ? "hsl(45, 80%, 40%)" : "hsl(220, 20%, 30%)"}`,
+                    transition: "all 0.25s",
+                  }}
+                >
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: 3,
+                      left: sandboxMode ? 21 : 3,
+                      width: 16,
+                      height: 16,
+                      borderRadius: "50%",
+                      background: sandboxMode ? "hsl(45, 30%, 10%)" : "hsl(220, 10%, 50%)",
                       transition: "left 0.2s",
                     }}
                   />

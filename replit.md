@@ -83,11 +83,23 @@ A modern replica of Buckminster Fuller's "World Game" — a mission-control-styl
   - `ResearchLab.tsx`: discovery cards with criteria progress (green checkmarks), DISCOVER button glows when unlockable, efficiency ledger (cumulative extraction reduction), Fuller quote
   - **Ripple Effect**: on each discovery, `RipplePoint` ({lat, lon, color, triggeredAt}) added to `activeRipples`; WorldMap renders a 3-ring expanding SVG overlay using `projectionRef` (geoNaturalEarth1 projection) with CSS keyframe animations (`dsr-ring-1/2/3`, `dsr-dot`); ripple auto-clears after 6 seconds
 
-**Multilingual i18n System (EN/KM/FR/DE):**
-- `src/translations.js`: Single source of truth — 230+ key dictionary (`uiStrings`); `ui(key, lang)` helper with EN fallback; `vitalLabel(vital, lang)` shortcut for the 6 vital-sign labels
-- `src/context/LanguageContext.tsx`: React Context (`LanguageContext`) provides `Lang` ('en'|'km'|'fr'|'de'); `useLanguage()` returns current lang; `useTrans()` returns `t(key)` helper bound to lang
+- **Post-Scarcity Sandbox Mode** (new):
+  - Unlocked when planetary vitals average ≥ 95% OR via secret toggle in the MENU overlay
+  - Gold/violet theme swap in `ResourceAllocator`; ∞ budget display; "POST-SCARCITY ERA" shimmer banner
+  - 3 Future Tech sliders: Orbital Energy Rings, Molecular Reassembly, Global Telepathic Education
+  - `src/data/sandboxMode.ts`: `SandboxAllocation` type, `DEFAULT_SANDBOX_ALLOCATION`, `computeSandboxBoosts()`, `SANDBOX_THEME`, `SANDBOX_SLIDER_CONFIG`, `SANDBOX_UNLOCK_THRESHOLD = 95`
+  - `finalVitals` memo in `WorldGamePage.tsx` applies sandbox boosts on top of `singularityBoostedVitals`; game-over suppressed in sandbox mode
+  - Toggle persisted to localStorage (`wg_sandbox`); auto-unlock sets `sandboxAvailable` state without forcing mode on
+- **Geolocation Scenario Suggestion** (new):
+  - `src/data/scenarioAnchors.ts`: 8 regional geo-anchors with Haversine distance matching
+  - `src/hooks/useGeoScan.ts`: privacy-first hook (coords never transmitted); 5 status states
+  - `ScenarioBuilder.tsx`: animated geo scan banner; YOUR REGION badge with amber glow on matched scenario cards
+
+**Multilingual i18n System (EN/KM/FR/DE/ZH/ES/HI):**
+- `src/translations.js`: Single source of truth — 260+ key dictionary (`uiStrings`); `ui(key, lang)` helper with EN fallback; `vitalLabel(vital, lang)` shortcut for the 6 vital-sign labels; 7 full language translations
+- `src/context/LanguageContext.tsx`: React Context (`LanguageContext`) provides `Lang` ('en'|'km'|'fr'|'de'|'zh'|'es'|'hi'); `useLanguage()` returns current lang; `useTrans()` returns `t(key)` helper bound to lang
 - `WorldGamePage.tsx`: holds `isKhmer` state (type `Lang`, default 'en'); wraps its JSX return with `<LanguageContext.Provider value={isKhmer}>`; uses `ui(key, isKhmer)` for inline status-bar badges
-- **Fully localised components**: HUDHeader, GameOverModal, SynergyPanel, ResearchLab, ScenarioBuilder (VITAL_LABELS → `vitalLabel(key, lang)`), WorldGamePage status bar
+- **Fully localised components**: HUDHeader, GameOverModal, SynergyPanel, ResearchLab, ScenarioBuilder (VITAL_LABELS → `vitalLabel(key, lang)`), WorldGamePage status bar, MenuOverlay sandbox toggle
 - **Advisor components** (AdvisorSidebar, BuckyAgent, SkepticAgent): maintain their own internal language toggle (intentional — users can independently set advisor language)
 
 **Tech stack:**

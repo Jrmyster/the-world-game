@@ -530,3 +530,16 @@ html[data-lang="zh"] .hud-text {
 .student-touch-slider {
   touch-action: pan-x;
 }
+
+/* ── Post-Scarcity Sandbox shimmer animation ──────────────────────────── */
+@keyframes shimmer {
+  0%   { opacity: 0.4; transform: translateX(-60%); }
+  50%  { opacity: 1;   transform: translateX(60%); }
+  100% { opacity: 0.4; transform: translateX(160%); }
+}
+
+/* Sandbox glow pulse on the POST-SCARCITY ERA header banner */
+@keyframes sandbox-glow {
+  0%, 100% { box-shadow: 0 0 20px hsl(45, 90%, 50%, 0.12), 0 0 6px hsl(45, 95%, 60%, 0.06); }
+  50%       { box-shadow: 0 0 36px hsl(45, 90%, 50%, 0.22), 0 0 12px hsl(270, 80%, 65%, 0.08); }
+}

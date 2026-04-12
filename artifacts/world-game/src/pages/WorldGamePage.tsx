@@ -61,6 +61,12 @@ import {
   REVOLUTION_CATALOG,
   type DiscoveredRevolution,
 } from "@/data/revolutions";
+import {
+  computeSandboxBoosts,
+  DEFAULT_SANDBOX_ALLOCATION,
+  SANDBOX_UNLOCK_THRESHOLD,
+  type SandboxAllocation,
+} from "@/data/sandboxMode";
 
 const START_YEAR = 2026;
 const END_YEAR = 2050;
@@ -89,6 +95,11 @@ export default function WorldGamePage() {
   const [workshopMode, setWorkshopMode] = useState(() => {
     try { return localStorage.getItem('wg_workshop') === 'true'; } catch { return false; }
   });
+  const [isSandboxMode, setIsSandboxMode] = useState(() => {
+    try { return localStorage.getItem('wg_sandbox') === 'true'; } catch { return false; }
+  });
+  const [sandboxAvailable, setSandboxAvailable] = useState(false);
+  const [sandboxAllocation, setSandboxAllocation] = useState<SandboxAllocation>({ ...DEFAULT_SANDBOX_ALLOCATION });
   const [localFocus, setLocalFocus] = useState(false);
   const [usaFocus, setUsaFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
@@ -240,8 +251,35 @@ export default function WorldGamePage() {
     };
   }, [boostedVitals, singularityState, currentYear]);
 
+  // ── Sandbox boosts on top of everything ────────────────────────────────────
+  const finalVitals = useMemo((): VitalSigns => {
+    if (!isSandboxMode) return singularityBoostedVitals;
+    const sb = computeSandboxBoosts(sandboxAllocation);
+    return {
+      energy:       Math.min(100, singularityBoostedVitals.energy       + (sb.energy       ?? 0)),
+      food:         Math.min(100, singularityBoostedVitals.food         + (sb.food         ?? 0)),
+      water:        Math.min(100, singularityBoostedVitals.water        + (sb.water        ?? 0)),
+      education:    Math.min(100, singularityBoostedVitals.education    + (sb.education    ?? 0)),
+      health:       Math.min(100, singularityBoostedVitals.health       + (sb.health       ?? 0)),
+      biodiversity: Math.min(100, singularityBoostedVitals.biodiversity + (sb.biodiversity ?? 0)),
+    };
+  }, [isSandboxMode, singularityBoostedVitals, sandboxAllocation]);
+
+  // ── Sandbox auto-unlock when vitals avg ≥ 95% ──────────────────────────────
+  useEffect(() => {
+    const avg = Object.values(singularityBoostedVitals).reduce((s, v) => s + v, 0) / 6;
+    if (avg >= SANDBOX_UNLOCK_THRESHOLD) {
+      setSandboxAvailable(true);
+    }
+  }, [singularityBoostedVitals]);
+
+  // ── Persist sandbox mode toggle ─────────────────────────────────────────────
+  useEffect(() => {
+    try { localStorage.setItem('wg_sandbox', String(isSandboxMode)); } catch {}
+  }, [isSandboxMode]);
+
   const overallImprovement =
-    Object.values(singularityBoostedVitals).reduce((s, v) => s + v, 0) / 6
+    Object.values(finalVitals).reduce((s, v) => s + v, 0) / 6
     - Object.values(effectiveBaseline).reduce((s, v) => s + v, 0) / 6;
 
   const handleAllocationChange = useCallback((key: keyof ResourceAllocation, value: number) => {
@@ -423,6 +461,7 @@ export default function WorldGamePage() {
   const checkWinCondition = useCallback((year: number, vitals: typeof boostedVitals) => {
     if (year < END_YEAR) return;
     if (workshopMode) return; // Workshop mode — no game-over, teachers can demo freely
+    if (isSandboxMode) return; // Sandbox mode — infinite canvas, no game-over
     // All 6 vitals must reach WIN_THRESHOLD to declare victory
     const allPassed = Object.values(vitals).every((v) => v >= WIN_THRESHOLD);
     setIsPlaying(false);
@@ -483,7 +522,7 @@ export default function WorldGamePage() {
           window.setTimeout(() => {
             setCurrentYear((latest) => {
               if (latest >= SINGULARITY_YEAR) checkSingularity(latest, politicalCohesion);
-              if (latest >= END_YEAR) checkWinCondition(latest, singularityBoostedVitals);
+              if (latest >= END_YEAR) checkWinCondition(latest, finalVitals);
               return latest;
             });
           }, 80);
@@ -508,7 +547,7 @@ export default function WorldGamePage() {
 
   useEffect(() => {
     if (currentYear >= END_YEAR && gameResult === null) {
-      const timer = window.setTimeout(() => checkWinCondition(currentYear, singularityBoostedVitals), 200);
+      const timer = window.setTimeout(() => checkWinCondition(currentYear, finalVitals), 200);
       return () => clearTimeout(timer);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -620,7 +659,7 @@ export default function WorldGamePage() {
       {/* Game Over Modal */}
       <GameOverModal
         result={gameResult}
-        vitals={singularityBoostedVitals}
+        vitals={finalVitals}
         discoveredRevolutions={discoveredRevolutions}
         finalYear={currentYear}
         onReset={handleReset}
@@ -657,7 +696,7 @@ export default function WorldGamePage() {
         hdi={currentSimData.humanDevelopmentIndex}
         hasImportedData={!!importedBaseline}
         onImportClick={() => setShowImporter(true)}
-        vitals={singularityBoostedVitals}
+        vitals={finalVitals}
         gameOver={gameResult !== null}
         onMenuOpen={() => setMenuOpen(true)}
       />
@@ -734,7 +773,7 @@ export default function WorldGamePage() {
             const readyNow = REVOLUTION_CATALOG.filter((r) =>
               !discoveredRevolutions.find((d) => d.id === r.id) &&
               r.unlockCriteria.every((c) => {
-                if (c.type === "vital_gte" && c.vital && c.threshold !== undefined) return singularityBoostedVitals[c.vital] >= c.threshold;
+                if (c.type === "vital_gte" && c.vital && c.threshold !== undefined) return finalVitals[c.vital] >= c.threshold;
                 if (c.type === "investment_active" && c.investmentId) return activeInvestments.some((i) => i.definitionId === c.investmentId);
                 return false;
               })
@@ -896,7 +935,7 @@ export default function WorldGamePage() {
           hi="ग्रहीय महत्वपूर्ण संकेत"
         />
         <div className="px-4 sm:px-8">
-          <VitalGaugesRow vitals={singularityBoostedVitals} baseline={effectiveBaseline} year={currentYear} language={isKhmer} />
+          <VitalGaugesRow vitals={finalVitals} baseline={effectiveBaseline} year={currentYear} language={isKhmer} />
         </div>
       </section>
 
@@ -1044,6 +1083,9 @@ export default function WorldGamePage() {
               wide
               language={isKhmer}
               workshopMode={workshopMode}
+              sandboxMode={isSandboxMode}
+              sandboxAllocation={sandboxAllocation}
+              onSandboxChange={setSandboxAllocation}
             />
 
             {/* Classroom Host Panel — shown when teacher is hosting a session */}
@@ -1130,7 +1172,7 @@ export default function WorldGamePage() {
             )}
             {centerBottomTab === "lab" && (
               <ResearchLab
-                vitals={singularityBoostedVitals}
+                vitals={finalVitals}
                 activeInvestments={activeInvestments}
                 currentYear={currentYear}
                 discoveredRevolutions={discoveredRevolutions}
@@ -1182,7 +1224,7 @@ export default function WorldGamePage() {
         />
         <div className="px-4 sm:px-8">
         <AdvisorSidebar
-          vitals={singularityBoostedVitals}
+          vitals={finalVitals}
           discoveredRevolutions={discoveredRevolutions}
           activeInvestments={activeInvestments}
           allocation={allocation}
@@ -1236,6 +1278,9 @@ export default function WorldGamePage() {
         onLanguageChange={setIsKhmer}
         workshopMode={workshopMode}
         onWorkshopModeChange={setWorkshopMode}
+        sandboxMode={isSandboxMode}
+        onSandboxModeChange={setIsSandboxMode}
+        sandboxAvailable={sandboxAvailable}
         onGoMap={() => {
           document.getElementById("section-map")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }}
@@ -1246,7 +1291,7 @@ export default function WorldGamePage() {
           }, 80);
         }}
         onHostClassroom={handleHostClassroom}
-        vitals={singularityBoostedVitals}
+        vitals={finalVitals}
         finalYear={currentYear}
         discoveredRevolutions={discoveredRevolutions}
         gameResult={gameResult}
