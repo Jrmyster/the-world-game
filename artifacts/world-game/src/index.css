@@ -444,3 +444,89 @@ html[data-lang="zh"] .hud-text {
   font-family: 'Noto Sans SC', 'Microsoft YaHei', 'Courier New', monospace;
   letter-spacing: 0.04em;
 }
+
+/* ── Classroom Student Touch Slider ──────────────────────────────────────────
+   Large hit area + thumb sized for reliable touch on small phone screens.
+   Uses CSS custom properties set via inline style for per-slider color.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.student-touch-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  /* Filled track uses a gradient trick driven by --slider-pct */
+  background: linear-gradient(
+    to right,
+    var(--slider-fill, hsl(185, 80%, 55%)) 0%,
+    var(--slider-fill, hsl(185, 80%, 55%)) var(--slider-pct, 50%),
+    hsl(220, 18%, 16%) var(--slider-pct, 50%),
+    hsl(220, 18%, 16%) 100%
+  );
+  transition: background 0s; /* instant track update */
+}
+
+.student-touch-slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* WebKit thumb — 32 × 32 px, same as thumb-sized iOS tap target */
+.student-touch-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--slider-fill, hsl(185, 80%, 55%));
+  border: 3px solid hsl(220, 22%, 10%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--slider-fill, hsl(185, 80%, 55%)) 55%, transparent);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  /* Expand the invisible touch area beyond the visual thumb */
+  margin-top: -12px; /* vertically center on the 8 px track */
+}
+
+.student-touch-slider::-webkit-slider-thumb:active,
+.student-touch-slider:not(:disabled):hover::-webkit-slider-thumb {
+  transform: scale(1.18);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--slider-fill, hsl(185, 80%, 55%)) 70%, transparent);
+}
+
+/* The invisible area around the thumb needs the track to allow overflow */
+.student-touch-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+}
+
+/* Firefox thumb */
+.student-touch-slider::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--slider-fill, hsl(185, 80%, 55%));
+  border: 3px solid hsl(220, 22%, 10%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--slider-fill, hsl(185, 80%, 55%)) 55%, transparent);
+  cursor: pointer;
+}
+
+.student-touch-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: hsl(220, 18%, 16%);
+}
+
+.student-touch-slider::-moz-range-progress {
+  height: 8px;
+  border-radius: 4px 0 0 4px;
+  background: var(--slider-fill, hsl(185, 80%, 55%));
+}
+
+/* Touch-action: pan-x so vertical scroll still works while dragging horizontally */
+.student-touch-slider {
+  touch-action: pan-x;
+}
