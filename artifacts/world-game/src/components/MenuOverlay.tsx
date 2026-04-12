@@ -401,8 +401,10 @@ export default function MenuOverlay({
                   </p>
                 </div>
                 <button
+                  role="switch"
+                  aria-checked={sandboxMode}
+                  aria-label="Toggle post-scarcity sandbox mode"
                   onClick={() => onSandboxModeChange?.(!sandboxMode)}
-                  aria-label="Toggle sandbox mode"
                   style={{
                     position: "relative",
                     width: 42,

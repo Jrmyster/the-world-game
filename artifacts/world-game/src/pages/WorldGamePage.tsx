@@ -37,6 +37,7 @@ import {
 } from "@/data/singularity";
 import { useClimateData } from "@/hooks/useClimateData";
 import { useEnergyPrices } from "@/hooks/useEnergyPrices";
+import DymaxionTransition from "@/components/DymaxionTransition";
 import {
   runSimulation,
   BASE_ALLOCATION,
@@ -100,6 +101,8 @@ export default function WorldGamePage() {
   });
   const [sandboxAvailable, setSandboxAvailable] = useState(false);
   const [sandboxAllocation, setSandboxAllocation] = useState<SandboxAllocation>({ ...DEFAULT_SANDBOX_ALLOCATION });
+  const [transitionActive, setTransitionActive] = useState(false);
+  const prevSandboxRef = useRef(false);
   const [localFocus, setLocalFocus] = useState(false);
   const [usaFocus, setUsaFocus] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult>(null);
@@ -276,6 +279,14 @@ export default function WorldGamePage() {
   // ── Persist sandbox mode toggle ─────────────────────────────────────────────
   useEffect(() => {
     try { localStorage.setItem('wg_sandbox', String(isSandboxMode)); } catch {}
+  }, [isSandboxMode]);
+
+  // ── Dymaxion transition trigger (fires only on false → true edge) ───────────
+  useEffect(() => {
+    if (isSandboxMode && !prevSandboxRef.current) {
+      setTransitionActive(true);
+    }
+    prevSandboxRef.current = isSandboxMode;
   }, [isSandboxMode]);
 
   const overallImprovement =
@@ -646,6 +657,29 @@ export default function WorldGamePage() {
     <div className={`bg-background text-foreground overflow-x-hidden${isSolarpunk ? " solarpunk-mode" : ""}${isKhmer === 'hi' ? " lang-hi" : ""}`}>
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
+
+      {/* ── Dymaxion Grid Transition Animation ── */}
+      <DymaxionTransition
+        active={transitionActive}
+        onComplete={() => setTransitionActive(false)}
+      />
+
+      {/* ── Post-Scarcity subtle triangular background texture ── */}
+      {isSandboxMode && !transitionActive && (
+        <div
+          aria-hidden
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: "none",
+            opacity: 0.032,
+            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='92'%3E%3Cpolygon points='40,4 76,62 4,62' fill='none' stroke='%23FFB800' stroke-width='1'/%3E%3Cpolygon points='40,88 4,30 76,30' fill='none' stroke='%23A855F7' stroke-width='1'/%3E%3C/svg%3E")`,
+            backgroundRepeat: "repeat",
+            backgroundSize: "80px 92px",
+          }}
+        />
+      )}
 
       {/* 2045 Singularity Modal */}
       {showSingularityModal && (
