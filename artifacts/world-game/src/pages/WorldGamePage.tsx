@@ -4,7 +4,7 @@ import { LanguageContext } from "@/context/LanguageContext";
 import buckyPortrait from "@/assets/buckminster-fuller.webp";
 import MenuOverlay from "@/components/MenuOverlay";
 import { AnimatePresence, motion } from "framer-motion";
-import { GitBranch, Waves, FlaskConical, Microscope, MapPin, Globe } from "lucide-react";
+import { GitBranch, Waves, FlaskConical, Microscope, MapPin, Globe, Users } from "lucide-react";
 import HUDHeader from "@/components/HUDHeader";
 import MekongDeepDive from "@/components/MekongDeepDive";
 import WorldMap, { type OverlayType, type RipplePoint } from "@/components/WorldMap";
@@ -23,6 +23,11 @@ import VitalGaugesRow from "@/components/VitalGaugesRow";
 import DebateModal from "@/components/DebateModal";
 import GameOverModal, { type GameResult, WIN_THRESHOLD } from "@/components/GameOverModal";
 import SingularityModal from "@/components/SingularityModal";
+import ClassroomHostPanel from "@/components/ClassroomHostPanel";
+import ClassroomStudentView from "@/components/ClassroomStudentView";
+import ClassroomJoinModal from "@/components/ClassroomJoinModal";
+import { createSession } from "@/services/classroomApi";
+import type { ClassroomAllocation } from "@/services/classroomApi";
 import {
   computePoliticalCohesion,
   checkSingularityTrigger,
@@ -98,6 +103,21 @@ export default function WorldGamePage() {
   const [pendingDiscovery, setPendingDiscovery] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const intervalRef = useRef<number | undefined>(undefined);
+
+  // Classroom Mode state
+  const [classroomMode, setClassroomMode] = useState<'none' | 'host' | 'student'>('none');
+  const [classroomSessionId, setClassroomSessionId] = useState<string>('');
+  const [classroomHostToken, setClassroomHostToken] = useState<string>('');
+  const [classroomStudentId] = useState<string>(() => {
+    if (typeof window === 'undefined') return crypto.randomUUID();
+    const stored = sessionStorage.getItem('wg_student_id');
+    if (stored) return stored;
+    const id = crypto.randomUUID();
+    sessionStorage.setItem('wg_student_id', id);
+    return id;
+  });
+  const [showJoinModal, setShowJoinModal] = useState(false);
+  const [joinModalInitialCode, setJoinModalInitialCode] = useState('');
 
   // Live climate data (NASA POWER + OpenWeatherMap)
   const climate = useClimateData();
@@ -282,6 +302,53 @@ export default function WorldGamePage() {
   }, [pendingDiscovery, currentYear]);
 
   const cancelDiscovery = useCallback(() => setPendingDiscovery(null), []);
+
+  // Classroom: check URL ?session= param on mount → auto-open join modal
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const sessionCode = params.get('session');
+      if (sessionCode) {
+        setJoinModalInitialCode(sessionCode.toUpperCase());
+        setShowJoinModal(true);
+      }
+    } catch {}
+  }, []);
+
+  // Classroom: host creates session
+  const handleHostClassroom = useCallback(async () => {
+    try {
+      const result = await createSession();
+      setClassroomSessionId(result.sessionId);
+      setClassroomHostToken(result.hostToken);
+      setClassroomMode('host');
+    } catch (err) {
+      console.error('Failed to create classroom session', err);
+    }
+  }, []);
+
+  // Classroom: student joins a session
+  const handleJoinClassroom = useCallback((sessionId: string) => {
+    setClassroomSessionId(sessionId);
+    setClassroomMode('student');
+    setShowJoinModal(false);
+  }, []);
+
+  // Classroom: result applied (allocation from collective vote)
+  const handleClassroomResult = useCallback((result: ClassroomAllocation) => {
+    setAllocation({
+      renewableEnergy: Math.round(result.renewableEnergy),
+      foodDistribution: Math.round(result.foodDistribution),
+      waterInfrastructure: Math.round(result.waterInfrastructure),
+      education: Math.round(result.education),
+      healthcare: Math.round(result.healthcare),
+      militaryDisarmament: Math.round(result.militaryDisarmament),
+      researchAndDev: Math.round(result.researchAndDev),
+    });
+    setClassroomMode('none');
+    setClassroomSessionId('');
+    setClassroomHostToken('');
+  }, []);
 
   const handleInvest = useCallback((definitionId: string) => {
     setActiveInvestments((prev) => {
@@ -733,6 +800,21 @@ export default function WorldGamePage() {
           )}
         </button>
 
+        {/* Join Classroom Session button */}
+        <button
+          onClick={() => { setJoinModalInitialCode(''); setShowJoinModal(true); }}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200"
+          style={{
+            background: classroomMode === 'student' ? "hsl(38, 70%, 50%, 0.14)" : "hsl(220, 20%, 10%)",
+            border: `1px solid ${classroomMode === 'student' ? "hsl(38, 70%, 45%, 0.55)" : "hsl(185, 40%, 18%)"}`,
+          }}
+        >
+          <Users size={11} style={{ color: classroomMode === 'student' ? "hsl(38, 90%, 65%)" : "hsl(185, 40%, 50%)" }} />
+          <span className="hud-text text-[0.65rem]" style={{ color: classroomMode === 'student' ? "hsl(38, 90%, 70%)" : "hsl(185, 40%, 55%)" }}>
+            {classroomMode === 'student' ? ui("session_code", isKhmer) : (ui("join_session", isKhmer) || "JOIN SESSION")}
+          </span>
+        </button>
+
         {/* Language globe dropdown */}
         <div className="ml-auto relative pl-3" style={{ borderLeft: "1px solid hsl(220,15%,14%)" }}>
           {/* Globe trigger button */}
@@ -963,6 +1045,19 @@ export default function WorldGamePage() {
               language={isKhmer}
               workshopMode={workshopMode}
             />
+
+            {/* Classroom Host Panel — shown when teacher is hosting a session */}
+            {classroomMode === 'host' && classroomSessionId && classroomHostToken && (
+              <div className="mt-6 pt-6" style={{ borderTop: "1px solid hsl(220,20%,12%)" }}>
+                <ClassroomHostPanel
+                  sessionId={classroomSessionId}
+                  hostToken={classroomHostToken}
+                  lang={isKhmer}
+                  onExecute={handleClassroomResult}
+                  onEnd={() => { setClassroomMode('none'); setClassroomSessionId(''); setClassroomHostToken(''); }}
+                />
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -1103,6 +1198,26 @@ export default function WorldGamePage() {
         </div>{/* end px-8 wrapper */}
       </section>
 
+      {/* Classroom Student View — fixed overlay when student is in session */}
+      {classroomMode === 'student' && classroomSessionId && (
+        <ClassroomStudentView
+          sessionId={classroomSessionId}
+          studentId={classroomStudentId}
+          lang={isKhmer}
+          onResult={handleClassroomResult}
+          onLeave={() => { setClassroomMode('none'); setClassroomSessionId(''); }}
+        />
+      )}
+
+      {/* Classroom Join Modal */}
+      <ClassroomJoinModal
+        open={showJoinModal}
+        lang={isKhmer}
+        initialCode={joinModalInitialCode}
+        onJoin={handleJoinClassroom}
+        onClose={() => setShowJoinModal(false)}
+      />
+
       {/* Debate Modal — intercepts DISCOVER NOW */}
       {pendingDiscovery && (
         <DebateModal
@@ -1130,6 +1245,7 @@ export default function WorldGamePage() {
             document.getElementById("section-analysis")?.scrollIntoView({ behavior: "smooth", block: "start" });
           }, 80);
         }}
+        onHostClassroom={handleHostClassroom}
         vitals={singularityBoostedVitals}
         finalYear={currentYear}
         discoveredRevolutions={discoveredRevolutions}

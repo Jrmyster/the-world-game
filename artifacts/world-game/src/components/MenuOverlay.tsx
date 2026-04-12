@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Globe, FlaskConical, FileText } from "lucide-react";
+import { X, Globe, FlaskConical, FileText, Users } from "lucide-react";
 import buckyPortrait from "@/assets/buckminster-fuller.webp";
 import { useTrans } from "@/context/LanguageContext";
 import type { VitalSigns } from "@/data/worldGameData";
@@ -15,6 +15,7 @@ interface MenuOverlayProps {
   onClose: () => void;
   onGoResearchLab: () => void;
   onGoMap: () => void;
+  onHostClassroom?: () => void;
   language?: Lang;
   onLanguageChange?: (l: Lang) => void;
   workshopMode?: boolean;
@@ -70,7 +71,7 @@ const DATA_SOURCES = [
 ];
 
 export default function MenuOverlay({
-  open, onClose, onGoResearchLab, onGoMap,
+  open, onClose, onGoResearchLab, onGoMap, onHostClassroom,
   language = 'en', onLanguageChange,
   workshopMode = false, onWorkshopModeChange,
   vitals, finalYear = 2026, discoveredRevolutions = [], gameResult = null,
@@ -649,6 +650,41 @@ export default function MenuOverlay({
                   <FlaskConical size={13} />
                   RESEARCH LAB / ស្រាវជ្រាវ
                 </button>
+
+                {onHostClassroom && (
+                  <button
+                    onClick={() => { onHostClassroom(); onClose(); }}
+                    style={{
+                      flex: 1,
+                      minWidth: 140,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 7,
+                      padding: "10px 16px",
+                      background: "hsl(38, 70%, 50%, 0.1)",
+                      border: "1px solid hsl(38, 70%, 35%, 0.6)",
+                      borderRadius: 8,
+                      color: "hsl(38, 90%, 65%)",
+                      cursor: "pointer",
+                      fontFamily: "monospace",
+                      fontSize: "0.65rem",
+                      letterSpacing: "0.1em",
+                      transition: "all 0.15s",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLButtonElement).style.background = "hsl(38, 70%, 50%, 0.18)";
+                      (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(38, 80%, 45%)";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLButtonElement).style.background = "hsl(38, 70%, 50%, 0.1)";
+                      (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(38, 70%, 35%, 0.6)";
+                    }}
+                  >
+                    <Users size={13} />
+                    {t("host_classroom") || "HOST CLASSROOM"}
+                  </button>
+                )}
 
                 <button
                   onClick={onClose}

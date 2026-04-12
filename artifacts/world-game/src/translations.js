@@ -378,6 +378,26 @@ export const uiStrings = {
     es: "VISITAR PROYECTO",
     hi: "प्रोजेक्ट देखें",
   },
+
+  /* ── Classroom Mode ───────────────────────────────────────────────────── */
+  classroom_mode:          { en: "CLASSROOM MODE",              km: "របៀបថ្នាក់រៀន",               fr: "MODE CLASSE",                    de: "KLASSENZIMMER-MODUS",           zh: "课堂模式",         es: "MODO AULA",                     hi: "कक्षा मोड" },
+  host_classroom:          { en: "HOST CLASSROOM",              km: "ផ្ទះបណ្ដុះបណ្ដាល",            fr: "HÉBERGER UNE CLASSE",             de: "KLASSE HOSTEN",                 zh: "主持课堂",         es: "INICIAR AULA",                  hi: "कक्षा होस्ट करें" },
+  join_session:            { en: "JOIN SESSION",                km: "ចូលរួមសម័យប្រជុំ",           fr: "REJOINDRE LA SESSION",            de: "SITZUNG BEITRETEN",             zh: "加入会话",         es: "UNIRSE A SESIÓN",               hi: "सत्र में जुड़ें" },
+  session_code:            { en: "SESSION CODE",                km: "កូដសម័យប្រជុំ",               fr: "CODE DE SESSION",                 de: "SITZUNGSCODE",                  zh: "会话代码",         es: "CÓDIGO DE SESIÓN",              hi: "सत्र कोड" },
+  join_at:                 { en: "JOIN AT",                     km: "ចូលរួមតាម",                  fr: "REJOINDRE SUR",                   de: "BEITRETEN AUF",                 zh: "加入链接",         es: "UNIRSE EN",                     hi: "यहाँ जुड़ें" },
+  students_voted:          { en: "STUDENTS VOTED",              km: "សិស្សបានបោះឆ្នោត",            fr: "ÉLÈVES ONT VOTÉ",                 de: "SCHÜLER ABGESTIMMT",            zh: "学生已投票",       es: "ALUMNOS VOTARON",               hi: "छात्रों ने मतदान किया" },
+  execute_collective_will: { en: "EXECUTE COLLECTIVE WILL",     km: "អនុវត្តឆន្ទៈរួម",            fr: "EXÉCUTER LA VOLONTÉ COLLECTIVE",  de: "KOLLEKTIVEN WILLEN AUSFÜHREN",  zh: "执行集体意志",     es: "EJECUTAR VOLUNTAD COLECTIVA",   hi: "सामूहिक इच्छा लागू करें" },
+  enter_session_id:        { en: "ENTER SESSION CODE",          km: "បញ្ចូលលេខកូដ",                fr: "ENTREZ LE CODE DE SESSION",       de: "SITZUNGSCODE EINGEBEN",         zh: "输入会话代码",     es: "INGRESE CÓDIGO DE SESIÓN",      hi: "सत्र कोड दर्ज करें" },
+  waiting_for_teacher:     { en: "WAITING FOR TEACHER…",        km: "រង់ចាំគ្រូ…",                 fr: "EN ATTENTE DU PROFESSEUR…",       de: "WARTEN AUF DEN LEHRER…",        zh: "等待老师…",         es: "ESPERANDO AL PROFESOR…",        hi: "शिक्षक की प्रतीक्षा में…" },
+  submit_vote:             { en: "SUBMIT YOUR ALLOCATION",      km: "ដាក់ស្នើការបែងចែករបស់អ្នក",  fr: "SOUMETTRE VOTRE ALLOCATION",      de: "ZUWEISUNG EINREICHEN",          zh: "提交分配方案",     es: "ENVIAR SU ASIGNACIÓN",          hi: "अपना आवंटन जमा करें" },
+  vote_submitted:          { en: "ALLOCATION SUBMITTED",        km: "ការបែងចែកត្រូវបានដាក់ស្នើ",  fr: "ALLOCATION SOUMISE",              de: "ZUWEISUNG EINGEREICHT",         zh: "分配方案已提交",   es: "ASIGNACIÓN ENVIADA",            hi: "आवंटन जमा हो गया" },
+  collective_will_applied: { en: "COLLECTIVE WILL APPLIED",     km: "ឆន្ទៈរួមត្រូវបានអនុវត្ត",    fr: "VOLONTÉ COLLECTIVE APPLIQUÉE",    de: "KOLLEKTIVER WILLE ANGEWENDET",  zh: "集体意志已应用",   es: "VOLUNTAD COLECTIVA APLICADA",   hi: "सामूहिक इच्छा लागू हुई" },
+  session_not_found:       { en: "SESSION NOT FOUND",           km: "រកមិនឃើញសម័យប្រជុំ",         fr: "SESSION INTROUVABLE",             de: "SITZUNG NICHT GEFUNDEN",        zh: "未找到会话",       es: "SESIÓN NO ENCONTRADA",          hi: "सत्र नहीं मिला" },
+  end_session:             { en: "END SESSION",                 km: "បញ្ចប់សម័យប្រជុំ",            fr: "TERMINER LA SESSION",             de: "SITZUNG BEENDEN",               zh: "结束会话",         es: "FINALIZAR SESIÓN",              hi: "सत्र समाप्त करें" },
+  awaiting_votes:          { en: "AWAITING STUDENT VOTES",      km: "រង់ចាំការបោះឆ្នោតរបស់សិស្ស",  fr: "EN ATTENTE DES VOTES D'ÉLÈVES",   de: "WARTEN AUF SCHÜLERSTIMMEN",     zh: "等待学生投票",     es: "ESPERANDO VOTOS DE ALUMNOS",    hi: "छात्रों के मतों की प्रतीक्षा" },
+  your_proposed_world:     { en: "YOUR PROPOSED WORLD",         km: "ពិភពលោករបស់អ្នក",             fr: "VOTRE MONDE PROPOSÉ",             de: "IHRE VORGESCHLAGENE WELT",      zh: "你提议的世界",     es: "TU MUNDO PROPUESTO",            hi: "आपकी प्रस्तावित दुनिया" },
+  join_world_game:         { en: "JOIN WORLD GAME SESSION",     km: "ចូលរួម World Game",           fr: "REJOINDRE WORLD GAME",            de: "WORLD GAME BEITRETEN",          zh: "加入世界游戏",     es: "UNIRSE AL JUEGO MUNDIAL",       hi: "वर्ल्ड गेम में शामिल हों" },
+  leave_session:           { en: "LEAVE SESSION",               km: "ចាកចេញពីសម័យប្រជុំ",          fr: "QUITTER LA SESSION",              de: "SITZUNG VERLASSEN",             zh: "离开会话",         es: "SALIR DE LA SESIÓN",            hi: "सत्र छोड़ें" },
 };
 
 /**
