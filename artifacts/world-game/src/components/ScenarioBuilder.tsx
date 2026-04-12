@@ -1,8 +1,10 @@
 import { useState } from "react";
 import {
   X, Zap, Sun, Shield, Wheat, Wifi, Droplets, Heart,
-  Plus, Trash2, ChevronDown, BookOpen, AlertTriangle
+  Plus, Trash2, ChevronDown, BookOpen, AlertTriangle,
+  Navigation, MapPin, WifiOff,
 } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   PRESET_SCENARIOS,
   type ScenarioDefinition,
@@ -11,7 +13,9 @@ import {
 } from "@/data/scenarios";
 import type { VitalSigns } from "@/data/worldGameData";
 import { useLanguage } from "@/context/LanguageContext";
-import { vitalLabel } from "@/translations";
+import { ui, vitalLabel } from "@/translations";
+import { useGeoScan } from "@/hooks/useGeoScan";
+import type { ScenarioAnchor } from "@/data/scenarioAnchors";
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; style?: React.CSSProperties }>> = {
   Zap, Sun, Shield, Wheat, Wifi, Droplets, Heart, BookOpen,
@@ -107,27 +111,63 @@ function PresetCard({
   isActive,
   onToggle,
   currentYear,
+  isSuggested = false,
+  regionLabel = "",
 }: {
   scenario: ScenarioDefinition;
   isActive: boolean;
   onToggle: () => void;
   currentYear: number;
+  isSuggested?: boolean;
+  regionLabel?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const lang = useLanguage();
   const Icon = ICON_MAP[scenario.icon] || Zap;
   const color = scenario.color;
   const catColor = CATEGORY_COLORS[scenario.category] || color;
+
+  // Suggested card gets an amber glow border that overrides the default
+  const borderColor = isSuggested
+    ? "hsl(38, 90%, 50%)"
+    : isActive
+    ? color.replace(")", ", 0.5)").replace("hsl(", "hsla(")
+    : "hsl(185, 40%, 14%)";
+
+  const bgColor = isSuggested
+    ? "hsl(38, 60%, 6%)"
+    : isActive
+    ? color.replace(")", ", 0.06)").replace("hsl(", "hsla(")
+    : "hsl(220, 20%, 9%)";
 
   return (
     <div
       className="rounded-lg overflow-hidden transition-all duration-200"
       style={{
-        border: `1px solid ${isActive ? color.replace(")", ", 0.5)").replace("hsl(", "hsla(") : "hsl(185, 40%, 14%)"}`,
-        background: isActive
-          ? color.replace(")", ", 0.06)").replace("hsl(", "hsla(")
-          : "hsl(220, 20%, 9%)",
+        border: `1px solid ${borderColor}`,
+        background: bgColor,
+        boxShadow: isSuggested
+          ? "0 0 18px hsl(38, 90%, 45% / 0.22), 0 0 6px hsl(38, 90%, 50% / 0.14)"
+          : undefined,
       }}
     >
+      {/* "YOUR REGION" suggestion tag */}
+      {isSuggested && (
+        <div
+          className="flex items-center gap-1.5 px-3 py-1.5 border-b"
+          style={{ background: "hsl(38, 60%, 8%)", borderColor: "hsl(38, 60%, 18%)" }}
+        >
+          <MapPin size={9} style={{ color: "hsl(38, 90%, 60%)", flexShrink: 0 }} />
+          <span className="hud-text text-[0.56rem] font-bold tracking-widest" style={{ color: "hsl(38, 90%, 65%)" }}>
+            {ui("your_region", lang)}
+          </span>
+          {regionLabel && (
+            <span className="hud-text text-[0.52rem]" style={{ color: "hsl(38, 50%, 48%)" }}>
+              — {regionLabel}
+            </span>
+          )}
+        </div>
+      )}
       <div className="p-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2 flex-1 min-w-0">
@@ -394,6 +434,20 @@ function CustomBreakthroughEditor({
   );
 }
 
+// ── Helper: get anchor region label in the current language ──────────────────
+function anchorRegionLabel(anchor: ScenarioAnchor, lang: string): string {
+  const map: Record<string, keyof ScenarioAnchor> = {
+    km: "regionNameKm",
+    fr: "regionNameFr",
+    de: "regionNameDe",
+    zh: "regionNameZh",
+    es: "regionNameEs",
+    hi: "regionNameHi",
+  };
+  const key = map[lang];
+  return key ? (anchor[key] as string) || anchor.regionName : anchor.regionName;
+}
+
 export default function ScenarioBuilder({
   activeScenarios,
   onToggleScenario,
@@ -405,7 +459,10 @@ export default function ScenarioBuilder({
 }: ScenarioBuilderProps) {
   const [tab, setTab] = useState<Tab>("presets");
   const [currentYear] = useState(2026);
+  const lang = useLanguage();
   const activeIds = new Set(activeScenarios.map((s) => s.definition.id));
+  const { status: geoStatus, match: geoMatch, scan: geoScan, reset: geoReset } = useGeoScan();
+  const suggestedScenarioId = geoStatus === "found" && geoMatch ? geoMatch.anchor.scenarioId : null;
   const maxActive = 3;
 
   return (
@@ -505,6 +562,174 @@ export default function ScenarioBuilder({
         <div className="flex-1 overflow-y-auto scrollbar-thin scroll-ios p-5 space-y-4">
           {tab === "presets" && (
             <>
+              {/* ── Geolocation scan banner ── */}
+              <AnimatePresence mode="wait">
+                {geoStatus === "idle" && (
+                  <motion.div
+                    key="geo-idle"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5"
+                    style={{
+                      background: "hsl(220, 22%, 8%)",
+                      border: "1px dashed hsl(185, 40%, 20%)",
+                    }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Navigation size={11} style={{ color: "hsl(185, 70%, 55%)", flexShrink: 0 }} />
+                      <div>
+                        <p className="hud-text text-[0.6rem]" style={{ color: "hsl(185, 70%, 65%)" }}>
+                          {ui("scan_local_vitals", lang)}
+                        </p>
+                        <p className="hud-text text-[0.54rem]" style={{ color: "hsl(185, 30%, 40%)" }}>
+                          {ui("geo_privacy_note", lang)}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={geoScan}
+                      className="hud-text text-[0.62rem] px-3 py-1.5 rounded shrink-0"
+                      style={{
+                        background: "hsl(185, 90%, 50%, 0.1)",
+                        border: "1px solid hsl(185, 90%, 50%, 0.35)",
+                        color: "hsl(185, 90%, 65%)",
+                      }}
+                    >
+                      {ui("scan_local_vitals", lang)}
+                    </button>
+                  </motion.div>
+                )}
+
+                {geoStatus === "scanning" && (
+                  <motion.div
+                    key="geo-scanning"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5"
+                    style={{
+                      background: "hsl(185, 60%, 6%)",
+                      border: "1px solid hsl(185, 60%, 20%)",
+                    }}
+                  >
+                    <div
+                      className="w-2.5 h-2.5 rounded-full shrink-0 animate-pulse"
+                      style={{ background: "hsl(185, 90%, 55%)" }}
+                    />
+                    <span className="hud-text text-[0.6rem]" style={{ color: "hsl(185, 70%, 60%)" }}>
+                      {ui("scanning_location", lang)}
+                    </span>
+                  </motion.div>
+                )}
+
+                {geoStatus === "found" && geoMatch && (
+                  <motion.div
+                    key="geo-found"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.25 }}
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5"
+                    style={{
+                      background: "hsl(38, 60%, 6%)",
+                      border: "1px solid hsl(38, 60%, 22%)",
+                    }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <MapPin size={11} style={{ color: "hsl(38, 90%, 60%)", flexShrink: 0 }} />
+                      <div>
+                        <p className="hud-text text-[0.62rem] font-bold" style={{ color: "hsl(38, 90%, 68%)" }}>
+                          {ui("suggested_for_region", lang)}
+                        </p>
+                        <p className="hud-text text-[0.54rem]" style={{ color: "hsl(38, 50%, 48%)" }}>
+                          {anchorRegionLabel(geoMatch.anchor, lang)}
+                          {" · "}
+                          {Math.round(geoMatch.distanceKm).toLocaleString()}{" "}
+                          {ui("km_away", lang)}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={geoReset}
+                      className="hud-text text-[0.56rem] px-2 py-1 rounded"
+                      style={{
+                        color: "hsl(38, 40%, 50%)",
+                        border: "1px solid hsl(38, 40%, 22%)",
+                      }}
+                    >
+                      ✕
+                    </button>
+                  </motion.div>
+                )}
+
+                {geoStatus === "no_match" && (
+                  <motion.div
+                    key="geo-nomatch"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5"
+                    style={{
+                      background: "hsl(270, 30%, 7%)",
+                      border: "1px solid hsl(270, 30%, 22%)",
+                    }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Wifi size={11} style={{ color: "hsl(270, 70%, 65%)", flexShrink: 0 }} />
+                      <p className="hud-text text-[0.6rem]" style={{ color: "hsl(270, 60%, 65%)" }}>
+                        {ui("no_regional_match", lang)}
+                      </p>
+                    </div>
+                    <button
+                      onClick={geoReset}
+                      className="hud-text text-[0.56rem] px-2 py-1 rounded"
+                      style={{
+                        color: "hsl(270, 40%, 55%)",
+                        border: "1px solid hsl(270, 30%, 22%)",
+                      }}
+                    >
+                      ✕
+                    </button>
+                  </motion.div>
+                )}
+
+                {(geoStatus === "denied" || geoStatus === "error") && (
+                  <motion.div
+                    key="geo-denied"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5"
+                    style={{
+                      background: "hsl(0, 30%, 7%)",
+                      border: "1px solid hsl(0, 40%, 20%)",
+                    }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <WifiOff size={11} style={{ color: "hsl(0, 70%, 60%)", flexShrink: 0 }} />
+                      <p className="hud-text text-[0.6rem]" style={{ color: "hsl(0, 60%, 60%)" }}>
+                        {ui(geoStatus === "denied" ? "location_denied" : "location_error", lang)}
+                      </p>
+                    </div>
+                    <button
+                      onClick={geoReset}
+                      className="hud-text text-[0.56rem] px-2 py-1 rounded"
+                      style={{
+                        color: "hsl(0, 40%, 50%)",
+                        border: "1px solid hsl(0, 40%, 20%)",
+                      }}
+                    >
+                      ✕
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               {activeIds.size >= maxActive && (
                 <div
                   className="flex items-center gap-2 p-2.5 rounded"
@@ -517,21 +742,29 @@ export default function ScenarioBuilder({
                 </div>
               )}
               <div className="space-y-3">
-                {PRESET_SCENARIOS.map((scenario) => (
-                  <PresetCard
-                    key={scenario.id}
-                    scenario={scenario}
-                    isActive={activeIds.has(scenario.id)}
-                    onToggle={() => {
-                      if (activeIds.has(scenario.id)) {
-                        onRemoveScenario(scenario.id);
-                      } else if (activeIds.size < maxActive) {
-                        onAddScenario(scenario);
-                      }
-                    }}
-                    currentYear={currentYear}
-                  />
-                ))}
+                {PRESET_SCENARIOS.map((scenario) => {
+                  const isSuggested = scenario.id === suggestedScenarioId;
+                  const regionLabel = isSuggested && geoMatch
+                    ? anchorRegionLabel(geoMatch.anchor, lang)
+                    : "";
+                  return (
+                    <PresetCard
+                      key={scenario.id}
+                      scenario={scenario}
+                      isActive={activeIds.has(scenario.id)}
+                      onToggle={() => {
+                        if (activeIds.has(scenario.id)) {
+                          onRemoveScenario(scenario.id);
+                        } else if (activeIds.size < maxActive) {
+                          onAddScenario(scenario);
+                        }
+                      }}
+                      currentYear={currentYear}
+                      isSuggested={isSuggested}
+                      regionLabel={regionLabel}
+                    />
+                  );
+                })}
               </div>
             </>
           )}
