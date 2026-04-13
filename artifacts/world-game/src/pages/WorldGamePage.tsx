@@ -23,6 +23,8 @@ import VitalGaugesRow from "@/components/VitalGaugesRow";
 import { TickerBar } from "@/components/TickerBar";
 import DebateModal from "@/components/DebateModal";
 import GameOverModal, { type GameResult, WIN_THRESHOLD } from "@/components/GameOverModal";
+import AchievementModal from "@/components/AchievementModal";
+import { MILESTONES, type Milestone } from "@/data/milestones";
 import SingularityModal from "@/components/SingularityModal";
 import ClassroomHostPanel from "@/components/ClassroomHostPanel";
 import ClassroomStudentView from "@/components/ClassroomStudentView";
@@ -140,6 +142,10 @@ export default function WorldGamePage() {
   });
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [joinModalInitialCode, setJoinModalInitialCode] = useState('');
+
+  // Achievement milestone state
+  const [achievedMilestones, setAchievedMilestones] = useState<Set<string>>(new Set());
+  const [activeMilestone, setActiveMilestone] = useState<Milestone | null>(null);
 
   // Live climate data (NASA POWER + OpenWeatherMap)
   const climate = useClimateData();
@@ -495,6 +501,21 @@ export default function WorldGamePage() {
     setGameResult(allPassed ? "victory" : "defeat");
   }, [workshopMode]);
 
+  // ── Milestone detection ────────────────────────────────────────────────────
+  useEffect(() => {
+    if (currentYear <= 2026) return;
+    if (gameResult !== null) return;
+    const avg = Object.values(finalVitals).reduce((s, v) => s + v, 0) / Object.keys(finalVitals).length;
+    for (const milestone of MILESTONES) {
+      if (!achievedMilestones.has(milestone.id) && milestone.condition(finalVitals, avg)) {
+        setAchievedMilestones((prev) => new Set([...prev, milestone.id]));
+        setActiveMilestone(milestone);
+        setIsPlaying(false);
+        break;
+      }
+    }
+  }, [finalVitals, currentYear, gameResult]);
+
   // Sync language to <html data-lang="…"> so CSS legibility rules fire
   useEffect(() => {
     document.documentElement.setAttribute("data-lang", isKhmer);
@@ -713,6 +734,15 @@ export default function WorldGamePage() {
         discoveredRevolutions={discoveredRevolutions}
         finalYear={currentYear}
         onReset={handleReset}
+      />
+
+      {/* Achievement / Certificate Modal */}
+      <AchievementModal
+        milestone={activeMilestone}
+        vitals={finalVitals}
+        currentYear={currentYear}
+        lang={isKhmer}
+        onClose={() => setActiveMilestone(null)}
       />
 
       {/* Modals */}

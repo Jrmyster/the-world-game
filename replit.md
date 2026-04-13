@@ -95,6 +95,14 @@ A modern replica of Buckminster Fuller's "World Game" — a mission-control-styl
   - `src/hooks/useGeoScan.ts`: privacy-first hook (coords never transmitted); 5 status states
   - `ScenarioBuilder.tsx`: animated geo scan banner; YOUR REGION badge with amber glow on matched scenario cards
 
+**Achievement Milestone System (new):**
+- `src/data/milestones.ts`: 7 `Milestone` objects (`id`, `hue`, `titleKey`, `descKey`, `condition(vitals, avg)`), ordered easy→hard: `earth_observer` (avg≥50%), `design_scientist` (3+ vitals≥70%), `systems_thinker` (avg≥70%), `planetary_guardian` (all vitals≥60%), `breakthrough_architect` (any vital≥90%), `world_game_operative` (avg≥85%), `master_of_cooperation` (all vitals≥80%)
+- `src/utils/generateCertificatePDF.ts`: variant of `generatePDF` — scale 3×, `backgroundColor: null` (respects element's own CSS background)
+- `src/components/CertificateTemplate.tsx`: off-screen (fixed left -2200px) 920px dark HUD-style certificate captured by html2canvas; double gold border, amber title heading, player name in large cyan, achievement title/desc, 6 vitals mini bars, Fuller quote, hexagonal seal, signature block; id=`"certificate-of-cooperation"`
+- `src/components/AchievementModal.tsx`: triggers on milestone, pauses simulation, hue-based color theming, particle canvas animation, player name input, "Download Certificate" (→ `generateCertificatePDF`) + "Continue Mission" buttons; renders off-screen `<CertificateTemplate>` while open
+- `WorldGamePage.tsx`: `achievedMilestones` (Set<string>) + `activeMilestone` state; `useEffect` over `[finalVitals, currentYear, gameResult]` — skips year 2026, skips if game over, iterates MILESTONES and triggers first unmet; pauses simulation when triggered; `<AchievementModal>` rendered alongside `<GameOverModal>`
+- All 7 milestone titles + descriptions + 11 certificate/modal keys added to `uiStrings` in `translations.js` in all 7 languages
+
 **Multilingual i18n System (EN/KM/FR/DE/ZH/ES/HI):**
 - `src/translations.js`: Single source of truth — 260+ key dictionary (`uiStrings`); `ui(key, lang)` helper with EN fallback; `vitalLabel(vital, lang)` shortcut for the 6 vital-sign labels; 7 full language translations
 - `src/context/LanguageContext.tsx`: React Context (`LanguageContext`) provides `Lang` ('en'|'km'|'fr'|'de'|'zh'|'es'|'hi'); `useLanguage()` returns current lang; `useTrans()` returns `t(key)` helper bound to lang
