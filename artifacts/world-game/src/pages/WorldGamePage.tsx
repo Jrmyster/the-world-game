@@ -696,6 +696,79 @@ export default function WorldGamePage() {
   return (
     <LanguageContext.Provider value={isKhmer}>
     <div className={`bg-background text-foreground overflow-x-hidden${isSolarpunk ? " solarpunk-mode" : ""}${isKhmer === 'hi' ? " lang-hi" : ""}`}>
+      {/* ── Ko-fi Announcement Bar ── */}
+      <div
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 55,
+          background: "linear-gradient(90deg, hsl(38,85%,48%) 0%, hsl(43,90%,55%) 50%, hsl(38,85%,48%) 100%)",
+          borderBottom: "1px solid hsl(38,70%,38%)",
+          boxShadow: "0 2px 12px hsl(38,85%,45%,0.35)",
+          padding: "7px 16px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "10px",
+          flexWrap: "wrap",
+          textAlign: "center",
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "monospace",
+            fontWeight: 700,
+            fontSize: "clamp(0.65rem, 2.4vw, 0.8rem)",
+            color: "hsl(220,30%,10%)",
+            letterSpacing: "0.04em",
+            lineHeight: 1.4,
+          }}
+        >
+          {isKhmer === 'km'
+            ? "គាំទ្រគម្រោងហ្គេមពិភពលោកតាមរយៈ Ko-fi!"
+            : "Support the World Game project on Ko-fi!"}
+          {isKhmer === 'km' && (
+            <span style={{ marginLeft: 6, color: "hsl(220,25%,20%)", fontWeight: 400, fontSize: "0.65rem" }}>
+              (Support the World Game on Ko-fi!)
+            </span>
+          )}
+        </span>
+        <a
+          href="https://ko-fi.com/jrmyster"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "5px",
+            background: "hsl(220,30%,8%)",
+            color: "hsl(38,90%,65%)",
+            border: "1.5px solid hsl(38,70%,38%)",
+            borderRadius: "5px",
+            padding: "3px 11px",
+            fontFamily: "monospace",
+            fontWeight: 800,
+            fontSize: "clamp(0.62rem, 2.2vw, 0.75rem)",
+            letterSpacing: "0.06em",
+            textDecoration: "none",
+            whiteSpace: "nowrap",
+            boxShadow: "0 1px 6px hsl(38,85%,40%,0.3)",
+            transition: "background 0.18s, color 0.18s",
+          }}
+          onMouseEnter={e => {
+            (e.currentTarget as HTMLAnchorElement).style.background = "hsl(220,30%,15%)";
+            (e.currentTarget as HTMLAnchorElement).style.color = "hsl(38,100%,72%)";
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLAnchorElement).style.background = "hsl(220,30%,8%)";
+            (e.currentTarget as HTMLAnchorElement).style.color = "hsl(38,90%,65%)";
+          }}
+        >
+          <span style={{ fontSize: "1em" }}>☕</span>
+          SUPPORT
+        </a>
+      </div>
+
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
 
