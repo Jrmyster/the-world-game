@@ -32,7 +32,7 @@ export const uiStrings = {
   unmet_needs:          { en: "UNMET NEEDS",            km: "តម្រូវការមិនបានបំពេញ",  fr: "BESOINS NON COUVERTS",     de: "UNGEDECKTER BEDARF",      zh: "未满足需求",       es: "NECESIDADES NO CUBIERTAS",  hi: "अपूर्ण आवश्यकताएं" },
 
   /* ── Section Headers ──────────────────────────────────────────────────── */
-  planetary_vital_signs: { en: "PLANETARY VITAL SIGNS", km: "សញ្ញាសំខាន់នៃបរិស្ថាន", fr: "SIGNES VITAUX PLANÉTAIRES", de: "PLANETARE VITALZEICHEN", zh: "星球生命体征",     es: "SIGNOS VITALES PLANETARIOS", hi: "ग्रहीय महत्वपूर्ण संकेत" },
+  planetary_vital_signs: { en: "PLANETARY VITAL SIGNS", km: "សញ្ញាសំខាន់នៃបរិស្ថាន", fr: "SIGNES VITAUX PLANÉTAIRES", de: "PLANETARE VITALZEICHEN", zh: "行星生命体征",     es: "SIGNOS VITALES PLANETARIOS", hi: "ग्रहीय महत्वपूर्ण संकेत" },
 
   /* ── GaugeCard footer ──────────────────────────────────────────────────── */
   critical:   { en: "CRITICAL",   km: "វិបត្តិ",   fr: "CRITIQUE",    de: "KRITISCH",          zh: "危急",   es: "CRÍTICO",    hi: "गंभीर" },

@@ -981,6 +981,8 @@ export default function WorldGamePage() {
           km="សញ្ញាសំខាន់ៗរបស់ភព"
           fr="SIGNES VITAUX PLANÉTAIRES"
           de="PLANETARE VITALZEICHEN"
+          zh="行星生命体征"
+          es="SIGNOS VITALES PLANETARIOS"
           hi="ग्रहीय महत्वपूर्ण संकेत"
         />
         <div className="px-4 sm:px-8">
@@ -999,6 +1001,8 @@ export default function WorldGamePage() {
           km="ការព្យាករណ៍ផែនទី"
           fr="PROJECTION DYMAXION"
           de="DYMAXION-PROJEKTION"
+          zh="戴马克松投影"
+          es="PROYECCIÓN DYMAXION"
           hi="डायमेक्सियन प्रक्षेपण"
           subtitle="DYMAXION PROJECTION — EARTH SYSTEMS MAP"
         />
@@ -1119,6 +1123,8 @@ export default function WorldGamePage() {
           km="ម៉ាស៊ីនបែងចែកធនធាន"
           fr="MOTEUR D'ALLOCATION DES RESSOURCES"
           de="RESSOURCENZUWEISUNGS-ENGINE"
+          zh="资源分配引擎"
+          es="MOTOR DE ASIGNACIÓN DE RECURSOS"
           hi="संसाधन आवंटन इंजन"
         />
         <div className="px-4 sm:px-8">
@@ -1270,6 +1276,8 @@ export default function WorldGamePage() {
           km="ក្រុមប្រឹក្សាផ្តល់យោបល់"
           fr="DÉBAT DU CONSEIL CONSULTATIF"
           de="BERATENDER AUSSCHUSS"
+          zh="顾问委员会辩论"
+          es="DEBATE DEL CONSEJO ASESOR"
           hi="सलाहकार परिषद बहस"
           subtitle="DESIGN SCIENCE ADVISOR"
         />
