@@ -20,6 +20,7 @@ import SynergyPanel from "@/components/SynergyPanel";
 import ResearchLab from "@/components/ResearchLab";
 import AdvisorSidebar from "@/components/AdvisorSidebar";
 import VitalGaugesRow from "@/components/VitalGaugesRow";
+import { TickerBar } from "@/components/TickerBar";
 import DebateModal from "@/components/DebateModal";
 import GameOverModal, { type GameResult, WIN_THRESHOLD } from "@/components/GameOverModal";
 import SingularityModal from "@/components/SingularityModal";
@@ -1399,8 +1400,16 @@ export default function WorldGamePage() {
           WITHOUT ECOLOGICAL OFFENSE OR THE DISADVANTAGE OF ANYONE"
         </p>
       </footer>
-      <div className="h-24" />
+      {/* Spacer keeps footer content above the fixed ticker */}
+      <div className="h-10" />
 
+      <TickerBar
+        lang={isKhmer}
+        globalAverages={climate.globalAverages}
+        regionalClimate={climate.regionalClimate}
+        vitals={finalVitals}
+        currentYear={currentYear}
+      />
     </div>
     </LanguageContext.Provider>
   );

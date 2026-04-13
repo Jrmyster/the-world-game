@@ -66,7 +66,7 @@ export const uiStrings = {
   syn_disarm:   { en: "↑ All sectors, ↑ Biodiversity",           km: "↑ គ្រប់វិស័យ, ↑ ជីវចម្រុះ",      fr: "↑ Tous secteurs, ↑ Biodiversité",  de: "↑ Alle Sektoren, ↑ Biodiversität",   zh: "↑ 所有部门, ↑ 生物多样性",       es: "↑ Todos los sectores, ↑ Biodiversidad",  hi: "↑ सभी क्षेत्र, ↑ जैव विविधता" },
   syn_rd:       { en: "✕ Multiplier on all other investments",    km: "✕ ចំណែកទៅលើការវិនិយោគទាំងអស់",  fr: "✕ Multiplicateur sur tout invest.", de: "✕ Multiplikator auf alle Investitionen", zh: "✕ 所有投资的倍增器",             es: "✕ Multiplicador en todas las inversiones", hi: "✕ सभी निवेशों पर गुणक" },
 
-  /* ── Fuller quote ─────────────────────────────────────────────────────── */
+  /* ── Fuller quotes ─────────────────────────────────────────────────────── */
   fuller_quote: {
     en: '"We are called to be architects of the future, not its victims."',
     km: '"យើងត្រូវបានអំពាវនាវឱ្យក្លាយជាស្ថបតិករនៃអនាគត មិនមែនជាជនរងគ្រោះរបស់វាទេ។"',
@@ -75,6 +75,89 @@ export const uiStrings = {
     zh: '"我们被召唤成为未来的建筑师，而非其受害者。"',
     es: '"Estamos llamados a ser arquitectos del futuro, no sus víctimas."',
     hi: '"हम भविष्य के वास्तुकार बनने के लिए बुलाए गए हैं, इसके शिकार नहीं।"',
+  },
+  fuller_quote_2: {
+    en: '"There is no energy crisis, only a crisis of ignorance."',
+    km: '"គ្មានវិបត្តិថាមពលទេ មានតែវិបត្តិនៃភាពល្ងង់ខ្លៅ។"',
+    fr: '"Il n\'y a pas de crise énergétique, seulement une crise de l\'ignorance."',
+    de: '"Es gibt keine Energiekrise, nur eine Krise der Unwissenheit."',
+    zh: '"没有能源危机，只有无知的危机。"',
+    es: '"No hay crisis energética, solo una crisis de ignorancia."',
+    hi: '"कोई ऊर्जा संकट नहीं है, केवल अज्ञानता का संकट है।"',
+  },
+  fuller_quote_3: {
+    en: '"You never change things by fighting the existing reality. Build a new model that makes the old model obsolete."',
+    km: '"អ្នកមិនអាចផ្លាស់ប្តូរអ្វីៗបានដោយប្រឆាំងនឹងការពិតដែលមានស្រាប់ទេ — សាងសង់គំរូថ្មីដែលធ្វើឱ្យគំរូចាស់ហួសសម័យ។"',
+    fr: '"On ne change jamais les choses en combattant la réalité existante. Construisez un nouveau modèle qui rend l\'ancien obsolète."',
+    de: '"Man verändert Dinge nie, indem man gegen die bestehende Realität kämpft. Baue ein neues Modell, das das alte obsolet macht."',
+    zh: '"你永远无法通过对抗现实来改变事物。构建一个让旧模式过时的新模式。"',
+    es: '"Nunca cambias las cosas luchando contra la realidad existente. Construye un nuevo modelo que haga obsoleto el antiguo."',
+    hi: '"आप मौजूदा वास्तविकता से लड़कर चीजों को नहीं बदलते। एक नया मॉडल बनाएं जो पुराने को अप्रचलित बना दे।"',
+  },
+
+  /* ── Ticker bar facts ──────────────────────────────────────────────────── */
+  ticker_co2: {
+    en:  "Atmospheric CO₂: 426 ppm (2024) — highest in 3 million years",
+    km:  "CO₂ ក្នុងបរិយាកាស: 426 ppm (2024) — ខ្ពស់បំផុតក្នុង ៣ លានឆ្នាំ",
+    fr:  "CO₂ atmosphérique : 426 ppm (2024) — plus élevé depuis 3 millions d'années",
+    de:  "Atmosphärisches CO₂: 426 ppm (2024) — höchster Wert seit 3 Millionen Jahren",
+    zh:  "大气CO₂：426 ppm（2024年）— 300万年来最高水平",
+    es:  "CO₂ atmosférico: 426 ppm (2024) — el más alto en 3 millones de años",
+    hi:  "वायुमंडलीय CO₂: 426 ppm (2024) — 30 लाख वर्षों में सर्वोच्च स्तर",
+  },
+  ticker_solar: {
+    en:  "Sunlight hitting Earth in 1 hour equals the world's total energy demand for an entire year",
+    km:  "ពន្លឺព្រះអាទិត្យដែលធ្លាក់ចូលផែនដីក្នុង ១ ម៉ោង ស្មើនឹងតម្រូវការថាមពលពិភពលោកក្នុង ១ ឆ្នាំ",
+    fr:  "La lumière solaire frappant la Terre en 1 heure équivaut à la demande énergétique mondiale annuelle",
+    de:  "Sonnenenergie, die die Erde in 1 Stunde trifft, deckt den weltweiten Energiebedarf für ein ganzes Jahr",
+    zh:  "1小时内照射到地球的阳光，等于全球全年的总能源需求",
+    es:  "La luz solar que llega a la Tierra en 1 hora equivale a la demanda energética mundial de todo un año",
+    hi:  "1 घंटे में पृथ्वी पर पड़ने वाली धूप पूरे वर्ष की वैश्विक ऊर्जा मांग के बराबर है",
+  },
+  ticker_water: {
+    en:  "2.2 billion people still lack safely managed drinking water — World Health Organization, 2023",
+    km:  "មនុស្ស ២.២ ពាន់លាននាក់នៅខ្វះទឹកផឹកដែលមានសុវត្ថិភាព — អង្គការសុខភាពពិភពលោក ២០២៣",
+    fr:  "2,2 milliards de personnes manquent encore d'eau potable sûre — OMS, 2023",
+    de:  "2,2 Milliarden Menschen fehlt noch sicher verwaltetes Trinkwasser — WHO, 2023",
+    zh:  "仍有22亿人缺乏安全管理的饮用水 — 世界卫生组织，2023年",
+    es:  "2.200 millones de personas aún carecen de agua potable segura — OMS, 2023",
+    hi:  "अभी भी 2.2 अरब लोग सुरक्षित प्रबंधित पेयजल से वंचित हैं — WHO, 2023",
+  },
+  ticker_food: {
+    en:  "Humanity produces enough food for 10 billion people — distribution, not scarcity, is the challenge",
+    km:  "មនុស្សជាតិផ្គត់ផ្គង់អាហារគ្រប់គ្រាន់សម្រាប់ ១០ ពាន់លាននាក់ — ការចែកចាយ មិនមែនការខ្វះខាត ជាបញ្ហា",
+    fr:  "L'humanité produit assez pour 10 milliards — la distribution, pas la rareté, est le défi",
+    de:  "Die Menschheit produziert genug für 10 Milliarden — Verteilung, nicht Knappheit, ist die Herausforderung",
+    zh:  "人类生产的粮食足够100亿人食用 — 挑战在于分配，而非匮乏",
+    es:  "La humanidad produce alimentos suficientes para 10 mil millones — la distribución, no la escasez, es el reto",
+    hi:  "मानवता 10 अरब लोगों के लिए पर्याप्त भोजन उत्पादित करती है — चुनौती वितरण में है, कमी में नहीं",
+  },
+  ticker_mekong: {
+    en:  "The Mekong River sustains 60 million people across 6 nations — climate stress now threatens this lifeline",
+    km:  "ទន្លេមេគង្គចិញ្ចឹមមនុស្ស ៦០ លាននាក់ក្នុង ៦ ប្រទេស — ការប្រែប្រួលអាកាសធាតុកំពុងគំរាមកំហែងមូលដ្ឋានរស់នៅ",
+    fr:  "Le Mékong fait vivre 60 millions de personnes dans 6 nations — le stress climatique menace cette artère vitale",
+    de:  "Der Mekong ernährt 60 Millionen Menschen in 6 Nationen — Klimastress bedroht diese Lebensader",
+    zh:  "湄公河养育着6个国家的6000万人 — 气候压力正在威胁这条生命线",
+    es:  "El Mekong sustenta a 60 millones de personas en 6 naciones — el estrés climático amenaza esta arteria vital",
+    hi:  "मेकांग नदी 6 देशों में 6 करोड़ लोगों को जीवन देती है — जलवायु तनाव इस जीवन रेखा को खतरे में डाल रहा है",
+  },
+  ticker_nasa_temp: {
+    en:  "NASA POWER · Global surface temp anomaly",
+    km:  "NASA POWER · សីតុណ្ហភាពផ្ទៃពិភពលោក",
+    fr:  "NASA POWER · Anomalie thermique mondiale",
+    de:  "NASA POWER · Globale Temperaturanomalie",
+    zh:  "NASA POWER · 全球地表温度异常",
+    es:  "NASA POWER · Anomalía temperatura global",
+    hi:  "NASA POWER · वैश्विक सतह तापमान विसंगति",
+  },
+  ticker_nasa_sea: {
+    en:  "NASA POWER · SE Asia climate reading",
+    km:  "NASA POWER · ទិន្នន័យអាកាសធាតុអាស៊ីអាគ្នេយ៍",
+    fr:  "NASA POWER · Données climatiques Asie du SE",
+    de:  "NASA POWER · Klimadaten Südostasien",
+    zh:  "NASA POWER · 东南亚气候读数",
+    es:  "NASA POWER · Lectura climática del SE de Asia",
+    hi:  "NASA POWER · दक्षिण-पूर्व एशिया जलवायु रीडिंग",
   },
 
   /* ── Tab navigation ────────────────────────────────────────────────────── */
