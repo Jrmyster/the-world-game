@@ -657,11 +657,15 @@ export default function WorldGamePage() {
           <div
             className="font-mono font-black leading-none"
             style={{
-              fontSize: isNonLatin ? "1.4rem" : isKhmer === 'de' ? "1.1rem" : "1.75rem",
+              fontSize: isNonLatin
+                ? "clamp(1rem, 4.5vw, 1.4rem)"
+                : isKhmer === 'de'
+                ? "clamp(0.85rem, 3.5vw, 1.1rem)"
+                : "clamp(1rem, 4vw, 1.75rem)",
               color: isNonLatin ? "hsl(185,40%,42%)" : "hsl(185,90%,60%)",
               letterSpacing: isNonLatin ? "0.05em" : isKhmer === 'de' ? "0.06em" : "0.12em",
               textShadow: isNonLatin ? "none" : "0 0 40px hsl(185,90%,50%,0.25)",
-              wordBreak: isKhmer === 'de' ? "break-word" : "normal",
+              wordBreak: "break-word",
             }}
           >
             {primary}
@@ -671,7 +675,7 @@ export default function WorldGamePage() {
             <div
               className="font-mono tracking-wide mt-1"
               style={{
-                fontSize: "0.9rem",
+                fontSize: "clamp(0.7rem, 2.5vw, 0.9rem)",
                 color: "hsl(38,85%,55%)",
                 letterSpacing: "0.1em",
               }}
@@ -1119,7 +1123,7 @@ export default function WorldGamePage() {
                 </div>
               </div>
               {/* Map body — tall centrepiece */}
-              <div style={{ height: "62vh", minHeight: 380 }}>
+              <div style={{ height: "clamp(280px, 55vw, 62vh)", minHeight: 260 }}>
                 <WorldMap
                   overlay={overlay}
                   simulationProgress={simulationProgress}

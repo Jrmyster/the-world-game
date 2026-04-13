@@ -131,6 +131,9 @@ export default function WorldMap({
 }: WorldMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const isTouchDevice = useRef(
+    typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches
+  );
   const projectionRef = useRef<d3.GeoProjection | null>(null);
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 500 });
@@ -247,7 +250,7 @@ export default function WorldMap({
         .attr("d", path as never)
         .attr("fill", (d: Feature) => getCountryFill(String((d as { id?: string | number }).id ?? "")))
         .attr("stroke", "hsl(185, 30%, 18%)")
-        .attr("stroke-width", 0.4)
+        .attr("stroke-width", isTouchDevice.current ? 2 : 0.4)
         .attr("cursor", "pointer")
         .on("mouseenter", function (event: MouseEvent, d: Feature) {
           d3.select(this).attr("stroke", "hsl(185, 90%, 55%)").attr("stroke-width", 1.2);
@@ -271,7 +274,7 @@ export default function WorldMap({
         })
         .on("touchstart", function (event: TouchEvent, d: Feature) {
           event.stopPropagation();
-          d3.select(this).attr("stroke", "hsl(185, 90%, 55%)").attr("stroke-width", 1.5);
+          d3.select(this).attr("stroke", "hsl(185, 90%, 55%)").attr("stroke-width", 2.5);
           const touch = event.touches[0];
           const rect = (this as SVGElement).closest("svg")?.getBoundingClientRect();
           const x = rect ? touch.clientX - rect.left : touch.clientX;
@@ -280,8 +283,7 @@ export default function WorldMap({
           setTooltip({ x, y, content: name });
         }, { passive: true })
         .on("touchend", function (_event: TouchEvent, d: Feature) {
-          d3.select(this).attr("stroke", "hsl(185, 30%, 18%)").attr("stroke-width", 0.4);
-          setTimeout(() => setTooltip(null), 1200);
+          d3.select(this).attr("stroke", "hsl(185, 30%, 18%)").attr("stroke-width", isTouchDevice.current ? 2 : 0.4);
           if (onMapClick) {
             const centroid = d3.geoCentroid(d);
             onMapClick(centroid[1], centroid[0]);
@@ -622,15 +624,15 @@ export default function WorldMap({
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full"
+      className="relative w-full h-full overflow-hidden"
       style={{ touchAction: "none", userSelect: "none" } as React.CSSProperties}
     >
       <svg
         ref={svgRef}
-        width={dimensions.width}
-        height={dimensions.height}
+        viewBox={`0 0 ${dimensions.width} ${dimensions.height}`}
+        preserveAspectRatio="xMidYMid meet"
         className="w-full h-full"
-        style={{ cursor: mapCursor }}
+        style={{ cursor: mapCursor, display: "block" }}
       />
 
       {/* Ripple overlay */}
@@ -673,20 +675,35 @@ export default function WorldMap({
       {/* Tooltip */}
       {tooltip && (
         <div
-          className="absolute pointer-events-none px-2.5 py-1.5 rounded"
+          className={`absolute px-2.5 py-1.5 rounded ${isTouchDevice.current ? "pointer-events-auto" : "pointer-events-none"}`}
           style={{
-            left: Math.min(tooltip.x + 14, dimensions.width - 130),
+            left: Math.min(tooltip.x + 14, (dimensions.width * 0.85) - 130),
             top: Math.max(8, tooltip.y - 36),
             background: "hsl(220, 22%, 9%)",
             border: "1px solid hsl(185, 90%, 50%, 0.4)",
             color: "hsl(185, 80%, 88%)",
             fontSize: "0.7rem", fontFamily: "monospace", letterSpacing: "0.06em",
             zIndex: 10,
+            maxWidth: 200,
           }}
         >
-          {tooltip.content}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <span>{tooltip.content}</span>
+            {isTouchDevice.current && (
+              <button
+                onClick={() => setTooltip(null)}
+                style={{
+                  fontSize: "0.9rem", lineHeight: 1, color: "hsl(185, 60%, 55%)",
+                  background: "transparent", border: "none", cursor: "pointer",
+                  flexShrink: 0, padding: "0 2px",
+                }}
+              >×</button>
+            )}
+          </div>
           {(overlay === "temperature" || overlay === "airquality") && (
-            <span style={{ color: "hsl(185, 60%, 65%)", marginLeft: 6, fontSize: "0.6rem" }}>TAP FOR DATA</span>
+            <div style={{ color: "hsl(185, 60%, 65%)", marginTop: 3, fontSize: "0.6rem" }}>
+              {isTouchDevice.current ? "TAP AGAIN FOR DATA" : "CLICK FOR DATA"}
+            </div>
           )}
         </div>
       )}
@@ -884,8 +901,8 @@ export default function WorldMap({
         <span className="hud-text text-[0.58rem] px-2.5 py-1 rounded-full"
           style={{ background: "hsl(220, 22%, 9%, 0.75)", border: "1px solid hsl(185, 40%, 14%)", color: "hsl(185, 30%, 40%)" }}>
           {overlay === "temperature" || overlay === "airquality"
-            ? "CLICK COUNTRY FOR LIVE DATA"
-            : "PINCH TO ZOOM · DRAG TO PAN"}
+            ? (isTouchDevice.current ? "TAP COUNTRY FOR LIVE DATA" : "CLICK COUNTRY FOR LIVE DATA")
+            : (isTouchDevice.current ? "PINCH TO ZOOM · DRAG TO PAN · TAP TO SELECT" : "PINCH TO ZOOM · DRAG TO PAN")}
         </span>
       </div>
 

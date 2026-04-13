@@ -106,11 +106,11 @@ function GaugeCard({
       <div className="flex items-end gap-1">
         <span
           className="font-mono font-black tabular-nums leading-none"
-          style={{ fontSize: "3.5rem", color, textShadow: `0 0 32px ${color}55` }}
+          style={{ fontSize: "clamp(2rem, 8vw, 3.5rem)", color, textShadow: `0 0 32px ${color}55` }}
         >
           {value.toFixed(1)}
         </span>
-        <span className="font-mono font-bold text-2xl pb-1" style={{ color: `${color}aa` }}>%</span>
+        <span className="font-mono font-bold pb-1" style={{ fontSize: "clamp(1.2rem, 4vw, 1.5rem)", color: `${color}aa` }}>%</span>
       </div>
 
       {/* Progress bar */}
@@ -160,7 +160,7 @@ function GaugeCard({
 
 export default function VitalGaugesRow({ vitals, baseline, language = 'en' }: Props) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1.25rem" }}>
       {VITALS_CONFIG.map((cfg, idx) => (
         <GaugeCard
           key={cfg.key}
