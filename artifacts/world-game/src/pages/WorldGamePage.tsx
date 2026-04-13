@@ -1429,6 +1429,38 @@ export default function WorldGamePage() {
           "MAKING THE WORLD WORK FOR 100% OF HUMANITY,<br />
           WITHOUT ECOLOGICAL OFFENSE OR THE DISADVANTAGE OF ANYONE"
         </p>
+
+        {/* Source Code link */}
+        <div className="mt-8 flex items-center justify-center gap-4 flex-wrap">
+          <a
+            href="https://github.com/jaredwright/spaceship-earth-world-game"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono inline-flex items-center gap-2 transition-all"
+            style={{
+              fontSize: "0.52rem",
+              color: "hsl(185,45%,38%)",
+              textDecoration: "none",
+              border: "1px solid hsl(185,30%,16%)",
+              borderRadius: 5,
+              padding: "5px 12px",
+              letterSpacing: "0.1em",
+            }}
+            onMouseEnter={e => {
+              (e.currentTarget as HTMLAnchorElement).style.color = "hsl(185,80%,60%)";
+              (e.currentTarget as HTMLAnchorElement).style.borderColor = "hsl(185,55%,28%)";
+            }}
+            onMouseLeave={e => {
+              (e.currentTarget as HTMLAnchorElement).style.color = "hsl(185,45%,38%)";
+              (e.currentTarget as HTMLAnchorElement).style.borderColor = "hsl(185,30%,16%)";
+            }}
+          >
+            {"</>"}&#8202; SOURCE CODE
+          </a>
+          <span className="font-mono" style={{ fontSize: "0.45rem", color: "hsl(185,15%,20%)", letterSpacing: "0.12em" }}>
+            DESIGNED BY JARED WRIGHT · PEACE CORPS CAMBODIA
+          </span>
+        </div>
       </footer>
       {/* Spacer keeps footer content above the fixed ticker */}
       <div className="h-10" />
