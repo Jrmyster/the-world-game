@@ -1,5 +1,4 @@
 import { Play, Pause, RotateCcw, Globe, Upload, Menu } from "lucide-react";
-import type { OverlayType } from "@/components/WorldMap";
 import type { VitalSigns } from "@/data/worldGameData";
 import { useTrans } from "@/context/LanguageContext";
 
@@ -8,8 +7,6 @@ interface HUDHeaderProps {
   isPlaying: boolean;
   onTogglePlay: () => void;
   onReset: () => void;
-  overlay: OverlayType;
-  onOverlayChange: (o: OverlayType) => void;
   simulationSpeed: number;
   onSpeedChange: (s: number) => void;
   population: number;
@@ -34,23 +31,12 @@ const START_YEAR = 2026;
 const END_YEAR = 2050;
 const TOTAL_YEARS = END_YEAR - START_YEAR;
 
-const OVERLAY_KEYS: { key: OverlayType; labelKey: string; live?: boolean }[] = [
-  { key: "none",        labelKey: "overlay_terrain" },
-  { key: "population",  labelKey: "overlay_population" },
-  { key: "energy",      labelKey: "overlay_energy" },
-  { key: "water",       labelKey: "overlay_water" },
-  { key: "food",        labelKey: "overlay_food" },
-  { key: "temperature", labelKey: "overlay_temperature", live: true },
-  { key: "airquality",  labelKey: "overlay_airquality",  live: true },
-];
 
 export default function HUDHeader({
   year,
   isPlaying,
   onTogglePlay,
   onReset,
-  overlay,
-  onOverlayChange,
   simulationSpeed,
   onSpeedChange,
   population,
@@ -132,39 +118,6 @@ export default function HUDHeader({
             <div className="hud-text text-[0.55rem] text-muted-foreground">{t("global_hdi")}</div>
             <div className="hud-text text-cyan text-sm font-bold">{hdi.toFixed(3)}</div>
           </div>
-        </div>
-
-        {/* Overlay toggles */}
-        <div
-          className="flex items-center gap-1 overflow-x-auto"
-          style={{ WebkitOverflowScrolling: "touch", scrollbarWidth: "none" } as React.CSSProperties}
-        >
-          {OVERLAY_KEYS.map((o) => (
-            <button
-              key={o.key}
-              onClick={() => onOverlayChange(o.key)}
-              className="hud-text text-[0.58rem] rounded transition-all duration-200 shrink-0 flex items-center gap-1"
-              style={{
-                ...BTN_BASE,
-                minWidth: "auto",
-                paddingLeft: 10,
-                paddingRight: 10,
-                background: overlay === o.key ? "hsl(185, 90%, 50%, 0.15)" : "transparent",
-                color: overlay === o.key ? "hsl(185, 90%, 60%)" : "hsl(185, 30%, 45%)",
-                border: overlay === o.key
-                  ? "1px solid hsl(185, 90%, 50%, 0.4)"
-                  : "1px solid transparent",
-              }}
-            >
-              {o.live && (
-                <span
-                  className="inline-block w-1 h-1 rounded-full shrink-0"
-                  style={{ background: overlay === o.key ? "hsl(185, 90%, 55%)" : "hsl(185, 30%, 35%)" }}
-                />
-              )}
-              {t(o.labelKey)}
-            </button>
-          ))}
         </div>
 
         {/* Action controls */}

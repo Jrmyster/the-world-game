@@ -845,8 +845,6 @@ export default function WorldGamePage() {
         isPlaying={isPlaying}
         onTogglePlay={handleTogglePlay}
         onReset={handleReset}
-        overlay={overlay}
-        onOverlayChange={handleOverlayChange}
         simulationSpeed={simulationSpeed}
         onSpeedChange={setSimulationSpeed}
         population={currentSimData.population}
@@ -1190,13 +1188,72 @@ export default function WorldGamePage() {
                       : <><MapPin size={12} /><span>LOCAL: KAMPONG CHHNANG</span></>}
                     {localFocus && <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: "hsl(210,85%,60%)" }} />}
                   </button>
-                  <span className="font-mono text-xs" style={{ color: "hsl(185,20%,38%)" }}>
-                    OVERLAY: {overlay.toUpperCase()}
-                  </span>
                 </div>
               </div>
-              {/* Map body — tall centrepiece */}
-              <div style={{ height: "clamp(280px, 55vw, 62vh)", minHeight: 260 }}>
+              {/* Map body — tall centrepiece with anchored layer toggles */}
+              <div style={{ position: "relative", height: "clamp(280px, 55vw, 62vh)", minHeight: 260 }}>
+                {/* ── HUD Layer Toggle Strip ── */}
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    zIndex: 12,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
+                    padding: "6px 10px",
+                    background: "linear-gradient(180deg, hsl(220,22%,6%,0.88) 0%, hsl(220,22%,6%,0) 100%)",
+                    borderBottom: "1px solid hsl(185,40%,14%,0.45)",
+                    overflowX: "auto",
+                    WebkitOverflowScrolling: "touch",
+                    scrollbarWidth: "none",
+                    pointerEvents: "auto",
+                  } as React.CSSProperties}
+                >
+                  {([
+                    { key: "none",        labelKey: "overlay_terrain" },
+                    { key: "population",  labelKey: "overlay_population" },
+                    { key: "energy",      labelKey: "overlay_energy" },
+                    { key: "water",       labelKey: "overlay_water" },
+                    { key: "food",        labelKey: "overlay_food" },
+                    { key: "temperature", labelKey: "overlay_temperature", live: true },
+                    { key: "airquality",  labelKey: "overlay_airquality",  live: true },
+                  ] as { key: OverlayType; labelKey: string; live?: boolean }[]).map((o) => (
+                    <button
+                      key={o.key}
+                      onClick={() => handleOverlayChange(o.key)}
+                      className="hud-text shrink-0 flex items-center gap-1 rounded transition-all duration-200"
+                      style={{
+                        fontSize: "clamp(0.52rem, 1.8vw, 0.62rem)",
+                        minHeight: 28,
+                        paddingLeft: 9,
+                        paddingRight: 9,
+                        background: overlay === o.key
+                          ? "hsl(185,90%,50%,0.18)"
+                          : "hsl(220,22%,8%,0.72)",
+                        color: overlay === o.key
+                          ? "hsl(185,90%,68%)"
+                          : "hsl(185,30%,50%)",
+                        border: overlay === o.key
+                          ? "1px solid hsl(185,90%,50%,0.45)"
+                          : "1px solid hsl(185,30%,16%,0.6)",
+                        backdropFilter: "blur(6px)",
+                        letterSpacing: "0.05em",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {o.live && (
+                        <span
+                          className="inline-block w-1 h-1 rounded-full shrink-0"
+                          style={{ background: overlay === o.key ? "hsl(185,90%,60%)" : "hsl(185,30%,38%)" }}
+                        />
+                      )}
+                      {ui(o.labelKey, isKhmer)}
+                    </button>
+                  ))}
+                </div>
                 <WorldMap
                   overlay={overlay}
                   simulationProgress={simulationProgress}
