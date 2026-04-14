@@ -57,7 +57,6 @@ import {
   type ScenarioDefinition,
   type CustomBreakthrough,
 } from "@/data/scenarios";
-import { DONATION_CONFIG } from "@/data/donationConfig";
 import {
   computeSynergyState,
   type ActiveInvestment,
@@ -123,7 +122,6 @@ export default function WorldGamePage() {
   const [showSingularityModal, setShowSingularityModal] = useState(false);
   const [activeInvestments, setActiveInvestments] = useState<ActiveInvestment[]>([]);
   const [stateInvestments, setStateInvestments] = useState<{ vital: string; amount: number }[]>([]);
-  const [donationHovered, setDonationHovered] = useState(false);
   const [discoveredRevolutions, setDiscoveredRevolutions] = useState<DiscoveredRevolution[]>([]);
   const [activeRipples, setActiveRipples] = useState<RipplePoint[]>([]);
   const [pendingDiscovery, setPendingDiscovery] = useState<string | null>(null);
@@ -770,121 +768,6 @@ export default function WorldGamePage() {
           SUPPORT
         </a>
       </div>
-
-      {/* ── Donation Milestone Bar ── */}
-      {(() => {
-        const pct = Math.min(100, Math.round((DONATION_CONFIG.current / DONATION_CONFIG.goal) * 100));
-        const label = isKhmer === 'km' ? DONATION_CONFIG.goalLabel.km : DONATION_CONFIG.goalLabel.en;
-        const nextGoalPrefix = isKhmer === 'km' ? "គោលដៅបន្ទាប់៖" : "Next Goal:";
-        return (
-          <div
-            style={{
-              position: "sticky",
-              top: 36,
-              zIndex: 54,
-              background: "hsl(220, 22%, 7%)",
-              borderBottom: "1px solid hsl(145, 50%, 20%)",
-              padding: "5px 16px 7px",
-              display: "flex",
-              flexDirection: "column",
-              gap: 4,
-            }}
-          >
-            {/* Label row */}
-            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: "4px 10px" }}>
-              <span style={{ fontFamily: "monospace", fontSize: "clamp(0.58rem, 1.9vw, 0.7rem)", color: "hsl(145, 60%, 45%)", letterSpacing: "0.07em", fontWeight: 700 }}>
-                {nextGoalPrefix}{" "}
-                <span style={{ color: "hsl(145, 70%, 60%)" }}>{label}</span>
-              </span>
-              <span style={{ fontFamily: "monospace", fontSize: "clamp(0.58rem, 1.9vw, 0.7rem)", color: "hsl(145, 40%, 55%)", letterSpacing: "0.05em" }}>
-                ${DONATION_CONFIG.current.toLocaleString()} / ${DONATION_CONFIG.goal.toLocaleString()}
-                <span style={{ marginLeft: 6, color: "hsl(145, 60%, 40%)" }}>({pct}%)</span>
-              </span>
-            </div>
-
-            {/* Progress track */}
-            <div
-              role="progressbar"
-              aria-valuenow={DONATION_CONFIG.current}
-              aria-valuemin={0}
-              aria-valuemax={DONATION_CONFIG.goal}
-              onMouseEnter={() => setDonationHovered(true)}
-              onMouseLeave={() => setDonationHovered(false)}
-              style={{
-                position: "relative",
-                height: 8,
-                borderRadius: 99,
-                background: "hsl(220, 20%, 14%)",
-                border: "1px solid hsl(145, 40%, 18%)",
-                cursor: "default",
-                overflow: "visible",
-              }}
-            >
-              {/* Fill */}
-              <div
-                style={{
-                  height: "100%",
-                  width: `${pct}%`,
-                  borderRadius: 99,
-                  background: "linear-gradient(90deg, hsl(145,65%,32%) 0%, hsl(145,75%,45%) 100%)",
-                  boxShadow: "0 0 10px hsl(145,70%,38%,0.55)",
-                  transition: "width 0.6s cubic-bezier(0.4,0,0.2,1)",
-                  position: "relative",
-                }}
-              >
-                {/* Shimmer pulse */}
-                <div
-                  style={{
-                    position: "absolute", inset: 0, borderRadius: 99,
-                    background: "linear-gradient(90deg, transparent 0%, hsl(145,80%,65%,0.25) 50%, transparent 100%)",
-                    animation: "shimmer 2.2s ease-in-out infinite",
-                  }}
-                />
-              </div>
-
-              {/* Hover tooltip */}
-              {donationHovered && (
-                <div
-                  style={{
-                    position: "absolute",
-                    bottom: "calc(100% + 8px)",
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    background: "hsl(220, 25%, 10%)",
-                    border: "1px solid hsl(145, 50%, 25%)",
-                    borderRadius: 6,
-                    padding: "8px 12px",
-                    fontFamily: "monospace",
-                    fontSize: "0.68rem",
-                    color: "hsl(145, 55%, 65%)",
-                    lineHeight: 1.55,
-                    maxWidth: 310,
-                    width: "max-content",
-                    zIndex: 60,
-                    boxShadow: "0 4px 20px hsl(0,0%,0%,0.6)",
-                    pointerEvents: "none",
-                    textAlign: "center",
-                  }}
-                >
-                  <div style={{ color: "hsl(38,85%,55%)", fontWeight: 800, marginBottom: 4, letterSpacing: "0.06em", fontSize: "0.65rem" }}>
-                    HOW FUNDS ARE USED
-                  </div>
-                  {DONATION_CONFIG.tooltipText}
-                  {/* Arrow */}
-                  <div style={{
-                    position: "absolute", bottom: -6, left: "50%", transform: "translateX(-50%)",
-                    width: 10, height: 6,
-                    background: "hsl(220, 25%, 10%)",
-                    clipPath: "polygon(0 0, 100% 0, 50% 100%)",
-                    borderLeft: "1px solid hsl(145, 50%, 25%)",
-                    borderRight: "1px solid hsl(145, 50%, 25%)",
-                  }} />
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      })()}
 
       {/* Scan line overlay */}
       <div className="scan-line fixed inset-0 pointer-events-none z-40" />
